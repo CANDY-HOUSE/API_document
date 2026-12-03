@@ -10,6 +10,7 @@ Sesame RESTful API を利用するためには、`API KEY`が必要です。API 
 - Sesame のステータスを取得
 - Sesame の履歴を取得
 - RESTful API で解錠
+- ワンタイム暗証番号（OTP）の発行
 
 ## `API KEY`の取得方法はこちら：[SESAME Biz [開発者向けページ]](https://biz.candyhouse.co/biz/developer)
 
@@ -250,4 +251,89 @@ print(res.status_code, res.text)
 # requests==2.25.1
 # urllib3==1.26.6
 
+```
+
+## 4、ワンタイム暗証番号（OTP）の発行
+
+認証機器（Sesame Touch Pro / Sesame Face Pro / Sesame Face Pro AI）用に、1回だけ使える12桁の暗証番号を発行します。番号をゲストや清掃スタッフなどに渡すと、相手は認証機器のキーパッドで12桁の数字を入力して ✓ を押すだけで解錠できます。
+
+- 各番号は**1回だけ**使えます。
+- 番号の照合は認証機器が**オフライン**で行います。発行時に認証機器がオンラインである必要はなく、WiFi モジュールも不要です。
+- 番号には発行順の連番（`count`）が付きます。先に発行した番号から使う必要はありませんが、その後に発行された番号が32個以上使われると、それより前の番号は使えなくなります。発行後はなるべく早めにお使いください。
+- ワンタイム暗証番号で解錠すると、履歴には「名前（ワンタイム #番号）」と表示されます。名前がない場合は「ワンタイム暗証番号 #番号」です。
+- 認証機器を、ワンタイム暗証番号に対応したファームウェアに更新する必要があります。
+
+#### REST スキーマ
+
+```javascript
+POST: "https://app.candyhouse.co/device/v1/otp/issue"
+BODY: {
+        device_id: device_id,
+        sign: sign,
+        label: label,
+        n: n
+}
+Parameters:
+    name = "x-api-key", location = "header", des="your api-key"
+    name = "device_id", location = "body", des="認証機器のデバイス UUID（鍵の UUID ではありません）"
+    name = "sign", location = "body", des="署名。認証機器の key-secret で計算します"
+    name = "label", location = "body", des="名前（任意、64文字まで）。履歴に表示されます。例：清掃 12/05"
+    name = "n", location = "body", des="発行数（任意、1〜20、既定値 1）"
+```
+
+`sign` の計算方法は「3、RESTful API で開錠」と同じです（上の「AES-CMAC の使用方法」を参照）。違いは1点だけで、`key` には鍵ではなく**認証機器**の key-secret を使います。AES-CMAC の結果全体を送っても、先頭4バイト（16進数8桁）だけを送っても構いません。タイムスタンプは、サーバーの時刻との差が数分以内であれば有効です。
+
+#### レスポンス
+
+```javascript
+{
+  "items": [
+    {
+      "passcode": "005793208269",  // 12桁の番号。利用者に渡すときは 0057-9320-8269 のように書けます（区切り文字は入力不要）
+      "count": 57,                 // 連番。履歴に表示される番号です
+      "nameUUID": "c0458642-488f-408b-b90f-04616cb9b03c"  // 履歴タグでこの番号を表す UUID
+    }
+  ]
+}
+```
+
+失敗した場合は HTTP ステータスコードが設定され、ボディは `{ "error": "理由" }` です。
+
+| ステータス | 理由 |
+| --- | --- |
+| 400 | パラメータが正しくない、または `device_id` が認証機器ではない |
+| 401 / 403 | `x-api-key` がない・無効、または `sign` が正しくない |
+| 404 | デバイスが見つからない、または使用できるキーがない |
+| 429 | API の利用上限を超えた |
+| 500 | サーバー内部エラー |
+
+失敗したリクエストも含め、すべてのリクエストが API の利用回数に加算されます。
+
+コード例
+
+```python
+import time, json, requests
+from Crypto.Hash import CMAC
+from Crypto.Cipher import AES
+
+device_id = '5A3F7C21-9B4E-4D8A-A6C1-0E2F4B7D9C35'  # 認証機器のデバイス UUID
+secret_key = '2ebc2c087c1501480834538ff72139bc'     # 認証機器の key-secret
+api_key = 'SrSOEY9mBe6Ndl7bwyVPs5TsTPFTEq9tra8Occad'
+
+# sign：開錠と同じ。タイムスタンプ（秒）を uint32 リトルエンディアンの4バイトにし、先頭の1バイトを除いて AES-CMAC
+ts = int(time.time())
+cmac = CMAC.new(bytes.fromhex(secret_key), ciphermod=AES)
+cmac.update(ts.to_bytes(4, byteorder='little')[1:4])
+sign = cmac.hexdigest()
+
+url = 'https://app.candyhouse.co/device/v1/otp/issue'
+body = {
+    'device_id': device_id,
+    'sign': sign,
+    'label': '清掃 12/05',
+    'n': 1
+}
+res = requests.post(url, json.dumps(body), headers={'x-api-key': api_key})
+print(res.status_code, res.text)
+# 200 {"items":[{"passcode":"005793208269","count":57,"nameUUID":"c0458642-488f-408b-b90f-04616cb9b03c"}]}
 ```
