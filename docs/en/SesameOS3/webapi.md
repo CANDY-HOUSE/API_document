@@ -261,6 +261,7 @@ print(res.status_code, res.text)
 Issue a one-time 12-digit passcode (one per request) for an access reader (Sesame Touch / Sesame Face models with a numeric keypad). Send a passcode to a guest or a cleaner; they enter the 12 digits on the keypad of the access reader and press ✓ to unlock.
 
 - Each passcode works **only once**.
+- For one access reader you can issue **up to 10 passcodes per hour and 100 per day** (passcodes issued in Biz count too); beyond that the API returns 429. Issue a passcode shortly before it is needed rather than many in advance.
 - The access reader verifies passcodes **offline**: it does not need to be online when a passcode is issued, and no WiFi Module is required.
 - Passcodes are numbered in order (`count`). The access reader only accepts passcodes with a number **greater than the highest one already used**: once a passcode is used, every unused passcode of the same access reader with a smaller number stops working. If you give passcodes of the same access reader to several people, have them use the passcodes in the order they were issued.
 - When a one-time passcode unlocks a Sesame, the history shows "Name (One-time #number)", or "One-time passcode #number" if no name was given.
@@ -305,7 +306,7 @@ On failure, the HTTP status code is set and the body is `{ "error": "reason" }`:
 | 400 | Invalid parameters, or `device_id` is not an access reader |
 | 401 / 403 | `x-api-key` is missing or invalid, or `sign` is wrong |
 | 404 | The device was not found, or it has no usable key |
-| 429 | API quota exceeded |
+| 429 | API quota exceeded, or too many passcodes issued: up to 10 per hour and 100 per day for one access reader (passcodes issued in Biz count too). In this case the body also has `retryAfter`: the number of seconds until the next passcode can be issued |
 | 500 | Internal server error |
 
 Every request counts toward your API usage, including failed ones.
