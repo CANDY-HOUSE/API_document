@@ -258,11 +258,11 @@ print(res.status_code, res.text)
 
 ## 4、Issue one-time passcodes (OTP)
 
-Issue one-time 12-digit passcodes for an access reader (Sesame Touch Pro / Sesame Face Pro / Sesame Face Pro AI). Send a passcode to a guest or a cleaner; they enter the 12 digits on the keypad of the access reader and press ✓ to unlock.
+Issue a one-time 12-digit passcode (one per request) for an access reader (Sesame Touch / Sesame Face models with a numeric keypad). Send a passcode to a guest or a cleaner; they enter the 12 digits on the keypad of the access reader and press ✓ to unlock.
 
 - Each passcode works **only once**.
 - The access reader verifies passcodes **offline**: it does not need to be online when a passcode is issued, and no WiFi Module is required.
-- Passcodes are numbered in order (`count`). An earlier passcode does not have to be used first, but it stops working once 32 or more newer passcodes have been used, so use passcodes soon after they are issued.
+- Passcodes are numbered in order (`count`). The access reader only accepts passcodes with a number **greater than the highest one already used**: once a passcode is used, every unused passcode of the same access reader with a smaller number stops working. If you give passcodes of the same access reader to several people, have them use the passcodes in the order they were issued.
 - When a one-time passcode unlocks a Sesame, the history shows "Name (One-time #number)", or "One-time passcode #number" if no name was given.
 - The access reader must be updated to firmware that supports one-time passcodes.
 
@@ -273,15 +273,13 @@ POST: "https://app.candyhouse.co/device/v1/otp/issue"
 BODY: {
         device_id: device_id,
         sign: sign,
-        label: label,
-        n: n
+        label: label
 }
 Parameters:
     name = "x-api-key", location = "header", des="your api-key"
     name = "device_id", location = "body", des="device UUID of the access reader (not the UUID of the lock)"
     name = "sign", location = "body", des="signature, computed with the key-secret of the access reader"
     name = "label", location = "body", des="name (optional, up to 64 characters), shown in the history, e.g. Cleaning 12/05"
-    name = "n", location = "body", des="how many to issue (optional, 1 to 20, default 1)"
 ```
 
 `sign` is computed the same way as in "3、Unlock with RESTful API" (see "How to use AES-CMAC" above), with one difference: `key` is the key-secret of the **access reader**, not of the lock. You can send the full AES-CMAC result or only its first 4 bytes (8 hex digits). The timestamp is accepted if it is within a few minutes of the server time.
@@ -333,10 +331,46 @@ url = 'https://app.candyhouse.co/device/v1/otp/issue'
 body = {
     'device_id': device_id,
     'sign': sign,
-    'label': 'Cleaning 12/05',
-    'n': 1
+    'label': 'Cleaning 12/05'
 }
 res = requests.post(url, json.dumps(body), headers={'x-api-key': api_key})
 print(res.status_code, res.text)
 # 200 {"items":[{"passcode":"005793208269","count":57,"nameUUID":"c0458642-488f-408b-b90f-04616cb9b03c"}]}
 ```
+
+### Look up the status of one-time passcodes
+
+Returns the passcodes issued for this access reader and whether each one has been used. You can also be notified of issue and use through the [Webhook](./webhook.md).
+
+```javascript
+POST: "https://app.candyhouse.co/device/v1/otp/list"
+BODY: {
+        device_id: device_id,
+        sign: sign,
+        limit: limit,
+        lastKey: lastKey
+}
+Parameters:
+    name = "x-api-key", location = "header", des="your api-key"
+    name = "device_id", location = "body", des="device UUID of the access reader (not the UUID of the lock)"
+    name = "sign", location = "body", des="signature, same as for issuing"
+    name = "limit", location = "body", des="items per page (optional, default 50, up to 200)"
+    name = "lastKey", location = "body", des="to get the next page, pass the lastKey of the previous response (optional)"
+```
+
+#### Response
+
+```javascript
+{
+  "items": [
+    { "count": 58, "passcode": "005841307726", "label": "Cleaning 12/06", "status": "unused" },
+    { "count": 57, "passcode": "005793208269", "label": "Cleaning 12/05", "status": "used" },
+    { "count": 56, "passcode": "005610954482", "label": "", "status": "expired" }
+  ],
+  "lastKey": null  // if not null there is another page; pass it as lastKey in the next request
+}
+```
+
+Sorted by number, largest first. `status`: `unused`, `used`, or `expired` (a passcode with a larger number has been used). After a passcode is used, its status becomes `used` only once the unlock history reaches the cloud through a Hub 3 or the smartphone app. After the access reader is registered again, numbering restarts from 1 and earlier passcodes are no longer returned.
+
+Failures use the same status codes as issuing, and every request counts toward your API usage.

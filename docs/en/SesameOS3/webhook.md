@@ -2,7 +2,7 @@
 
 ## Overview
 
-When the state (locked / unlocked) of a device registered in your space changes, a notification is sent to the URL you specify via HTTPS POST. Requests are signed with the space's API Key, so there is no separate secret to manage.
+When the state (locked / unlocked) of a device registered in your space changes, or when a one-time passcode (OTP) is issued or used, a notification is sent to the URL you specify via HTTPS POST. Requests are signed with the space's API Key, so there is no separate secret to manage.
 
 ### Setup
 
@@ -61,6 +61,46 @@ Requests are sent as `POST` to the registered URL. Header names are case-insensi
 | `wm2UUID` | UUID of the currently connected Hub |
 
 Other fields may also be included. Ignore any fields you don't recognize.
+
+## Event Types
+
+The `type` field of the request body tells the events apart. More types may be added later; return 200 and ignore any `type` you don't recognize.
+
+| `type` | Sent when | `data` |
+| --- | --- | --- |
+| `device.state_changed` | The state of a device changes | `deviceUUID`, `stateInfo` (see above) |
+| `otp.issued` | A one-time passcode is issued (in Biz3 or through the [RESTful API](./webapi.md)) | `deviceUUID`, `count`, `label`, `passcode`, `issuedAt` |
+| `otp.used` | A one-time passcode is used to unlock | `deviceUUID`, `count`, `label`, `passcode`, `usedAt` |
+
+### Request Body Example for One-Time Passcode Events (Used)
+
+```json
+{
+  "id": "0b6f0c1e-6f0a-4f0e-9d1b-2f1f5a8c7e11",
+  "type": "otp.used",
+  "createdAt": 1792142922891,
+  "companyID": "cus_XXXXXXXXXXXXXX",
+  "data": {
+    "deviceUUID": "5A3F7C21-9B4E-4D8A-A6C1-0E2F4B7D9C35",
+    "count": 57,
+    "label": "Cleaning 12/05",
+    "passcode": "005793208269",
+    "usedAt": 1792142920000
+  }
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `deviceUUID` | Device UUID of the access reader (not of the lock) |
+| `count` | Sequence number of the passcode, the one shown in the history |
+| `label` | Name given when the passcode was issued; an empty string if none |
+| `passcode` | The full 12-digit passcode |
+| `issuedAt` / `usedAt` | Time of issue / time of unlock (Unix milliseconds). `usedAt` is the time recorded by the access reader |
+
+- **`otp.used` is sent once the unlock history reaches the cloud.** The access reader verifies passcodes offline, and its history is uploaded through a Hub 3 or the smartphone app; with neither nearby, the notification arrives late.
+- **No separate notification is sent when a passcode stops working because a newer one was used.** Once you receive `otp.used`, every unused passcode of the same access reader with a smaller number no longer works. You can also look up the status of each passcode through the [RESTful API](./webapi.md).
+- **The request body contains the full passcode.** Protect it like the API Key and do not write it to logs as is.
 
 ## Signature Verification
 

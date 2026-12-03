@@ -2,7 +2,7 @@
 
 ## 概要
 
-空间中登记的设备状态（上锁、开锁）发生变化时，会以 HTTPS POST 通知到指定的 URL。签名使用该空间的 API Key，无需另外管理密钥。
+空间中登记的设备状态（上锁、开锁）发生变化，或一次性密码（OTP）被签发、被使用时，会以 HTTPS POST 通知到指定的 URL。签名使用该空间的 API Key，无需另外管理密钥。
 
 ### 配置方法
 
@@ -61,6 +61,46 @@
 | `wm2UUID` | 当前连接的 Hub 的 UUID |
 
 可能还会包含以上之外的字段，未知字段请忽略。
+
+## 事件类型
+
+用请求体的 `type` 区分事件。今后可能增加新的类型，遇到不认识的 `type` 请直接返回 200 并忽略。
+
+| `type` | 什么时候通知 | `data` |
+| --- | --- | --- |
+| `device.state_changed` | 设备状态变化 | `deviceUUID`、`stateInfo`（见上） |
+| `otp.issued` | 签发了一个一次性密码（Biz3 界面或 [RESTful API](./webapi.md)） | `deviceUUID`、`count`、`label`、`passcode`、`issuedAt` |
+| `otp.used` | 一次性密码被用来开锁 | `deviceUUID`、`count`、`label`、`passcode`、`usedAt` |
+
+### 一次性密码事件的请求体示例（被使用时）
+
+```json
+{
+  "id": "0b6f0c1e-6f0a-4f0e-9d1b-2f1f5a8c7e11",
+  "type": "otp.used",
+  "createdAt": 1792142922891,
+  "companyID": "cus_XXXXXXXXXXXXXX",
+  "data": {
+    "deviceUUID": "5A3F7C21-9B4E-4D8A-A6C1-0E2F4B7D9C35",
+    "count": 57,
+    "label": "清扫 12/05",
+    "passcode": "005793208269",
+    "usedAt": 1792142920000
+  }
+}
+```
+
+| 字段 | 内容 |
+| --- | --- |
+| `deviceUUID` | 刷卡机的设备UUID（不是锁的） |
+| `count` | 号码的编号，开锁历史里显示的就是它 |
+| `label` | 签发时起的名称，没有时为空字符串 |
+| `passcode` | 完整的 12 位号码 |
+| `issuedAt` / `usedAt` | 签发时间 / 开锁时间（Unix 毫秒）。`usedAt` 是刷卡机记录的时间 |
+
+- **`otp.used` 在开锁历史上传到云端后才通知**。刷卡机离线校验号码，开锁历史要经 Hub 3 或手机 APP 上传；刷卡机附近没有它们时，通知会晚到。
+- **号码因更新的号码被使用而失效时，不另行通知**。收到 `otp.used` 后，同一台设备上编号比它小、还没用过的号码都已失效；也可以用 [RESTful API](./webapi.md) 查询每个号码的状态。
+- **请求体里有完整的号码**，请和 API Key 一样妥善保管，不要原样写进日志。
 
 ## 签名验证
 
