@@ -10,6 +10,7 @@ To use Sesame RESTful API, you need to acquire an `API KEY`. The API can do the 
 - Get the status of Sesame
 - Get the history of Sesame
 - Unlock with RESTful API
+- Issue one-time passcodes (OTP)
 
 ## The method to get `API KEY` is as follows: [SESAME Biz [Developer page]](https://biz.candyhouse.co/biz/developer)
 
@@ -253,4 +254,89 @@ print(res.status_code, res.text)
 # requests==2.25.1
 # urllib3==1.26.6
 
+```
+
+## 4、Issue one-time passcodes (OTP)
+
+Issue one-time 12-digit passcodes for an access reader (Sesame Touch Pro / Sesame Face Pro / Sesame Face Pro AI). Send a passcode to a guest or a cleaner; they enter the 12 digits on the keypad of the access reader and press ✓ to unlock.
+
+- Each passcode works **only once**.
+- The access reader verifies passcodes **offline**: it does not need to be online when a passcode is issued, and no WiFi Module is required.
+- Passcodes are numbered in order (`count`). An earlier passcode does not have to be used first, but it stops working once 32 or more newer passcodes have been used, so use passcodes soon after they are issued.
+- When a one-time passcode unlocks a Sesame, the history shows "Name (One-time #number)", or "One-time passcode #number" if no name was given.
+- The access reader must be updated to firmware that supports one-time passcodes.
+
+#### REST scheme
+
+```javascript
+POST: "https://app.candyhouse.co/device/v1/otp/issue"
+BODY: {
+        device_id: device_id,
+        sign: sign,
+        label: label,
+        n: n
+}
+Parameters:
+    name = "x-api-key", location = "header", des="your api-key"
+    name = "device_id", location = "body", des="device UUID of the access reader (not the UUID of the lock)"
+    name = "sign", location = "body", des="signature, computed with the key-secret of the access reader"
+    name = "label", location = "body", des="name (optional, up to 64 characters), shown in the history, e.g. Cleaning 12/05"
+    name = "n", location = "body", des="how many to issue (optional, 1 to 20, default 1)"
+```
+
+`sign` is computed the same way as in "3、Unlock with RESTful API" (see "How to use AES-CMAC" above), with one difference: `key` is the key-secret of the **access reader**, not of the lock. You can send the full AES-CMAC result or only its first 4 bytes (8 hex digits). The timestamp is accepted if it is within a few minutes of the server time.
+
+#### Response
+
+```javascript
+{
+  "items": [
+    {
+      "passcode": "005793208269",  // 12 digits. You can write it as 0057-9320-8269 for readability; the separators are not entered
+      "count": 57,                 // sequence number, the one shown in the history
+      "nameUUID": "c0458642-488f-408b-b90f-04616cb9b03c"  // UUID of this passcode in the history tag
+    }
+  ]
+}
+```
+
+On failure, the HTTP status code is set and the body is `{ "error": "reason" }`:
+
+| Status | Reason |
+| --- | --- |
+| 400 | Invalid parameters, or `device_id` is not an access reader |
+| 401 / 403 | `x-api-key` is missing or invalid, or `sign` is wrong |
+| 404 | The device was not found, or it has no usable key |
+| 429 | API quota exceeded |
+| 500 | Internal server error |
+
+Every request counts toward your API usage, including failed ones.
+
+Example
+
+```python
+import time, json, requests
+from Crypto.Hash import CMAC
+from Crypto.Cipher import AES
+
+device_id = '5A3F7C21-9B4E-4D8A-A6C1-0E2F4B7D9C35'  # device UUID of the access reader
+secret_key = '2ebc2c087c1501480834538ff72139bc'     # key-secret of the access reader
+api_key = 'SrSOEY9mBe6Ndl7bwyVPs5TsTPFTEq9tra8Occad'
+
+# sign: same as unlocking. Write the timestamp (seconds) as a little-endian uint32, drop the first byte, then AES-CMAC
+ts = int(time.time())
+cmac = CMAC.new(bytes.fromhex(secret_key), ciphermod=AES)
+cmac.update(ts.to_bytes(4, byteorder='little')[1:4])
+sign = cmac.hexdigest()
+
+url = 'https://app.candyhouse.co/device/v1/otp/issue'
+body = {
+    'device_id': device_id,
+    'sign': sign,
+    'label': 'Cleaning 12/05',
+    'n': 1
+}
+res = requests.post(url, json.dumps(body), headers={'x-api-key': api_key})
+print(res.status_code, res.text)
+# 200 {"items":[{"passcode":"005793208269","count":57,"nameUUID":"c0458642-488f-408b-b90f-04616cb9b03c"}]}
 ```

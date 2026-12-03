@@ -10,6 +10,7 @@ title: RESTful API
 - 獲取 Sesame 的狀態
 - 獲取 Sesame 的歷史
 - RESTful API 解鎖
+- 簽發一次性密碼（OTP）
 
 ## 獲取`API KEY`的方式如下：[SESAME Biz [開發者頁]](https://biz.candyhouse.co/biz/developer)
 
@@ -253,4 +254,89 @@ print(res.status_code, res.text)
 # requests==2.25.1
 # urllib3==1.26.6
 
+```
+
+## 4、签发一次性密码（OTP）
+
+为刷卡机（Sesame Touch Pro / Sesame Face Pro / Sesame Face Pro AI）签发一次性的 12 位数字密码。把号码发给访客、保洁人员等，对方在刷卡机的键盘上输入 12 位数字后按 ✓ 即可开锁。
+
+- 每个号码**只能用一次**，用过即失效。
+- 刷卡机**离线校验**号码：签发时刷卡机不需要联网，也不需要 WiFi 模块。
+- 号码按顺序编号（`count`）。较早签发的号码不必先用，但之后若有 32 个以上更新的号码被使用，较早的号码会失效，请尽量在签发后使用。
+- 用一次性密码开锁时，开锁历史显示为「名称（一次性 #编号）」；没有名称时显示「一次性密码 #编号」。
+- 刷卡机需要升级到支持一次性密码的固件。
+
+#### REST 图式
+
+```javascript
+POST: "https://app.candyhouse.co/device/v1/otp/issue"
+BODY: {
+        device_id: device_id,
+        sign: sign,
+        label: label,
+        n: n
+}
+Parameters:
+    name = "x-api-key", location = "header", des="your api-key"
+    name = "device_id", location = "body", des="刷卡机的设备UUID（不是锁的 UUID）"
+    name = "sign", location = "body", des="签名，用刷卡机的 key-secret 计算"
+    name = "label", location = "body", des="名称（可选，最长 64 个字符），显示在开锁历史里，例如 清扫 12/05"
+    name = "n", location = "body", des="签发数量（可选，1～20，默认 1）"
+```
+
+`sign` 的算法与「3、通过 RESTful API 开锁」相同（见上面的「AES-CMAC 使用方法」），区别只有一点：`key` 用的是**刷卡机**的 key-secret，不是锁的。可以传完整的 AES-CMAC 结果，也可以只传前 4 个字节（8 位十六进制）。时间戳与服务器时间相差几分钟以内都有效。
+
+#### Response
+
+```javascript
+{
+  "items": [
+    {
+      "passcode": "005793208269",  // 12 位号码。发给使用者时可以写成 0057-9320-8269，分隔符不用输入
+      "count": 57,                 // 编号，开锁历史里显示的就是它
+      "nameUUID": "c0458642-488f-408b-b90f-04616cb9b03c"  // 这个号码在开锁历史标签里的 UUID
+    }
+  ]
+}
+```
+
+失败时返回对应的 HTTP 状态码，body 为 `{ "error": "原因" }`：
+
+| 状态码 | 原因 |
+| --- | --- |
+| 400 | 参数不正确，或 `device_id` 不是刷卡机 |
+| 401 / 403 | 没有 `x-api-key`、`x-api-key` 无效，或 `sign` 不正确 |
+| 404 | 找不到设备，或设备没有可用的密钥 |
+| 429 | 超出 API 调用额度 |
+| 500 | 服务器内部错误 |
+
+每次请求都计入 API 调用次数（包括失败的请求）。
+
+代码用例
+
+```python
+import time, json, requests
+from Crypto.Hash import CMAC
+from Crypto.Cipher import AES
+
+device_id = '5A3F7C21-9B4E-4D8A-A6C1-0E2F4B7D9C35'  # 刷卡机的设备UUID
+secret_key = '2ebc2c087c1501480834538ff72139bc'     # 刷卡机的 key-secret
+api_key = 'SrSOEY9mBe6Ndl7bwyVPs5TsTPFTEq9tra8Occad'
+
+# sign：与开锁相同。时间戳（秒）写成 uint32 小端 4 字节，去掉第 1 个字节后做 AES-CMAC
+ts = int(time.time())
+cmac = CMAC.new(bytes.fromhex(secret_key), ciphermod=AES)
+cmac.update(ts.to_bytes(4, byteorder='little')[1:4])
+sign = cmac.hexdigest()
+
+url = 'https://app.candyhouse.co/device/v1/otp/issue'
+body = {
+    'device_id': device_id,
+    'sign': sign,
+    'label': '清扫 12/05',
+    'n': 1
+}
+res = requests.post(url, json.dumps(body), headers={'x-api-key': api_key})
+print(res.status_code, res.text)
+# 200 {"items":[{"passcode":"005793208269","count":57,"nameUUID":"c0458642-488f-408b-b90f-04616cb9b03c"}]}
 ```
