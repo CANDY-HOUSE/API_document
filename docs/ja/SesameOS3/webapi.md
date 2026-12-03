@@ -255,11 +255,11 @@ print(res.status_code, res.text)
 
 ## 4、ワンタイム暗証番号（OTP）の発行
 
-認証機器（Sesame Touch Pro / Sesame Face Pro / Sesame Face Pro AI）用に、1回だけ使える12桁の暗証番号を発行します。番号をゲストや清掃スタッフなどに渡すと、相手は認証機器のキーパッドで12桁の数字を入力して ✓ を押すだけで解錠できます。
+認証機器（数字キーパッド付きの Sesame Touch / Sesame Face シリーズ）用に、1回だけ使える12桁の暗証番号を発行します（1回のリクエストで1つ）。番号をゲストや清掃スタッフなどに渡すと、相手は認証機器のキーパッドで12桁の数字を入力して ✓ を押すだけで解錠できます。
 
 - 各番号は**1回だけ**使えます。
 - 番号の照合は認証機器が**オフライン**で行います。発行時に認証機器がオンラインである必要はなく、WiFi モジュールも不要です。
-- 番号には発行順の連番（`count`）が付きます。先に発行した番号から使う必要はありませんが、その後に発行された番号が32個以上使われると、それより前の番号は使えなくなります。発行後はなるべく早めにお使いください。
+- 番号には発行順の連番（`count`）が付きます。認証機器が受け付けるのは、**すでに使われた最大の連番より大きい**番号だけです。ある番号が使われると、同じ認証機器の、それより連番が小さい未使用の番号はすべて無効になります。同じ認証機器の番号を複数の人に渡す場合は、発行順に使ってもらってください。
 - ワンタイム暗証番号で解錠すると、履歴には「名前（ワンタイム #番号）」と表示されます。名前がない場合は「ワンタイム暗証番号 #番号」です。
 - 認証機器を、ワンタイム暗証番号に対応したファームウェアに更新する必要があります。
 
@@ -270,15 +270,13 @@ POST: "https://app.candyhouse.co/device/v1/otp/issue"
 BODY: {
         device_id: device_id,
         sign: sign,
-        label: label,
-        n: n
+        label: label
 }
 Parameters:
     name = "x-api-key", location = "header", des="your api-key"
     name = "device_id", location = "body", des="認証機器のデバイス UUID（鍵の UUID ではありません）"
     name = "sign", location = "body", des="署名。認証機器の key-secret で計算します"
     name = "label", location = "body", des="名前（任意、64文字まで）。履歴に表示されます。例：清掃 12/05"
-    name = "n", location = "body", des="発行数（任意、1〜20、既定値 1）"
 ```
 
 `sign` の計算方法は「3、RESTful API で開錠」と同じです（上の「AES-CMAC の使用方法」を参照）。違いは1点だけで、`key` には鍵ではなく**認証機器**の key-secret を使います。AES-CMAC の結果全体を送っても、先頭4バイト（16進数8桁）だけを送っても構いません。タイムスタンプは、サーバーの時刻との差が数分以内であれば有効です。
@@ -330,10 +328,46 @@ url = 'https://app.candyhouse.co/device/v1/otp/issue'
 body = {
     'device_id': device_id,
     'sign': sign,
-    'label': '清掃 12/05',
-    'n': 1
+    'label': '清掃 12/05'
 }
 res = requests.post(url, json.dumps(body), headers={'x-api-key': api_key})
 print(res.status_code, res.text)
 # 200 {"items":[{"passcode":"005793208269","count":57,"nameUUID":"c0458642-488f-408b-b90f-04616cb9b03c"}]}
 ```
+
+### ワンタイム暗証番号の状態の照会
+
+この認証機器で発行した番号と、それぞれが使用済みかどうかを取得します。発行・使用の通知は [Webhook](./webhook.md) でも受け取れます。
+
+```javascript
+POST: "https://app.candyhouse.co/device/v1/otp/list"
+BODY: {
+        device_id: device_id,
+        sign: sign,
+        limit: limit,
+        lastKey: lastKey
+}
+Parameters:
+    name = "x-api-key", location = "header", des="your api-key"
+    name = "device_id", location = "body", des="認証機器のデバイス UUID（鍵の UUID ではありません）"
+    name = "sign", location = "body", des="署名。発行と同じです"
+    name = "limit", location = "body", des="1ページの件数（任意、既定値 50、最大 200）"
+    name = "lastKey", location = "body", des="次のページを取得するとき、前回のレスポンスの lastKey を指定します（任意）"
+```
+
+#### レスポンス
+
+```javascript
+{
+  "items": [
+    { "count": 58, "passcode": "005841307726", "label": "清掃 12/06", "status": "unused" },
+    { "count": 57, "passcode": "005793208269", "label": "清掃 12/05", "status": "used" },
+    { "count": 56, "passcode": "005610954482", "label": "", "status": "expired" }
+  ],
+  "lastKey": null  // null でなければ次のページがあります。次のリクエストの lastKey に指定してください
+}
+```
+
+連番の大きい順に並びます。`status`：`unused` 未使用、`used` 使用済み、`expired` 無効（より大きい連番の番号が使われた）。番号が使われても、解錠履歴が Hub 3 またはスマートフォンアプリ経由でクラウドに届くまでは `used` になりません。認証機器を再登録すると連番は 1 から始まり、それ以前の番号は返されません。
+
+失敗時のステータスコードは発行と同じです。リクエストごとに API の呼び出し回数にカウントされます。
