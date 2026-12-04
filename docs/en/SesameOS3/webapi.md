@@ -264,6 +264,7 @@ Issue a one-time 12-digit passcode (one per request) for an access reader (Sesam
 - For one access reader you can issue **up to 10 passcodes per hour and 100 per day** (passcodes issued in Biz count too); beyond that the API returns 429. Issue a passcode shortly before it is needed rather than many in advance.
 - The access reader verifies passcodes **offline**: it does not need to be online when a passcode is issued, and no WiFi Module is required.
 - Passcodes are numbered in order (`count`). The access reader only accepts passcodes with a number **greater than the highest one already used**: once a passcode is used, every unused passcode of the same access reader with a smaller number stops working. If you give passcodes of the same access reader to several people, have them use the passcodes in the order they were issued.
+- After **10 wrong 12-digit entries in a row** on the access reader, one-time passcodes are locked for 1 hour: during that time even a correct passcode does not unlock (it is not consumed and still works afterwards). Cards, fingerprints, face, palm vein and regular passcodes are not affected, and unlocking once with any of them lifts the lock immediately. While locked, the access reader gives one long beep.
 - When a one-time passcode unlocks a Sesame, the history shows "Name (One-time #number)", or "One-time passcode #number" if no name was given.
 - The access reader must be updated to firmware that supports one-time passcodes.
 
