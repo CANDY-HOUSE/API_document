@@ -271,7 +271,7 @@ Issue a one-time 12-digit passcode (one per request) for an access reader (Sesam
 #### REST scheme
 
 ```javascript
-POST: "https://app.candyhouse.co/device/v1/otp/issue"
+POST: "https://app.candyhouse.co/api/otp/issue"
 BODY: {
         device_id: device_id,
         sign: sign,
@@ -329,7 +329,7 @@ cmac = CMAC.new(bytes.fromhex(secret_key), ciphermod=AES)
 cmac.update(ts.to_bytes(4, byteorder='little')[1:4])
 sign = cmac.hexdigest()
 
-url = 'https://app.candyhouse.co/device/v1/otp/issue'
+url = 'https://app.candyhouse.co/api/otp/issue'
 body = {
     'device_id': device_id,
     'sign': sign,
@@ -345,7 +345,7 @@ print(res.status_code, res.text)
 Returns the passcodes issued for this access reader and whether each one has been used. You can also be notified of issue and use through the [Webhook](./webhook.md).
 
 ```javascript
-POST: "https://app.candyhouse.co/device/v1/otp/list"
+POST: "https://app.candyhouse.co/api/otp/list"
 BODY: {
         device_id: device_id,
         sign: sign,

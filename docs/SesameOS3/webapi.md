@@ -271,7 +271,7 @@ print(res.status_code, res.text)
 #### REST 图式
 
 ```javascript
-POST: "https://app.candyhouse.co/device/v1/otp/issue"
+POST: "https://app.candyhouse.co/api/otp/issue"
 BODY: {
         device_id: device_id,
         sign: sign,
@@ -329,7 +329,7 @@ cmac = CMAC.new(bytes.fromhex(secret_key), ciphermod=AES)
 cmac.update(ts.to_bytes(4, byteorder='little')[1:4])
 sign = cmac.hexdigest()
 
-url = 'https://app.candyhouse.co/device/v1/otp/issue'
+url = 'https://app.candyhouse.co/api/otp/issue'
 body = {
     'device_id': device_id,
     'sign': sign,
@@ -345,7 +345,7 @@ print(res.status_code, res.text)
 查这台刷卡机签发过的号码，以及每个号码是否已经使用。签发、被使用时也可以用 [Webhook](./webhook.md) 接收通知。
 
 ```javascript
-POST: "https://app.candyhouse.co/device/v1/otp/list"
+POST: "https://app.candyhouse.co/api/otp/list"
 BODY: {
         device_id: device_id,
         sign: sign,
