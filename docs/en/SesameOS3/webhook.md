@@ -2,15 +2,15 @@
 
 ## Overview
 
-When the state (locked / unlocked) of a device registered in your space changes, or when a one-time passcode (OTP) is issued or used, a notification is sent to the URL you specify via HTTPS POST. Requests are signed with the space's API Key, so there is no separate secret to manage.
+When the state (locked / unlocked) of a device registered in your company space changes, or when a one-time passcode (OTP) is issued or used, a notification is sent to the URL you specify via HTTPS POST. Requests are signed with the company space's API Key, so there is no separate secret to manage.
 
 ### Setup
 
-1. Open the [Biz3 developer page](https://biz.candyhouse.co/biz/developer), and under "Webhook", click 「編集」 (Edit) next to 「通知先 URL」 (Notification URL). Only the owner of the space can do this.
+1. Open the [Biz3 developer page](https://biz.candyhouse.co/biz/developer), and under "Webhook", click 「編集」 (Edit) next to 「通知先 URL」 (Notification URL). Only the owner of the company space can do this.
 2. Enter the receiving URL (must be https, up to 2048 characters) and click 「保存」 (Save).
 3. To stop notifications, clear the URL and click 「保存」 (Save).
 
-Only devices registered in that space are notified.
+Only devices registered in that company space are notified. Devices that are not registered in a company space do not trigger notifications. (You need to create a company space and manually add your Sesame devices to it.)
 
 ## Request Specification
 
