@@ -13,13 +13,13 @@ This document is compiled from the [Biz3 source code](https://github.com/CANDY-H
 
 | Item | Value |
 | --- | --- |
-| URL | `wss://82q6nuplv0.execute-api.ap-northeast-1.amazonaws.com/public` |
+| URL | `wss://websocket.candyhouse.co/public` |
 | Protocol | WebSocket (JSON text messages) |
 
 Pass the token as a query parameter when connecting:
 
 ```text
-wss://82q6nuplv0.execute-api.ap-northeast-1.amazonaws.com/public?token=<JWT>&lang=<language>
+wss://websocket.candyhouse.co/public?token=<JWT>&lang=<language>
 ```
 
 | Parameter | Description |
