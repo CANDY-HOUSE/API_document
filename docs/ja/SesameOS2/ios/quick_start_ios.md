@@ -19,7 +19,7 @@ end
 ```
 
 - プロジェクトの`Info.plist`にて BLE 権限説明を記載します [NSBluetoothAlwaysUsageDescription](https://developer.apple.com/documentation/bundleresources/information_property_list/nsbluetoothalwaysusagedescription)
-- CANDY HOUSE から API_KEY の<a href="https://partners.candyhouse.co" target="_blank">取得</a>は開発段階の時に省略可。サンプルコードのままの API_KEY をご使用ください。
+- CANDY HOUSE から API_KEY の取得は開発段階の時に省略可。サンプルコードのままの API_KEY をご使用ください。
 
 ```swift
 // AppDelegate.swift

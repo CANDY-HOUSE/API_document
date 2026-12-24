@@ -96,7 +96,7 @@ dependencies {
 
 # [SesameSDK を設定する](./quick_start_android.md#sesamesdk-を設定する)
 * `Application`オブジェクトにて`CHBleManager`を初期化します
-* CANDY HOUSEから API_KEY の<a href="https://partners.candyhouse.co" target="_blank">取得</a>は開発段階の時に省略可。サンプルコードのままの API_KEY をご使用ください。
+* CANDY HOUSEから API_KEY の取得は開発段階の時に省略可。サンプルコードのままの API_KEY をご使用ください。
 ```kotlin
 class MyApp : Application() {
     override fun onCreate() {
