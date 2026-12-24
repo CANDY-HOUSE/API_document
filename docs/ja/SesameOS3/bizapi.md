@@ -13,13 +13,13 @@ WebSocket API は、[Biz3（biz.candyhouse.co）](https://biz.candyhouse.co/) �
 
 | 項目 | 内容 |
 | --- | --- |
-| URL | `wss://82q6nuplv0.execute-api.ap-northeast-1.amazonaws.com/public` |
+| URL | `wss://websocket.candyhouse.co/public` |
 | プロトコル | WebSocket（JSON テキストメッセージ） |
 
 接続時にトークンをクエリパラメータで渡します：
 
 ```text
-wss://82q6nuplv0.execute-api.ap-northeast-1.amazonaws.com/public?token=<JWT>&lang=<言語>
+wss://websocket.candyhouse.co/public?token=<JWT>&lang=<言語>
 ```
 
 | パラメータ | 説明 |

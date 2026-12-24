@@ -13,13 +13,13 @@ WebSocket API 是 [Biz3（biz.candyhouse.co）](https://biz.candyhouse.co/) 管�
 
 | 项目 | 内容 |
 | --- | --- |
-| 地址 | `wss://82q6nuplv0.execute-api.ap-northeast-1.amazonaws.com/public` |
+| 地址 | `wss://websocket.candyhouse.co/public` |
 | 协议 | WebSocket（JSON 文本消息） |
 
 连接时把令牌放在查询参数中：
 
 ```text
-wss://82q6nuplv0.execute-api.ap-northeast-1.amazonaws.com/public?token=<JWT>&lang=<语言>
+wss://websocket.candyhouse.co/public?token=<JWT>&lang=<语言>
 ```
 
 | 参数 | 说明 |
