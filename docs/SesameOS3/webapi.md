@@ -157,6 +157,24 @@ Parameters:
     name = "sign", location = "body",des="签名"
 ```
 
+#### Response
+
+指令已送出时回 HTTP `200`，body 是 `{}`。失败时回对应的 HTTP 状态，body 是 `{"error": "<原因码>", "message": "<原文>"}`。请按 HTTP 状态判断成败，不要读取 body 里的 `statusCode`（已不再回传）。
+
+| HTTP 状态 | `error` | 含义 |
+| --- | --- | --- |
+| 200 | — | 指令已送出给 Hub。Hub 回报离线时也照送，因为回报的状态可能不准 |
+| 400 | `INVALID_REQUEST` | body 不是 JSON，或缺少 `device_id`、`sign` |
+| 404 | `NO_GATEWAY` | 这台设备没有连接 Hub，无法远程操作 |
+| 502 | `SHADOW_READ_FAILED` | 读取设备状态失败，可稍后重试 |
+| 502 | `PUBLISH_FAILED` | 指令发布失败，可稍后重试 |
+| 502 | `LOCK_OPERATOR_FAILED` | 云端内部错误 |
+
+```json
+// 404
+{"error": "NO_GATEWAY", "message": "No gateway is linked to this device"}
+```
+
 #### AES-CMAC 使用方法
 
 1. 加密方式：AESCMAC(`key`, `message`)

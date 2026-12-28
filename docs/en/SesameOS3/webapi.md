@@ -157,6 +157,24 @@ Parameters:
     name = "sign", location = "body",des="Signature"
 ```
 
+#### Response
+
+When the command has been sent, the reply is HTTP `200` with body `{}`. On failure the reply carries the matching HTTP status and the body is `{"error": "<reason code>", "message": "<original text>"}`. Judge success by the HTTP status; `statusCode` inside the body is no longer returned.
+
+| HTTP status | `error` | Meaning |
+| --- | --- | --- |
+| 200 | — | The command was sent to the Hub. It is sent even when the Hub is reported offline, because the reported state may be wrong |
+| 400 | `INVALID_REQUEST` | The body is not JSON, or `device_id` or `sign` is missing |
+| 404 | `NO_GATEWAY` | This device is not connected to a Hub, so it cannot be operated remotely |
+| 502 | `SHADOW_READ_FAILED` | Reading the device state failed; retry later |
+| 502 | `PUBLISH_FAILED` | Publishing the command failed; retry later |
+| 502 | `LOCK_OPERATOR_FAILED` | Internal cloud error |
+
+```json
+// 404
+{"error": "NO_GATEWAY", "message": "No gateway is linked to this device"}
+```
+
 #### How to use AES-CMAC
 
 1. Encryption: AESCMAC(`key`, `message`)

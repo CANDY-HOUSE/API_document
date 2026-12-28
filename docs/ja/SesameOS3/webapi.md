@@ -154,6 +154,24 @@ Parameters:
     name = "sign", location = "body",des="署名"
 ```
 
+#### レスポンス
+
+コマンドを送信できた場合は HTTP `200`、body は `{}` です。失敗した場合は対応する HTTP ステータスを返し、body は `{"error": "<理由コード>", "message": "<原文>"}` です。成否は HTTP ステータスで判定してください。body 内の `statusCode` は返されなくなりました。
+
+| HTTP ステータス | `error` | 意味 |
+| --- | --- | --- |
+| 200 | — | コマンドを Hub に送信しました。Hub がオフラインと報告されていても送信します（報告された状態が正しくない場合があるため） |
+| 400 | `INVALID_REQUEST` | body が JSON ではない、または `device_id`・`sign` がありません |
+| 404 | `NO_GATEWAY` | このデバイスは Hub に接続されていないため、遠隔操作できません |
+| 502 | `SHADOW_READ_FAILED` | デバイス状態の読み取りに失敗しました。しばらくしてから再試行してください |
+| 502 | `PUBLISH_FAILED` | コマンドの送信に失敗しました。しばらくしてから再試行してください |
+| 502 | `LOCK_OPERATOR_FAILED` | クラウド内部のエラー |
+
+```json
+// 404
+{"error": "NO_GATEWAY", "message": "No gateway is linked to this device"}
+```
+
 #### AES-CMAC の使用方法
 
 1. 暗号化の使用,AESCMAC(`key`, `message`)
