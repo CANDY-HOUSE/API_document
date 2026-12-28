@@ -7,6 +7,16 @@ const DOCS = path.resolve(__dirname, "..");
 const API_DIR = "SesameOS3";
 
 const SDK_PAGES = ["hello", "ios", "android", "esp"];
+// 接入说明由开源仓库的 README 维护，侧边栏直接跳过去；本站同名页只留一个链接，旧网址不失效
+const SDK_REPOS: Record<string, string> = {
+  ios: "https://github.com/CANDY-HOUSE/SesameSDK_iOS_with_DemoApp",
+  android: "https://github.com/CANDY-HOUSE/SesameSDK_Android_with_DemoApp",
+};
+const README_SECTIONS = {
+  zh: "README_zh-CN.md#接入-sdk",
+  en: "README_en.md#integrating-the-sdk",
+  ja: "README.md#sdk-の導入",
+};
 const CLOUD_PAGES = ["bizapi", "webapi", "webhook", "mcp", "restful"];
 // WebSocket API 的详细页（来自 biz.candyhouse.co，文件名 bizapi*）：侧边栏只列「WebSocket API」概览，详细页从概览进入
 const BIZ_API_PAGES = ["bizapi_devices", "bizapi_control", "bizapi_members"];
@@ -92,7 +102,8 @@ export function buildSidebar(locale: "zh" | "en" | "ja") {
     const override = locale !== "zh" && !localized.has(stem) ? LABEL_OVERRIDES[stem]?.[locale] : undefined;
     const text = override ?? readTitle(path.join(DOCS, p, API_DIR, `${stem}.md`), stem);
     const badge = DEPRECATED[stem] ? ` <span class="VPBadge info">${DEPRECATED[stem][locale]}</span>` : "";
-    return { text: text + badge, link: `/${p}${API_DIR}/${stem}` };
+    const link = SDK_REPOS[stem] ? `${SDK_REPOS[stem]}/blob/master/${README_SECTIONS[locale]}` : `/${p}${API_DIR}/${stem}`;
+    return { text: text + badge, link };
   };
   const pick = (names: string[]) => names.filter((n) => stems.includes(n)).map(item);
 

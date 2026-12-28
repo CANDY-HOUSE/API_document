@@ -64,10 +64,31 @@ The server replies with the same `action` (and `op`):
 | `success` | Whether the request succeeded |
 | `data` | Response data; see each API |
 | `message` | Error message on failure, e.g. `Limit Exceeded` when the device limit is reached |
-| `code` | Error code returned by some APIs (e.g. `406` from the IR remote APIs means no data) |
+| `code` | Result code with the same meaning as an HTTP status; `200` is success (e.g. `406` from the IR remote APIs means no data). Not returned by every API |
 | `reqContext` | Request parameters echoed back by the server (e.g. `name`, `deviceUUID` from the request); useful for matching a response to its request |
 
-Messages carry no request ID: responses for the same `action` + `op` correspond to requests in the order they were sent. The server may also push messages on its own (e.g. device status changes).
+Some APIs (some operations of devices, device history, members and IR remotes) echo the `requestId` of the request, which you can use to match them. When it is not echoed, responses for the same `action` + `op` correspond to requests in the order they were sent.
+
+### Server push
+
+When data you have queried on a connection changes, the server pushes the new result on the same connection:
+
+```json
+{
+  "action": "biz3Live",
+  "request": "{\"action\":\"biz3ManageDevice\",\"op\":\"getDeviceStatus\",\"deviceUUID\":\"…\"}",
+  "run": 1798432208000,
+  "reply": {}
+}
+```
+
+| Field | Description |
+| --- | --- |
+| `request` | The original request text you sent (string) |
+| `run` | Query number of this request; it only increases. Discard the message if it is lower than one already received |
+| `reply` | The new response, in the same format as a normal response to that request |
+
+Not every API pushes updates. Ignore them if you do not need them.
 
 ## Heartbeat and reconnection
 

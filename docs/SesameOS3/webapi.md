@@ -30,14 +30,19 @@ title: RESTful API
 ```c
 
 {
-   "batteryPercentage":94,             // 電池残量94%
-   "batteryVoltage":5.869794721407625, // 電池の電圧, 単位: ボルト(V)
-   "position":11,                      // セサミデバイスの角度, 360˚ は 1024
-   "CHSesame2Status":"locked",         // locked | unlocked | moved
-   "timestamp":1598523693              // Sesame Shadow が更新された時間。 1970/1/1 00:00:00 からミリ秒単位のタイムスタンプ
+   "isRechargeBattery":false,          // 是否为充电电池
+   "batteryPercentage":94,             // 电池电量 94%
+   "batteryVoltage":5.869,             // 电池电压，单位：伏特（V）
+   "position":11,                      // Sesame 设备的角度，360˚ 为 1024
+   "CHSesame2Status":"locked",         // locked | unlocked。不在上锁范围内时都是 unlocked
+   "timestamp":1598523693,             // Sesame 状态更新的时间。从 1970/1/1 00:00:00 起的秒数
+   "wm2State":true,                    // 是否连接着 Hub 3 或 WiFi 模块 2
+   "wm2UUID":"00000000-055A-FD81-0D00-XXXXXXXXXXXX" // 所连接的 Hub 3 或 WiFi 模块 2 的 UUID，没有连接时为空字符串
 }
 
 ```
+
+云端还没有收到过设备状态时，只返回 `isRechargeBattery`、`batteryPercentage`、`batteryVoltage` 和 `wm2State`（`false`）。
 
 ## 2、获取 Sesame 的历史
 
@@ -49,10 +54,10 @@ title: RESTful API
     ;(name = 'page'),
     (location = 'query'),
     (des =
-        'ページ数。ページ数の0から、新→旧の履歴順番で、1ページの中に最多50件の履歴が入ってる。')
+        '页码，从 0 开始，按从新到旧排列。每页的条数由 lg 决定。')
     ;(name = 'lg'),
     (location = 'query'),
-    (des = '指定されたページの中に、新→旧の履歴順番で取得したい履歴件数。')
+    (des = '每页的历史条数，省略时为 10。')
 
 ```
 
@@ -63,14 +68,14 @@ title: RESTful API
 [
   {
     type: 2,
-    timeStamp: 1597492862.0, // 1970/1/1 00:00:00 からミリ秒単位のタイムスタンプ
-    historyTag: '44OJ44Op44GI44KC44KT', // 鍵に付いてるタグやメモ 0 ~ 21bytes
-    recordID: 255, // 連続でない(将来、連続になるように修正する予定)、セサミデバイスが再起動するまで当履歴の唯1つのID、 小→大
-    parameter: null, // 解析する予定
+    timeStamp: 1597492862000, // 从 1970/1/1 00:00:00 起的毫秒数
+    historyTag: '44OJ44Op44GI44KC44KT', // 操作者或钥匙的名称，Base64 编码
+    recordID: 255, // 不连续（将来计划改为连续）。在 Sesame 设备重启之前是该条历史的唯一 ID，从小到大
+    parameter: null, // 计划解析
   },
   {
     type: 11,
-    timeStamp: 1597492864.0,
+    timeStamp: 1597492864000,
     historyTag: null,
     recordID: 256,
     parameter: null,
@@ -100,6 +105,9 @@ type :
    15 wm2Unlock.              经由 WiFi 模块开锁了 Sesame 设备。
    16 webLock.                经由 RESTful API 上锁了 Sesame 设备。
    17 webUnlock.              经由 RESTful API 开锁了 Sesame 设备。
+   90 doorOpen.               开合传感器检测到门打开。
+   91 doorClose.              开合传感器检测到门关闭。
+  170～179 runScript0～9.     Bot2 / Bot3 执行了脚本 0～9。
 
 
 补充 1：目前状态只有以下 3 种。
@@ -117,9 +125,23 @@ type :
     开锁　0
 ```
 
+#### 查询接口的错误
+
+「获取 Sesame 的状态」和「获取 Sesame 的历史」失败时返回对应的 HTTP 状态：
+
+| HTTP 状态 | `error` | 含义 |
+| --- | --- | --- |
+| 400 | — | 缺少设备 UUID |
+| 401 / 403 | `API_KEY_MISSING` 或无 | 没有 `x-api-key`，或 `x-api-key` 无效 |
+| 429 | `QUOTA_EXCEEDED` | 本月的 API 调用次数已超过额度 |
+| 500 | — | 服务器内部错误，可稍后重试 |
+| 502 | （空字符串） | 云端内部错误，`message` 是原文 |
+
+每次请求都计入 API 调用次数。
+
 ## 3、通过 RESTful API 开锁
 
-用 Sesame 的密钥和时间戳，AES-CMAC 签名。向与 WiFi 模块 2 相连的 Sesame 请求开锁。
+用 Sesame 的密钥和时间戳，AES-CMAC 签名。向与 Hub 3 或 WiFi 模块 2 相连的 Sesame 请求开锁。
 
 - REST 图式
 - 获取 Sesame 的状态
