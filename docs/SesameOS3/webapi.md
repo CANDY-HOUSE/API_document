@@ -165,6 +165,7 @@ Parameters:
 | --- | --- | --- |
 | 200 | — | 指令已送出给 Hub。Hub 回报离线时也照送，因为回报的状态可能不准 |
 | 400 | `INVALID_REQUEST` | body 不是 JSON，或缺少 `device_id`、`sign` |
+| 403 | `API_KEY_MISSING` | 请求没有带 API key |
 | 404 | `NO_GATEWAY` | 这台设备没有连接 Hub，无法远程操作 |
 | 429 | `QUOTA_EXCEEDED` | 本月的 API 调用次数已超过额度 |
 | 502 | `SHADOW_READ_FAILED` | 读取设备状态失败，可稍后重试 |

@@ -165,6 +165,7 @@ When the command has been sent, the reply is HTTP `200` with body `{}`. On failu
 | --- | --- | --- |
 | 200 | — | The command was sent to the Hub. It is sent even when the Hub is reported offline, because the reported state may be wrong |
 | 400 | `INVALID_REQUEST` | The body is not JSON, or `device_id` or `sign` is missing |
+| 403 | `API_KEY_MISSING` | The request has no API key |
 | 404 | `NO_GATEWAY` | This device is not connected to a Hub, so it cannot be operated remotely |
 | 429 | `QUOTA_EXCEEDED` | The API calls this month have exceeded the quota |
 | 502 | `SHADOW_READ_FAILED` | Reading the device state failed; retry later |
