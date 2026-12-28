@@ -1365,7 +1365,7 @@ Get every card ever registered on an auth device, including deleted ones, page b
 Each card is returned once (deduplicated by `cardID`).
 :::
 
-### updateCardName <Badge type="warning" text="Account only" /> {#biz3manageaccessctlauthdata-updatecardname}
+### updateCardName <Badge type="tip" text="Account / API key" /> {#biz3manageaccessctlauthdata-updatecardname}
 
 Set a card's name.
 
@@ -1408,7 +1408,7 @@ Set a card's name.
 If the existing `nameUUID` is not a UUID v4, first write a new UUID to the device with command 107 of [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro).
 :::
 
-### updatePasscodeName <Badge type="warning" text="Account only" /> {#biz3manageaccessctlauthdata-updatepasscodename}
+### updatePasscodeName <Badge type="tip" text="Account / API key" /> {#biz3manageaccessctlauthdata-updatepasscodename}
 
 Set a passcode's name.
 

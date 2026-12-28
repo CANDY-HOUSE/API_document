@@ -11,9 +11,9 @@ title: 设备与历史
 
 设备管理：获取个人/公司设备列表、添加/移除设备、改名、继电器使能、排序、推送通知设置、充电电池开关、获取单设备状态。
 
-### getUserDevice <Badge type="warning" text="仅账号" /> {#biz3managedevice-getuserdevice}
+### getUserDevice <Badge type="tip" text="账号 / API Key" /> {#biz3managedevice-getuserdevice}
 
-获取当前登录用户个人持有的所有设备钥匙。
+获取当前登录用户个人持有的所有设备钥匙。用 API Key 连接时，取得的是组织所有者的个人设备，需要[满足条件](./bizapi.md#personal-devices)。
 
 **请求**
 

@@ -66,7 +66,7 @@ title: 设备操作
 
 - 固件按固定长度校验：芝麻没有钥匙时，要补 16 个字节的 0，否则命令会被忽略。
 - 响应的 `op` 是设备回报的命令码（数字），不是 `cmd`。
-- 用 API Key 向没有登记到组织的 Hub 3 发送时，只能用 101 / 103，而且收不到执行结果，见[把芝麻添加到 Hub 3](./bizapi.md#add-to-hub3)。
+- 用 API Key 向没有登记到组织的 Hub 3 发送时，只能用 101 / 103（满足条件的[所有者的个人设备](./bizapi.md#personal-devices)除外），而且收不到执行结果，见[把芝麻添加到 Hub 3](./bizapi.md#add-to-hub3)。
 :::
 
 ### 命令码 (Sesame Touch) <Badge type="tip" text="账号 / API Key" /> {#biz3operateiot-cmdcode-number-touch-pro}

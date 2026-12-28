@@ -1365,7 +1365,7 @@ title: 成员与权限
 同一张卡片只返回一次（按 `cardID` 去重）。
 :::
 
-### updateCardName <Badge type="warning" text="仅账号" /> {#biz3manageaccessctlauthdata-updatecardname}
+### updateCardName <Badge type="tip" text="账号 / API Key" /> {#biz3manageaccessctlauthdata-updatecardname}
 
 设置卡片的名称。
 
@@ -1408,7 +1408,7 @@ title: 成员与权限
 现有的 `nameUUID` 不是 UUID v4 时，请先用 [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) 的命令 107 把新的 UUID 写入设备，再调用。
 :::
 
-### updatePasscodeName <Badge type="warning" text="仅账号" /> {#biz3manageaccessctlauthdata-updatepasscodename}
+### updatePasscodeName <Badge type="tip" text="账号 / API Key" /> {#biz3manageaccessctlauthdata-updatepasscodename}
 
 设置密码的名称。
 

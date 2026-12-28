@@ -66,7 +66,7 @@ Command codes (cmd) and extra data:
 
 - The firmware checks a fixed length: if the Sesame has no key, pad with 16 zero bytes, otherwise the command is ignored.
 - `op` in the response is the command code reported by the device (a number), not `cmd`.
-- With an API key, a Hub 3 that is not registered in the organization accepts only 101 / 103, and no result is returned. See [Add a Sesame to a Hub 3](./bizapi.md#add-to-hub3).
+- With an API key, a Hub 3 that is not registered in the organization accepts only 101 / 103 (except [the owner's personal devices](./bizapi.md#personal-devices) when the conditions are met), and no result is returned. See [Add a Sesame to a Hub 3](./bizapi.md#add-to-hub3).
 :::
 
 ### Command code (Sesame Touch) <Badge type="tip" text="Account / API key" /> {#biz3operateiot-cmdcode-number-touch-pro}

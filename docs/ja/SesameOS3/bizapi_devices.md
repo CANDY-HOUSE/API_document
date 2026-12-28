@@ -11,9 +11,9 @@ title: デバイスと履歴
 
 デバイス管理：個人／会社デバイス一覧の取得、デバイスの追加・削除、名称変更、リレー有効化、並び順、プッシュ通知設定、充電池スイッチ、単体デバイス状態の取得。
 
-### getUserDevice <Badge type="warning" text="アカウントのみ" /> {#biz3managedevice-getuserdevice}
+### getUserDevice <Badge type="tip" text="アカウント / API キー" /> {#biz3managedevice-getuserdevice}
 
-ログイン中ユーザーが個人で保有するすべてのデバイス鍵を取得する。
+ログイン中ユーザーが個人で保有するすべてのデバイス鍵を取得する。API キーで接続する場合は、組織のオーナーの個人デバイスを取得します。[条件](./bizapi.md#personal-devices)を満たす必要があります。
 
 **リクエスト**
 

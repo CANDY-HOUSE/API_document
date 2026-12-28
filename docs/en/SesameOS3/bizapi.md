@@ -18,7 +18,7 @@ How to use it:
 | Best for | Programs whose users sign in with their own CANDY HOUSE account | Server programs; users do not sign in |
 | Address | Ends with `/public` | Ends with `/api` |
 | Value of `token` | The ID token (JWT) obtained by signing in | The API key |
-| Data you can use | Data the account has permission for | Data of the organization the API key belongs to |
+| Data you can use | Data the account has permission for | Data of the organization the API key belongs to and, under certain conditions, [the owner's personal devices](#personal-devices) |
 | Methods you can use | All | Those marked ✅ under "API key" in the [method list](#methods) |
 | Cost | Not counted as API calls | 1 call per message, sharing the monthly quota with the [RESTful API](./webapi.md) |
 
@@ -67,11 +67,49 @@ ws.onmessage = ({ data }) => console.log(JSON.parse(data));
 Do not store the API key in an app. Connect from your own server.
 :::
 
+### What you can do {#api-key-usage}
+
+| Goal | Method |
+| --- | --- |
+| Get the device list and receive status changes | [`getCompanyDevice`](./bizapi_devices.md#biz3managedevice-getcompanydevice) |
+| Get the list of the owner's personal devices ([conditions apply](#personal-devices)) | [`getUserDevice`](./bizapi_devices.md#biz3managedevice-getuserdevice) |
+| Get the status of one device | [`getDeviceStatus`](./bizapi_devices.md#biz3managedevice-getdevicestatus) |
+| Unlock or lock | [`biz3TriggerLocker`](./bizapi_control.md#biz3triggerlocker-request); the `secretKey` it needs is in the device list |
+| Get the operation history | [`getHistory`](./bizapi_devices.md#biz3getdevicehistory-gethistory) |
+| Manage cards and passcodes | [`biz3ManageAccessCtlAuthData`](./bizapi_members.md#biz3manageaccessctlauthdata) |
+| Share a key with a member | [`add` of `biz3ManageEmployeeDevice`](./bizapi_members.md#biz3manageemployeedevice-add) |
+| Add a Sesame to a Hub 3 | [Steps](#add-to-hub3) |
+
+For everything else, see the methods marked ✅ in the [method list](#methods).
+
+### The owner's personal devices {#personal-devices}
+
+Devices the owner holds personally and has not registered to the organization can be used only when no one else can see this API key. In Biz, that means no one other than the owner:
+
+- is a manager; or
+- has a role that allows the developer page.
+
+| | Conditions met | Conditions not met |
+| --- | --- | --- |
+| The personal device list, `getUserDevice` | Available | Returns `FORBIDDEN` |
+| Methods that need only a device UUID, such as getting the status or history and managing cards | Also work with personal devices | Work only with devices registered to the organization |
+| Methods that need `companyID` or `cid`, such as device groups | Work only with devices registered to the organization | Work only with devices registered to the organization |
+
+When data about a personal device changes, the new result does not arrive as `biz3Live`; fetch it again.
+
+To use a device regardless of these conditions, register it to the organization: in Biz, switch to the organization, open the "Doors" or "Access readers" page, choose "+" → "Personally registered devices", and select the device.
+
+::: warning
+- Anyone you give the API key to may be able to operate all of your personal devices.
+- People who could see the API key may still have a copy after they leave or their role changes. Change the API key.
+:::
+
 ### Data you can use
 
 Every company, device, member and group in a message must belong to the organization of the API key; otherwise `FORBIDDEN` is returned. The following differ:
 
 - `biz3TriggerLocker`, and the commands that add a Sesame to or remove it from a Hub 3: the device verifies the signature with its own key, so it does not need to be registered in the organization.
+- [The owner's personal devices](#personal-devices): can be used when the conditions are met.
 - `biz3InvokeWebAPIs`: same rules as the RESTful API.
 - `get`, `add` and `del` of `biz3ManageEmployeeDevice`: the organization owner's own keys cannot be used.
 
@@ -95,7 +133,7 @@ When a message is rejected, `success` is `false` and `reason` tells you why:
 | --- | --- | --- |
 | 400 | `INVALID_REQUEST` | The message is not JSON, or a required ID is missing |
 | 403 | `NOT_ALLOWED` | This method cannot be called with an API key |
-| 403 | `FORBIDDEN` | An ID does not belong to the organization of the API key |
+| 403 | `FORBIDDEN` | An ID does not belong to the organization of the API key, or the conditions for using [personal devices](#personal-devices) are not met |
 | 429 | `QUOTA_EXCEEDED` | This month's calls exceed the quota |
 | 502 | (empty string) | Internal cloud error; try again later |
 
@@ -195,7 +233,7 @@ With option 1 (account) you can use every method. With option 2 (API key) you ca
 
 | Method (`op`) | What it does | API key |
 | --- | --- | :---: |
-| [`getUserDevice`](./bizapi_devices.md#biz3managedevice-getuserdevice) | Fetch all device keys personally held by the signed-in user | — |
+| [`getUserDevice`](./bizapi_devices.md#biz3managedevice-getuserdevice) | Fetch all device keys personally held by the signed-in user. With an API key, those of the organization's owner ([conditions apply](#personal-devices)) | ✅ |
 | [`getCompanyDevice`](./bizapi_devices.md#biz3managedevice-getcompanydevice) | Get all devices registered to the company. This connection then receives their status changes | ✅ |
 | [`add`](./bizapi_devices.md#biz3managedevice-add) | Register (or update) one or more device keys to the company | ✅ |
 | [`del`](./bizapi_devices.md#biz3managedevice-del) | Remove device keys from the company | ✅ |
@@ -359,8 +397,8 @@ With option 1 (account) you can use every method. With option 2 (API key) you ca
 | [`getCards`](./bizapi_members.md#biz3manageaccessctlauthdata-getcards) | Get the cards currently on auth devices. Data arrives per device, page by page, as `pubCardLinkedIDs` | ✅ |
 | [`getPasscodes`](./bizapi_members.md#biz3manageaccessctlauthdata-getpasscodes) | Get the passcodes currently on auth devices. Data arrives per device, page by page, as `pubPasscodeLinkedIDs` | ✅ |
 | [`getCardsByStpDevice`](./bizapi_members.md#biz3manageaccessctlauthdata-getcardsbystpdevice) | Get every card ever registered on an auth device, including deleted ones, page by page | ✅ |
-| [`updateCardName`](./bizapi_members.md#biz3manageaccessctlauthdata-updatecardname) | Set a card's name | — |
-| [`updatePasscodeName`](./bizapi_members.md#biz3manageaccessctlauthdata-updatepasscodename) | Set a passcode's name | — |
+| [`updateCardName`](./bizapi_members.md#biz3manageaccessctlauthdata-updatecardname) | Set a card's name | ✅ |
+| [`updatePasscodeName`](./bizapi_members.md#biz3manageaccessctlauthdata-updatepasscodename) | Set a passcode's name | ✅ |
 | [`updateCardOwner`](./bizapi_members.md#biz3manageaccessctlauthdata-updatecardowner) | Set or clear the member who owns a card | — |
 | [`postCards`](./bizapi_members.md#biz3manageaccessctlauthdata-postcards) | Save cards already written to the device to the cloud | ✅ |
 | [`postPasscodes`](./bizapi_members.md#biz3manageaccessctlauthdata-postpasscodes) | Save passcodes already written to the device to the cloud | ✅ |

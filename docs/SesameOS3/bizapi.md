@@ -18,7 +18,7 @@ title: WebSocket API
 | 适合 | 使用者自己登录 CANDY HOUSE 账号的程序 | 服务器程序，使用者不用登录 |
 | 地址 | 以 `/public` 结尾 | 以 `/api` 结尾 |
 | `token` 填什么 | 登录后取得的 ID Token（JWT） | API Key |
-| 能操作的数据 | 这个账号有权限的数据 | API Key 所属组织的数据 |
+| 能操作的数据 | 这个账号有权限的数据 | API Key 所属组织的数据。满足条件时，还有[所有者的个人设备](#personal-devices) |
 | 能用的方法 | 全部 | [方法一览](#methods)中 API Key 一栏为 ✅ 的方法 |
 | 费用 | 不计入 API 调用次数 | 每条消息计 1 次，与 [RESTful API](./webapi.md) 共用每月额度 |
 
@@ -67,11 +67,49 @@ ws.onmessage = ({ data }) => console.log(JSON.parse(data));
 不要把 API Key 存在 APP 里，请从自己的服务器连接。
 :::
 
+### 能做什么 {#api-key-usage}
+
+| 想做的事 | 方法 |
+| --- | --- |
+| 取得设备清单，并接收状态变化 | [`getCompanyDevice`](./bizapi_devices.md#biz3managedevice-getcompanydevice) |
+| 取得所有者的个人设备清单（[有条件](#personal-devices)） | [`getUserDevice`](./bizapi_devices.md#biz3managedevice-getuserdevice) |
+| 查询一台设备的状态 | [`getDeviceStatus`](./bizapi_devices.md#biz3managedevice-getdevicestatus) |
+| 开锁、上锁 | [`biz3TriggerLocker`](./bizapi_control.md#biz3triggerlocker-request)，所需的 `secretKey` 在设备清单里 |
+| 查询操作历史 | [`getHistory`](./bizapi_devices.md#biz3getdevicehistory-gethistory) |
+| 管理卡片、密码 | [`biz3ManageAccessCtlAuthData`](./bizapi_members.md#biz3manageaccessctlauthdata) |
+| 给成员分享钥匙 | [`biz3ManageEmployeeDevice` 的 `add`](./bizapi_members.md#biz3manageemployeedevice-add) |
+| 把芝麻添加到 Hub 3 | [添加步骤](#add-to-hub3) |
+
+其余见[方法一览](#methods)中标 ✅ 的方法。
+
+### 所有者的个人设备 {#personal-devices}
+
+所有者个人持有、没有登记到组织的设备，只有在没有别人能看到这把 API Key 时才能操作。也就是在 Biz 里，除「群主」（所有者）外：
+
+- 没有人是「管理员」；
+- 没有人的角色勾选了「开发者」页面。
+
+| | 满足条件 | 不满足条件 |
+| --- | --- | --- |
+| 个人设备清单 `getUserDevice` | 可以取得 | 返回 `FORBIDDEN` |
+| 只需要设备 UUID 的方法，例如查询状态、历史，管理卡片 | 个人设备也可以用 | 只能用登记在组织里的设备 |
+| 需要 `companyID` 或 `cid` 的方法，例如设备分组 | 只能用登记在组织里的设备 | 只能用登记在组织里的设备 |
+
+个人设备的内容有变化时，云端不会用 `biz3Live` 送来新的结果，请重新查询。
+
+想让设备不受这个条件限制，请把它登记到组织：在 Biz 切换到该组织，打开「门」或「认证设备」页，点「＋」→「个人注册设备」，选择设备。
+
+::: warning 注意
+- 把 API Key 交给别人，对方就可能操作你的全部个人设备。
+- 能看到 API Key 的人离开或更改角色后，手上可能还留着它。请更换 API Key。
+:::
+
 ### 可以操作的数据
 
 消息里的公司、设备、成员、分组都必须属于 API Key 所属的组织，否则返回 `FORBIDDEN`。以下情况不同：
 
 - `biz3TriggerLocker`，以及给 Hub 3 添加 / 删除芝麻的命令：由设备用密钥核对签名，设备不必先登记到组织。
+- [所有者的个人设备](#personal-devices)：满足条件时可以操作。
 - `biz3InvokeWebAPIs`：与 RESTful API 的规则相同。
 - `biz3ManageEmployeeDevice` 的 `get`、`add`、`del`：不能操作组织所有者本人的钥匙。
 
@@ -95,7 +133,7 @@ ws.onmessage = ({ data }) => console.log(JSON.parse(data));
 | --- | --- | --- |
 | 400 | `INVALID_REQUEST` | 消息不是 JSON，或缺少必要的编号 |
 | 403 | `NOT_ALLOWED` | 这个方法不能用 API Key 调用 |
-| 403 | `FORBIDDEN` | 编号不属于 API Key 所属的组织 |
+| 403 | `FORBIDDEN` | 编号不属于 API Key 所属的组织，或者不满足操作[个人设备](#personal-devices)的条件 |
 | 429 | `QUOTA_EXCEEDED` | 本月的调用次数已超过额度 |
 | 502 | （空字符串） | 云端内部错误，可稍后重试 |
 
@@ -195,7 +233,7 @@ ws.onmessage = ({ data }) => console.log(JSON.parse(data));
 
 | 方法（`op`） | 作用 | API Key |
 | --- | --- | :---: |
-| [`getUserDevice`](./bizapi_devices.md#biz3managedevice-getuserdevice) | 获取当前登录用户个人持有的所有设备钥匙 | — |
+| [`getUserDevice`](./bizapi_devices.md#biz3managedevice-getuserdevice) | 获取当前登录用户个人持有的所有设备钥匙。用 API Key 时是组织所有者的，[有条件](#personal-devices) | ✅ |
 | [`getCompanyDevice`](./bizapi_devices.md#biz3managedevice-getcompanydevice) | 获取公司下登记的全部设备。获取后，这条连接会收到这些设备的状态变化 | ✅ |
 | [`add`](./bizapi_devices.md#biz3managedevice-add) | 将一个或多个设备钥匙登记（或更新）到公司 | ✅ |
 | [`del`](./bizapi_devices.md#biz3managedevice-del) | 从公司中移除设备钥匙 | ✅ |
@@ -359,8 +397,8 @@ ws.onmessage = ({ data }) => console.log(JSON.parse(data));
 | [`getCards`](./bizapi_members.md#biz3manageaccessctlauthdata-getcards) | 获取认证设备上当前的卡片。数据通过 `pubCardLinkedIDs` 按设备分页返回 | ✅ |
 | [`getPasscodes`](./bizapi_members.md#biz3manageaccessctlauthdata-getpasscodes) | 获取认证设备上当前的密码。数据通过 `pubPasscodeLinkedIDs` 按设备分页返回 | ✅ |
 | [`getCardsByStpDevice`](./bizapi_members.md#biz3manageaccessctlauthdata-getcardsbystpdevice) | 分页获取某认证设备登记过的全部卡片，包含已删除的 | ✅ |
-| [`updateCardName`](./bizapi_members.md#biz3manageaccessctlauthdata-updatecardname) | 设置卡片的名称 | — |
-| [`updatePasscodeName`](./bizapi_members.md#biz3manageaccessctlauthdata-updatepasscodename) | 设置密码的名称 | — |
+| [`updateCardName`](./bizapi_members.md#biz3manageaccessctlauthdata-updatecardname) | 设置卡片的名称 | ✅ |
+| [`updatePasscodeName`](./bizapi_members.md#biz3manageaccessctlauthdata-updatepasscodename) | 设置密码的名称 | ✅ |
 | [`updateCardOwner`](./bizapi_members.md#biz3manageaccessctlauthdata-updatecardowner) | 设置或解除卡片的持有成员 | — |
 | [`postCards`](./bizapi_members.md#biz3manageaccessctlauthdata-postcards) | 把已写入设备的卡片保存到云端 | ✅ |
 | [`postPasscodes`](./bizapi_members.md#biz3manageaccessctlauthdata-postpasscodes) | 把已写入设备的密码保存到云端 | ✅ |
