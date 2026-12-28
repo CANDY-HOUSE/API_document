@@ -254,7 +254,6 @@ title: 设备操作
 | `action` | `string` | 是 | 固定为 'biz3InvokeWebAPIs' |
 | `apiKeyId` | `string` | 账号登录时必填 | 开发者 API Key 的 ID。用 API Key 连接时不用填，云端会自动填入 |
 | `op` | `string` | 是 | 'webapi_cmd_send' |
-| `query` | `undefined` | 否 | 不发送 |
 | `body` | `object {cmd: number, history: string, sign: string, device_id: string}` | 是 | `cmd`、`sign`、`device_id` 与 [`biz3TriggerLocker`](#biz3triggerlocker-request) 相同；`history` = base64(hex('000c' + 用户 `subUUID` 去掉连字符)) |
 
 ```json
@@ -296,7 +295,7 @@ title: 设备操作
 | --- | --- | --- | --- |
 | `action` | `string` | 是 | 固定为 'biz3Schedule' |
 | `op` | `string` | 是 | 'getScheduleList' |
-| `userId` | `string (UUID)` | 是 | 当前用户 subUUID；为空时不发送 |
+| `userId` | `string (UUID)` | 是 | 当前用户 `subUUID` |
 
 ```json
 {
@@ -310,7 +309,7 @@ title: 设备操作
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `data` | `array of {scheduleId, deviceName, action, displayTime}` | 定时任务数组；scheduleId 任务 ID，deviceName 设备名，action 动作（如 lock、unlock、upgrade_firmware，其他值按驼峰/下划线拆词显示），displayTime 显示时间（'YYYY-MM-DD HH:mm'、'HH:mm' 或任意文字） |
+| `data` | `array of {scheduleId, deviceName, action, displayTime}` | 定时任务数组；scheduleId 任务 ID，deviceName 设备名，action 动作（如 lock、unlock、upgrade_firmware），displayTime 显示时间（'YYYY-MM-DD HH:mm'、'HH:mm' 或任意文字） |
 
 ### cancelSchedule <Badge type="warning" text="仅账号" /> {#biz3schedule-cancelschedule}
 
@@ -322,7 +321,7 @@ title: 设备操作
 | --- | --- | --- | --- |
 | `action` | `string` | 是 | 固定为 'biz3Schedule' |
 | `op` | `string` | 是 | 'cancelSchedule' |
-| `userId` | `string (UUID)` | 是 | 当前用户 subUUID；为空时不发送 |
+| `userId` | `string (UUID)` | 是 | 当前用户 `subUUID` |
 | `scheduleId` | `string` | 是 | 要取消的任务 ID |
 
 ```json
@@ -378,7 +377,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `message` | `string` | 错误信息 |
 | `data.data` | `array` | 遥控器型号数组（currentPage=1 时替换，否则追加） |
 | `data.pagination` | `object {currentPage, pageSize, totalCount, hasMore}` | 分页信息；hasMore 决定是否继续加载 |
-| `data.dataVersion` | `string` | 列表数据版本，用于本地缓存校验；翻页途中版本变化则整体重载 |
+| `data.dataVersion` | `string` | 列表数据版本。翻页途中版本变化时，请从第一页重新获取 |
 
 ### getRemoteListVersion <Badge type="tip" text="账号 / API Key" /> {#biz3irremote-getremotelistversion}
 

@@ -43,7 +43,7 @@ title: 成员与权限
 | `data.customerInfo.access` | `string[]` | 可访问页面名列表（如 'ユーザー'、'デバイス（ドア・認証機器）'、'カード管理'、'全体履歴'、'開発者向け'）。 |
 | `data.customerInfo.isSesameApp` | `boolean` | 是否为个人空间。 |
 | `data.customerInfo.isAnonymous` | `boolean` | 是否为匿名/访客会话（App 内使用）。 |
-| `data.customerInfo.isRootUser` | `boolean` | 是否为根用户（首页显示用）。 |
+| `data.customerInfo.isRootUser` | `boolean` | 是否为根用户。 |
 | `data.customerInfo.envId` | `string` | 环境 ID（App 内作为 historyTag 使用）。 |
 | `data.customerInfo.isCS` | `boolean` | 是否为客服账号（控制菜单显示）。 |
 | `data.quotas` | `object` | 配额。`memberCount` 为成员上限，`lockCount` 为设备上限。 |
@@ -370,7 +370,7 @@ title: 成员与权限
 | `success` | `boolean` | 操作是否成功。 |
 | `data.name` | `string` | 昵称。 |
 | `data.email` | `string` | 邮箱。 |
-| `data.sub` | `string` | 用户 ID（个人页显示）。 |
+| `data.sub` | `string` | 用户 ID。 |
 | `data.recentLogins` | `string[]` | 最近的登录记录。每项是 JSON 字符串，解析后为单键对象的数组，包含 `model`（机型）和 `collectedAt`（时间）。 |
 
 ## biz3ManageEmployeeGroup {#biz3manageemployeegroup}

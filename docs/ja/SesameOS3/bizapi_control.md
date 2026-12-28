@@ -254,7 +254,6 @@ WebSocket から [RESTful API](./webapi.md) の状態取得・履歴取得・施
 | `action` | `string` | はい | 固定値 'biz3InvokeWebAPIs' |
 | `apiKeyId` | `string` | アカウント接続時は必須 | 開発者 API キーの ID。API キーで接続する場合は省略可（クラウドが自動で補う） |
 | `op` | `string` | はい | 'webapi_cmd_send' |
-| `query` | `undefined` | いいえ | 送信しない |
 | `body` | `object {cmd: number, history: string, sign: string, device_id: string}` | はい | `cmd`・`sign`・`device_id` は [`biz3TriggerLocker`](#biz3triggerlocker-request) と同じ；`history` = base64(hex('000c' + ハイフンを除いた `subUUID`)) |
 
 ```json
@@ -296,7 +295,7 @@ WebSocket から [RESTful API](./webapi.md) の状態取得・履歴取得・施
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3Schedule' |
 | `op` | `string` | はい | 'getScheduleList' |
-| `userId` | `string (UUID)` | はい | 現在のユーザー subUUID。空なら送信しない |
+| `userId` | `string (UUID)` | はい | 現在のユーザー `subUUID` |
 
 ```json
 {
@@ -310,7 +309,7 @@ WebSocket から [RESTful API](./webapi.md) の状態取得・履歴取得・施
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `data` | `array of {scheduleId, deviceName, action, displayTime}` | 予約の配列。scheduleId、deviceName、action（lock・unlock・upgrade_firmware など。その他はキャメルケース/アンダースコアで分割表示）、displayTime（'YYYY-MM-DD HH:mm'・'HH:mm' または任意の文字列） |
+| `data` | `array of {scheduleId, deviceName, action, displayTime}` | 予約の配列。scheduleId、deviceName、action（lock・unlock・upgrade_firmware など）、displayTime（'YYYY-MM-DD HH:mm'・'HH:mm' または任意の文字列） |
 
 ### cancelSchedule <Badge type="warning" text="アカウントのみ" /> {#biz3schedule-cancelschedule}
 
@@ -322,7 +321,7 @@ WebSocket から [RESTful API](./webapi.md) の状態取得・履歴取得・施
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3Schedule' |
 | `op` | `string` | はい | 'cancelSchedule' |
-| `userId` | `string (UUID)` | はい | 現在のユーザー subUUID。空なら送信しない |
+| `userId` | `string (UUID)` | はい | 現在のユーザー `subUUID` |
 | `scheduleId` | `string` | はい | 取り消す予約の ID |
 
 ```json
@@ -378,7 +377,7 @@ Hub 3 赤外線リモコン：コードライブラリ検索、赤外線発射�
 | `message` | `string` | エラーメッセージ |
 | `data.data` | `array` | リモコン機種の配列（currentPage=1 なら置換、それ以外は追加） |
 | `data.pagination` | `object {currentPage, pageSize, totalCount, hasMore}` | ページ情報。hasMore で追加読み込みを判定 |
-| `data.dataVersion` | `string` | ローカルキャッシュ検証用のデータバージョン。ページ送り中に変われば全体を再読込 |
+| `data.dataVersion` | `string` | 一覧のデータバージョン。ページ取得中に変わった場合は、最初のページから取得し直してください |
 
 ### getRemoteListVersion <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-getremotelistversion}
 

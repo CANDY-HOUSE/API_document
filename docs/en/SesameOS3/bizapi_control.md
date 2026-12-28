@@ -254,7 +254,6 @@ Unlock, lock or toggle a device, or run a Bot action. Same result as the RESTful
 | `action` | `string` | Yes | Always 'biz3InvokeWebAPIs' |
 | `apiKeyId` | `string` | With an account | ID of the developer API key. Not needed when connected with an API key; the cloud fills it in |
 | `op` | `string` | Yes | 'webapi_cmd_send' |
-| `query` | `undefined` | No | Not sent |
 | `body` | `object {cmd: number, history: string, sign: string, device_id: string}` | Yes | `cmd`, `sign` and `device_id` are the same as in [`biz3TriggerLocker`](#biz3triggerlocker-request); `history` = base64(hex('000c' + the user's `subUUID` without hyphens)) |
 
 ```json
@@ -296,7 +295,7 @@ Get the current user's schedule list.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3Schedule' |
 | `op` | `string` | Yes | 'getScheduleList' |
-| `userId` | `string (UUID)` | Yes | Current user's subUUID; not sent when empty |
+| `userId` | `string (UUID)` | Yes | Current user's `subUUID` |
 
 ```json
 {
@@ -310,7 +309,7 @@ Get the current user's schedule list.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `data` | `array of {scheduleId, deviceName, action, displayTime}` | Array of schedules; scheduleId, deviceName, action (e.g. lock, unlock, upgrade_firmware; other values are split by camelCase/underscores for display), displayTime ('YYYY-MM-DD HH:mm', 'HH:mm' or free text) |
+| `data` | `array of {scheduleId, deviceName, action, displayTime}` | Array of schedules; scheduleId, deviceName, action (e.g. lock, unlock, upgrade_firmware), displayTime ('YYYY-MM-DD HH:mm', 'HH:mm' or free text) |
 
 ### cancelSchedule <Badge type="warning" text="Account only" /> {#biz3schedule-cancelschedule}
 
@@ -322,7 +321,7 @@ Cancel one scheduled task.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3Schedule' |
 | `op` | `string` | Yes | 'cancelSchedule' |
-| `userId` | `string (UUID)` | Yes | Current user's subUUID; not sent when empty |
+| `userId` | `string (UUID)` | Yes | Current user's `subUUID` |
 | `scheduleId` | `string` | Yes | ID of the schedule to cancel |
 
 ```json
@@ -378,7 +377,7 @@ Get the paginated remote model list for an IR type.
 | `message` | `string` | Error message |
 | `data.data` | `array` | Remote model array (replaces the list when currentPage=1, otherwise appends) |
 | `data.pagination` | `object {currentPage, pageSize, totalCount, hasMore}` | Pagination; hasMore controls further loading |
-| `data.dataVersion` | `string` | List data version for local cache validation; a change mid-paging triggers a full reload |
+| `data.dataVersion` | `string` | List data version. If it changes while paging, fetch again from the first page |
 
 ### getRemoteListVersion <Badge type="tip" text="Account / API key" /> {#biz3irremote-getremotelistversion}
 

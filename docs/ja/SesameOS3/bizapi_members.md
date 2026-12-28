@@ -43,7 +43,7 @@ title: メンバーと権限
 | `data.customerInfo.access` | `string[]` | 閲覧可能ページ名の一覧（例: 'ユーザー'、'デバイス（ドア・認証機器）'、'カード管理'、'全体履歴'、'開発者向け'）。 |
 | `data.customerInfo.isSesameApp` | `boolean` | 個人スペースかどうか。 |
 | `data.customerInfo.isAnonymous` | `boolean` | 匿名／ゲストセッションかどうか（アプリ内で使用）。 |
-| `data.customerInfo.isRootUser` | `boolean` | ルートユーザーかどうか（ホーム画面で使用）。 |
+| `data.customerInfo.isRootUser` | `boolean` | ルートユーザーかどうか。 |
 | `data.customerInfo.envId` | `string` | 環境 ID（アプリ内で historyTag として使用）。 |
 | `data.customerInfo.isCS` | `boolean` | カスタマーサポート用アカウントかどうか（メニュー表示制御）。 |
 | `data.quotas` | `object` | 上限。`memberCount` はメンバー数、`lockCount` はデバイス数。 |
@@ -370,7 +370,7 @@ title: メンバーと権限
 | `success` | `boolean` | 処理が成功したかどうか。 |
 | `data.name` | `string` | ニックネーム。 |
 | `data.email` | `string` | メールアドレス。 |
-| `data.sub` | `string` | ユーザー ID（プロフィール画面に表示）。 |
+| `data.sub` | `string` | ユーザー ID。 |
 | `data.recentLogins` | `string[]` | 最近のログイン記録。各要素は JSON 文字列で、解析すると単一キーのオブジェクトの配列になり、`model`（機種）と `collectedAt`（日時）を含む。 |
 
 ## biz3ManageEmployeeGroup {#biz3manageemployeegroup}

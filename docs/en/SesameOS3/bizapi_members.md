@@ -43,7 +43,7 @@ Get the current user's role, accessible pages and quotas in a space (company). T
 | `data.customerInfo.access` | `string[]` | Accessible page names (e.g. 'ユーザー', 'デバイス（ドア・認証機器）', 'カード管理', '全体履歴', '開発者向け'). |
 | `data.customerInfo.isSesameApp` | `boolean` | Whether this is a personal space. |
 | `data.customerInfo.isAnonymous` | `boolean` | Whether this is an anonymous/guest session (used in the app). |
-| `data.customerInfo.isRootUser` | `boolean` | Whether the user is the root user (used on the home page). |
+| `data.customerInfo.isRootUser` | `boolean` | Whether the user is the root user. |
 | `data.customerInfo.envId` | `string` | Environment ID (used as historyTag inside the app). |
 | `data.customerInfo.isCS` | `boolean` | Whether this is a customer-support account (controls menu items). |
 | `data.quotas` | `object` | Quotas: `memberCount` for members and `lockCount` for devices. |
@@ -370,7 +370,7 @@ Get the signed-in user's own profile (nickname, email, recent logins).
 | `success` | `boolean` | Whether the operation succeeded. |
 | `data.name` | `string` | Nickname. |
 | `data.email` | `string` | Email. |
-| `data.sub` | `string` | User ID (shown on the profile page). |
+| `data.sub` | `string` | User ID. |
 | `data.recentLogins` | `string[]` | Recent logins. Each entry is a JSON string that parses to an array of single-key objects, including `model` and `collectedAt` (time). |
 
 ## biz3ManageEmployeeGroup {#biz3manageemployeegroup}
