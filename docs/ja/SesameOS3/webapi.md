@@ -156,7 +156,7 @@ Parameters:
 
 #### レスポンス
 
-コマンドを送信できた場合は HTTP `200`、body は `{}` です。失敗した場合は対応する HTTP ステータスを返し、body は `{"error": "<理由コード>", "message": "<原文>"}` です。成否は HTTP ステータスで判定してください。body 内の `statusCode` は返されなくなりました。
+コマンドを送信できた場合は HTTP `200`、body は `{"statusCode": 200}` です。失敗した場合は対応する HTTP ステータスを返し、body は `{"statusCode": <HTTP ステータス>, "error": "<理由コード>", "message": "<原文>"}` です。body 内の `statusCode` は HTTP ステータスと同じ値で、どちらでも成否を判定できます。
 
 | HTTP ステータス | `error` | 意味 |
 | --- | --- | --- |

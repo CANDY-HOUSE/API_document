@@ -159,7 +159,7 @@ Parameters:
 
 #### Response
 
-When the command has been sent, the reply is HTTP `200` with body `{}`. On failure the reply carries the matching HTTP status and the body is `{"error": "<reason code>", "message": "<original text>"}`. Judge success by the HTTP status; `statusCode` inside the body is no longer returned.
+When the command has been sent, the reply is HTTP `200` with body `{"statusCode": 200}`. On failure the reply carries the matching HTTP status and the body is `{"statusCode": <HTTP status>, "error": "<reason code>", "message": "<original text>"}`. `statusCode` inside the body equals the HTTP status; either can be used to judge success.
 
 | HTTP status | `error` | Meaning |
 | --- | --- | --- |
