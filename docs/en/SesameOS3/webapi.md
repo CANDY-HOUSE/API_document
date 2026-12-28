@@ -168,7 +168,7 @@ When the command has been sent, the reply is HTTP `200` with body `{}`. On failu
 | 404 | `NO_GATEWAY` | This device is not connected to a Hub, so it cannot be operated remotely |
 | 502 | `SHADOW_READ_FAILED` | Reading the device state failed; retry later |
 | 502 | `PUBLISH_FAILED` | Publishing the command failed; retry later |
-| 502 | `LOCK_OPERATOR_FAILED` | Internal cloud error |
+| 502 | (empty string) | Internal cloud error. `message` is the original text from the function that failed |
 
 ```json
 // 404
