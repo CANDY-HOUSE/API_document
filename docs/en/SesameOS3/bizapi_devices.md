@@ -3,22 +3,15 @@ title: Devices and History
 ---
 # Devices and History
 
-See [WebSocket API](./bizapi.md) for the connection, message format and common response fields.
+See [WebSocket API](./bizapi.md) for how to connect and the message format. The [method list](./bizapi.md#methods) shows what every method does.
 
-**API index**
-
-| action | Operations |
-| --- | --- |
-| [`biz3ManageDevice`](#biz3managedevice) | [getUserDevice](#biz3managedevice-getuserdevice), [getCompanyDevice](#biz3managedevice-getcompanydevice), [add](#biz3managedevice-add), [del](#biz3managedevice-del), [updateName](#biz3managedevice-updatename), [updateRelayEnable](#biz3managedevice-updaterelayenable), [updateDeviceOrderKey](#biz3managedevice-updatedeviceorderkey), [notifyList](#biz3managedevice-notifylist), [notifyManage](#biz3managedevice-notifymanage), [switchRecharge](#biz3managedevice-switchrecharge), [getDeviceStatus](#biz3managedevice-getdevicestatus) |
-| [`biz3GetDeviceHistory`](#biz3getdevicehistory) | [getHistory](#biz3getdevicehistory-gethistory), [getEnv](#biz3getdevicehistory-getenv), [makeInvisible](#biz3getdevicehistory-makeinvisible) |
-| [`biz3GetDeviceBatteryRecord`](#biz3getdevicebatteryrecord) | [batch-get](#biz3getdevicebatteryrecord-batch-get), [makeInvisible](#biz3getdevicebatteryrecord-makeinvisible) |
-| [`biz3GetDeviceEmployeeKeys`](#biz3getdeviceemployeekeys) | [get](#biz3getdeviceemployeekeys-get), [getLimited](#biz3getdeviceemployeekeys-getlimited) |
+Labels after a method name: <Badge type="tip" text="Account / API key" /> works with both ways of connecting; <Badge type="warning" text="Account only" /> works only when connected with an account.
 
 ## biz3ManageDevice {#biz3managedevice}
 
 Device management: list personal/company devices, add/remove devices, rename, relay enable, ordering, push-notification settings, rechargeable-battery switch, and single-device status.
 
-### getUserDevice {#biz3managedevice-getuserdevice}
+### getUserDevice <Badge type="warning" text="Account only" /> {#biz3managedevice-getuserdevice}
 
 Fetch all device keys personally held by the signed-in user.
 
@@ -40,21 +33,21 @@ No additional parameters.
 | `op` | `string ("PubedUserDevice")` | Data arrives as pushed messages with op=PubedUserDevice (paged), not op=getUserDevice. |
 | `data.totalPage` | `number (integer)` | Total number of pages. |
 | `data.data.page` | `number (integer, 1-based)` | Current page number, starting at 1. |
-| `data.data.list` | `array of device objects` | Devices in this page; fields per device_object. |
+| `data.data.list` | `array of device objects` | Devices on this page. |
 
 ::: info Note
-The client collects pages 1..totalPage contiguously; a missing/out-of-order page or duplicate deviceUUID discards the whole snapshot. The client filters by keyLevel and model to find devices that can be added to the company (owner keys only). In the legacy app WebView (isFromApp and not AppHome) the client skips sending unless forced.
+Data arrives in pages. Use it only after collecting pages 1 to `totalPage`; fetch again if a page is missing or a `deviceUUID` is repeated.
 :::
 
-### getCompanyDevice {#biz3managedevice-getcompanydevice}
+### getCompanyDevice <Badge type="tip" text="Account / API key" /> {#biz3managedevice-getcompanydevice}
 
-Fetch all devices registered to the company; the server also subscribes this connection to their status updates.
+Get all devices registered to the company. This connection then receives their status changes.
 
 **Request**
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Company ID (from the current login info). |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -71,13 +64,13 @@ Fetch all devices registered to the company; the server also subscribes this con
 | `op` | `string ("PubedCompanyDevice")` | Data arrives as pushed messages with op=PubedCompanyDevice (paged). |
 | `data.totalPage` | `number (integer)` | Total number of pages. |
 | `data.data.page` | `number (integer, 1-based)` | Current page number, starting at 1. |
-| `data.data.list` | `array of device objects` | Devices in this page; fields per device_object (including stateInfo, orderKey). |
+| `data.data.list` | `array of device objects` | Devices on this page, including the status `stateInfo` and `orderKey` for ordering. |
 
 ::: info Note
-Code comment: device-status subscription is done automatically by the server on getCompanyDevice / getDeviceStatus; the client re-calls it after the WebSocket connectionId changes (reconnect) to resubscribe. Page-collection rules as for getUserDevice. The client re-fetches after successful add/del.
+Paging works as in `getUserDevice`. Status changes arrive as [`pubDeviceStateChange`](./bizapi_control.md#biz3triggerlocker-pubdevicestatechange-server-push). After reconnecting, call this again to keep receiving them.
 :::
 
-### add {#biz3managedevice-add}
+### add <Badge type="tip" text="Account / API key" /> {#biz3managedevice-add}
 
 Register (or update) one or more device keys to the company.
 
@@ -85,7 +78,7 @@ Register (or update) one or more device keys to the company.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Company ID. |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `items` | `array of objects` | Yes | Array of device-key objects. When parsed from a QR code: {secretKey (hex), keyIndex (hex), sesame2PublicKey (hex), keyLevel (number), deviceModel (string), deviceName (string), deviceUUID (string, upper-case)}; other callers pass device objects from getUserDevice/getCompanyDevice, or key objects returned by the native app. |
 
 ```json
@@ -115,10 +108,12 @@ Register (or update) one or more device keys to the company.
 | `message` | `string` | Failure message; "Limit Exceeded" means the plan's device limit was reached. |
 
 ::: info Note
-Device count is limited by plan (Limit Exceeded). The client re-fetches getCompanyDevice on success. AppLockAngle re-submits an existing device object with a changed deviceModel via add to sync the model, implying update semantics for existing devices (inferred from usage). The selection UI only offers owner-level keys.
+- The caller must be an owner of the device.
+- The number of devices is limited by the plan; beyond it `message` is `Limit Exceeded`.
+- Calling it again for a registered device updates its information.
 :::
 
-### del {#biz3managedevice-del}
+### del <Badge type="tip" text="Account / API key" /> {#biz3managedevice-del}
 
 Remove device keys from the company.
 
@@ -126,7 +121,7 @@ Remove device keys from the company.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Company ID. |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `items` | `array of {deviceUUID: string, subUUID: string}` | Yes | Keys to remove; each item is the device UUID and the holder's subUUID. |
 
 ```json
@@ -151,10 +146,10 @@ Remove device keys from the company.
 | `message` | `string` | Failure message. |
 
 ::: info Note
-The client re-fetches getCompanyDevice on success. Removal does not reset the device itself; the app also turns off push for that device (notifyManage enablePush=false).
+This only removes the device from the company; it does not reset the device.
 :::
 
-### updateName {#biz3managedevice-updatename}
+### updateName <Badge type="tip" text="Account / API key" /> {#biz3managedevice-updatename}
 
 Rename a device on the user's key.
 
@@ -183,22 +178,22 @@ Rename a device on the user's key.
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Whether it succeeded. |
-| `reqContext.deviceUUID` | `string` | Echoed device UUID; the client updates local state with it. |
-| `reqContext.deviceName` | `string` | Echoed new name. |
+| `reqContext.deviceUUID` | `string` | Device UUID, same as in the request. |
+| `reqContext.deviceName` | `string` | New name, same as in the request. |
 
 ::: info Note
-Parameters are wrapped in obj, not top-level.
+Parameters go inside `obj`, not at the top level.
 :::
 
-### updateRelayEnable {#biz3managedevice-updaterelayenable}
+### updateRelayEnable <Badge type="tip" text="Account / API key" /> {#biz3managedevice-updaterelayenable}
 
-Set the enable flag of each Hub3 LTE relay channel, stored in the server's hub3_status.relay_info.
+Enable or disable each relay of a Hub 3 LTE.
 
 **Request**
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `obj.deviceUUID` | `string` | Yes | Hub3 device UUID. |
+| `obj.deviceUUID` | `string` | Yes | Hub 3 device UUID. |
 | `obj.enable1` | `number (0\|1)` | No | Relay channel 1 enable: 1=on, 0=off. |
 | `obj.enable2` | `number (0\|1)` | No | Relay channel 2 enable: 1=on, 0=off. |
 
@@ -217,15 +212,15 @@ Set the enable flag of each Hub3 LTE relay channel, stored in the server's hub3_
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Whether it succeeded (the only caller passes no callback and reads nothing). |
+| `success` | `boolean` | Whether it succeeded. |
 
 ::: info Note
-Code comment: send only the channel being changed (enable1 or enable2). When reading, a missing stateInfo.relayInfo.enableN is treated as enabled.
+Send only the relay you want to change. When reading, a missing `stateInfo.relayInfo.enableN` means enabled.
 :::
 
-### updateDeviceOrderKey {#biz3managedevice-updatedeviceorderkey}
+### updateDeviceOrderKey <Badge type="warning" text="Account only" /> {#biz3managedevice-updatedeviceorderkey}
 
-Update a device's position in the user's device list after drag-and-drop.
+Change a device's position in the device list.
 
 **Request**
 
@@ -253,15 +248,15 @@ Update a device's position in the user's device list after drag-and-drop.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Whether it succeeded; on success the client re-fetches getCompanyDevice to get the server-generated orderKeys. |
+| `success` | `boolean` | Whether it succeeded. Fetch the device list again to get the new `orderKey`. |
 
 ::: info Note
-Dragging is only enabled when the first device has an orderKey. orderKeys are generated by the server.
+`orderKey` is generated by the cloud; take it from the device list.
 :::
 
-### notifyList {#biz3managedevice-notifylist}
+### notifyList <Badge type="warning" text="Account only" /> {#biz3managedevice-notifylist}
 
-Get each device's push-notification on/off state for a push token.
+Get whether push notifications are on for each device, for a phone's push token.
 
 **Request**
 
@@ -269,7 +264,6 @@ Get each device's push-notification on/off state for a push token.
 | --- | --- | --- | --- |
 | `companyID` | `string` | Yes | Company ID. |
 | `pushToken` | `string` | Yes | Push token supplied by the native app. |
-| `items` | `unknown` | No | Supported by the hook, but the only caller does not pass it (undefined in practice). |
 
 ```json
 {
@@ -290,9 +284,9 @@ Get each device's push-notification on/off state for a push token.
 | `data[].deviceName` | `string` | Device name. |
 | `data[].enablePush` | `boolean` | Whether push is enabled for the device. |
 
-### notifyManage {#biz3managedevice-notifymanage}
+### notifyManage <Badge type="warning" text="Account only" /> {#biz3managedevice-notifymanage}
 
-Turn push notifications for a device on or off for a push token.
+Turn push notifications for a device on or off, for a phone's push token.
 
 **Request**
 
@@ -321,11 +315,7 @@ Turn push notifications for a device on or off for a push token.
 | `success` | `boolean` | Whether it succeeded. |
 | `message` | `string` | Failure message. |
 
-::: info Note
-After removing a device (del) the app calls this with enablePush=false.
-:::
-
-### switchRecharge {#biz3managedevice-switchrecharge}
+### switchRecharge <Badge type="tip" text="Account / API key" /> {#biz3managedevice-switchrecharge}
 
 Set whether the device uses a rechargeable battery (affects battery level calculation).
 
@@ -334,7 +324,7 @@ Set whether the device uses a rechargeable battery (affects battery level calcul
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `deviceUUID` | `string` | Yes | Device UUID. |
-| `isRechargeBattery` | `number (0\|1)` | Yes | 1=rechargeable, 0=regular battery (converted from a boolean by the client). |
+| `isRechargeBattery` | `number (0\|1)` | Yes | 1=rechargeable battery, 0=regular battery. |
 
 ```json
 {
@@ -349,21 +339,21 @@ Set whether the device uses a rechargeable battery (affects battery level calcul
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Whether it succeeded; on failure the client reverts the switch. |
+| `success` | `boolean` | Whether it succeeded. |
 
 ::: info Note
-On success the client re-fetches the device list and battery records (batch-get), suggesting records depend on this setting. The current value is read from stateInfo.isRechargeBattery.
+The current setting is in the device's `stateInfo.isRechargeBattery`.
 :::
 
-### getDeviceStatus {#biz3managedevice-getdevicestatus}
+### getDeviceStatus <Badge type="tip" text="Account / API key" /> {#biz3managedevice-getdevicestatus}
 
-Fetch a single device's detail and status; the server also subscribes this connection to its status updates.
+Get one device's details and current status.
 
 **Request**
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `deviceUUID` | `string` | Yes | Device UUID (the client does not send when empty). |
+| `deviceUUID` | `string` | Yes | Device UUID. |
 
 ```json
 {
@@ -377,17 +367,17 @@ Fetch a single device's detail and status; the server also subscribes this conne
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `data` | `array of device objects` | The client takes only data[0] as the device detail (fields per device_object); an empty array means none. |
+| `data` | `array of device objects` | An array; `data[0]` is the device detail. An empty array means no data. |
 
 ::: info Note
-Code comment: status subscription is done automatically by the server on getCompanyDevice / getDeviceStatus. Used by firmware upgrade, device settings, battery pages, etc., as a fallback when the device is not in the company list.
+For a Hub 3 or WiFi module, this connection also receives status changes of that device and the Sesames connected to it ([`pubDeviceStateChange`](./bizapi_control.md#biz3triggerlocker-pubdevicestatechange-server-push)). Fetching a lock does not do this; use `getCompanyDevice` if you need it.
 :::
 
 ## biz3GetDeviceHistory {#biz3getdevicehistory}
 
 Device operation history: paged history retrieval, environment snapshot of a record, and hiding a record.
 
-### getHistory {#biz3getdevicehistory-gethistory}
+### getHistory <Badge type="tip" text="Account / API key" /> {#biz3getdevicehistory-gethistory}
 
 Fetch paged operation history for one or more devices.
 
@@ -395,7 +385,7 @@ Fetch paged operation history for one or more devices.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Company ID. |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `list` | `array of objects` | Yes | Query targets. Single-device: [{deviceUUID: string, lastKey: number\|null}]; all-devices: each item is {deviceId: string, lastKey: number\|null} (note the key name deviceId). lastKey is the timestamp of the last record of the previous page, null for the first page. |
 | `pageSize` | `number \| null` | No | Page size; null by default (server default), 100 when exporting CSV/Excel. |
 
@@ -420,9 +410,9 @@ Fetch paged operation history for one or more devices.
 | --- | --- | --- |
 | `data` | `array of history records (single-device form)` | For single-device queries, an array of history records; empty means no more. |
 | `data[].device_id` | `string` | Device UUID. |
-| `data[].timestamp` | `number` | Record time (parsed by the client as new Date(timestamp), i.e. milliseconds); also used as the next page's lastKey. |
-| `data[].type` | `number` | History event type (unlock, lock, etc.; mapped by the client to an icon and label). |
-| `data[].history_tag` | `string (base64) \| object of byte values` | Operator tag: base64-encoded UTF-8 text (may also be an object of byte values); when absent the client shows the manual-operation label for the type. |
+| `data[].timestamp` | `number` | Record time in milliseconds. Also used as the next page's `lastKey`. |
+| `data[].type` | `number` | History event type, such as unlock or lock. |
+| `data[].history_tag` | `string (base64) \| object of byte values` | Name of the operator or key: Base64-encoded UTF-8 text (may also be an object of bytes). Absent for manual operation. |
 | `data[].record_id` | `number \| string` | Record ID (used as a list key). |
 | `data[].via` | `unknown` | Operation method (referenced only as a CSV export column). |
 | `data[].botHistoryMode` | `string ('script'\|'widget'\|'manual')` | Bot2/Bot3 history trigger mode: script, widget click, manual click. |
@@ -433,12 +423,15 @@ Fetch paged operation history for one or more devices.
 | `data.hasMore` | `boolean` | Whether more records exist. |
 
 ::: info Note
-Response shape depends on the request: single-device (list items use deviceUUID) returns a data array; all-devices (list items use deviceId) returns data{items, deviceLastKeys, hasMore}. The code does not show how the server distinguishes the two (list length or key name); confirm with the backend. Export keeps paging while the returned count equals pageSize.
+The key name in the first item of `list` decides the response form:
+
+- `deviceUUID`: only this device is queried and `data` is an array.
+- `deviceId`: several devices are merged and `data` is `{items, deviceLastKeys, hasMore}`.
 :::
 
-### getEnv {#biz3getdevicehistory-getenv}
+### getEnv <Badge type="tip" text="Account / API key" /> {#biz3getdevicehistory-getenv}
 
-Fetch the environment snapshot captured with a history record.
+Get the environment data captured with a history record.
 
 **Request**
 
@@ -462,13 +455,9 @@ Fetch the environment snapshot captured with a history record.
 | --- | --- | --- |
 | `data` | `array of single-key objects [{key: value}, ...] \| JSON string` | Environment snapshot: an array of single-key objects, each key a metric name and value a number/string/array; may also be a JSON string. Treated as {} (no data) when missing. |
 
-::: info Note
-The client does not check success; it base64-encodes data and passes it to the snapshot page. Concrete key names are not listed in code (translated via i18n envSnapshot.&lt;key>).
-:::
+### makeInvisible <Badge type="tip" text="Account / API key" /> {#biz3getdevicehistory-makeinvisible}
 
-### makeInvisible {#biz3getdevicehistory-makeinvisible}
-
-Hide (remove from display) a history record.
+Hide a history record so that it no longer appears in results.
 
 **Request**
 
@@ -490,19 +479,41 @@ Hide (remove from display) a history record.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | On success the client removes the record with that timestamp from the list. |
-
-::: info Note
-The history page disables interaction for guest keys (keyLevel=2). Soft-delete semantics are inferred from the name (makeInvisible).
-:::
+| `success` | `boolean` | Whether it succeeded. |
 
 ## biz3GetDeviceBatteryRecord {#biz3getdevicebatteryrecord}
 
 Device battery voltage records: paged retrieval and hiding a record.
 
-### batch-get {#biz3getdevicebatteryrecord-batch-get}
+### get <Badge type="tip" text="Account / API key" /> {#biz3getdevicebatteryrecord-get}
 
-Fetch paged battery voltage/percentage records of a device for the battery chart.
+Get a device's latest battery voltage and level.
+
+**Request**
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `deviceUUID` | `string` | Yes | Device UUID. |
+
+```json
+{
+  "action": "biz3GetDeviceBatteryRecord",
+  "op": "get",
+  "deviceUUID": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+}
+```
+
+**Response**
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `data.batteryPercentage` | `number` | Battery level in percent. Omitted when there is no battery record. |
+| `data.batteryVoltage` | `number` | Battery voltage in V. Omitted when there is no battery record. |
+| `data.isRechargeBattery` | `boolean \| number` | Whether a rechargeable battery is used. |
+
+### batch-get <Badge type="tip" text="Account / API key" /> {#biz3getdevicebatteryrecord-batch-get}
+
+Get a device's battery voltage and level records, page by page.
 
 **Request**
 
@@ -528,19 +539,19 @@ Fetch paged battery voltage/percentage records of a device for the battery chart
 | --- | --- | --- |
 | `data.records` | `array of objects` | Battery records (treated as empty when missing). |
 | `data.records[].ts` | `number` | Record time, Unix seconds. |
-| `data.records[].light` | `number` | Light-load voltage in mV (client divides by 1000 to show V). |
+| `data.records[].light` | `number` | Light-load voltage in mV. |
 | `data.records[].heavy` | `number` | Heavy-load voltage in mV; -1 means not available. |
 | `data.records[].lightPercentage` | `number` | Battery percentage corresponding to the light-load voltage. |
 | `data.records[].heavyPercentage` | `number` | Battery percentage corresponding to the heavy-load voltage. |
 | `data.lastEvaluatedKey` | `any \| null` | Next-page cursor; empty means no more data. |
 
 ::: info Note
-Not called for WiFi-module models (the client shows fixed placeholder data). Each new page is prepended (older records).
+Later pages hold older records. WiFi modules have no battery records.
 :::
 
-### makeInvisible {#biz3getdevicebatteryrecord-makeinvisible}
+### makeInvisible <Badge type="tip" text="Account / API key" /> {#biz3getdevicebatteryrecord-makeinvisible}
 
-Hide a single battery record.
+Hide a battery record so that it no longer appears in results.
 
 **Request**
 
@@ -563,25 +574,21 @@ Hide a single battery record.
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Whether it succeeded. |
-| `data.timestamp_second` | `number` | Echoed timestamp of the hidden record; the client removes that point from the chart. |
-
-::: info Note
-Not called for WiFi-module models.
-:::
+| `data.timestamp_second` | `number` | Time of the hidden record, same as in the request. |
 
 ## biz3GetDeviceEmployeeKeys {#biz3getdeviceemployeekeys}
 
 Get all key holders (employees and guest keys) of a device.
 
-### get {#biz3getdeviceemployeekeys-get}
+### get <Badge type="tip" text="Account / API key" /> {#biz3getdeviceemployeekeys-get}
 
-Get the full list of the device's key holders (no limit).
+Get everyone who holds a key to the device, including guest keys.
 
 **Request**
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Company ID. |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `deviceUUID` | `string` | Yes | Device UUID. |
 | `limit` | `number (0) \| undefined` | No | 0 or omitted selects op=get (manage mode sends 0; other refreshes omit it). |
 
@@ -604,27 +611,23 @@ Get the full list of the device's key holders (no limit).
 | `data[].keyLevel` | `number` | 0=owner, 1=manager, 2=guest. |
 | `data[].startAt` | `number` | Validity start for guest keys (keyLevel=2), Unix seconds. |
 | `data[].endAt` | `number` | Validity end for guest keys, Unix seconds; if startAt/endAt are absent it is shown as always valid. |
-| `data[].employeeName` | `string` | User name; for guest keys it may be a timestamp-like name (the client formats it as month/day). |
+| `data[].employeeName` | `string` | User name. For guest keys it may look like a timestamp. |
 | `data[].employeeEmail` | `string` | User email (optional). |
 | `data[].guestKeyId` | `string` | Guest key ID; non-empty means the entry is a guest key. |
-| `data[].secretKey` | `string` | When equal to a guest key's guestKeyId, the user obtained access via that guest key (the client groups them under it). |
+| `data[].secretKey` | `string` | If it equals a guest key's `guestKeyId`, this person got access through that guest key. |
 | `hasMore` | `boolean` | Top-level: whether more holders exist beyond those returned. |
 
-::: info Note
-The client picks op from limit: getLimited when limit>0, otherwise get.
-:::
+### getLimited <Badge type="tip" text="Account / API key" /> {#biz3getdeviceemployeekeys-getlimited}
 
-### getLimited {#biz3getdeviceemployeekeys-getlimited}
-
-Get the first N key holders of a device (preview on the device detail page).
+Get only the first N key holders.
 
 **Request**
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Company ID. |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `deviceUUID` | `string` | Yes | Device UUID. |
-| `limit` | `number (>0)` | Yes | Maximum number to return; the client sends 5 outside manage mode. |
+| `limit` | `number (>0)` | Yes | Maximum number to return. |
 
 ```json
 {
@@ -641,4 +644,4 @@ Get the first N key holders of a device (preview on the device detail page).
 | Field | Type | Description |
 | --- | --- | --- |
 | `data` | `array of objects` | Key holders; same fields as op=get. |
-| `hasMore` | `boolean` | Top-level: true when more than limit exist; the client shows a "more" control. |
+| `hasMore` | `boolean` | `true` when there are more holders. Same level as `data`. |

@@ -3,26 +3,17 @@ title: Device Operations
 ---
 # Device Operations
 
-See [WebSocket API](./bizapi.md) for the connection, message format and common response fields.
+See [WebSocket API](./bizapi.md) for how to connect and the message format. The [method list](./bizapi.md#methods) shows what every method does.
 
-**API index**
-
-| action | Operations |
-| --- | --- |
-| [`biz3OperateIoT`](#biz3operateiot) | [cmd](#biz3operateiot-cmd), [&lt;cmdCode number> (Touch Pro)](#biz3operateiot-cmdcode-number-touch-pro) |
-| [`biz3TriggerLocker`](#biz3triggerlocker) | [pubDeviceStateChange (server push)](#biz3triggerlocker-pubdevicestatechange-server-push), [pubUserDeviceChange (server push)](#biz3triggerlocker-pubuserdevicechange-server-push) |
-| [`biz3InvokeWebAPIs`](#biz3invokewebapis) | [webapi_ssm_shadow_get](#biz3invokewebapis-webapi-ssm-shadow-get), [webapi_history_get](#biz3invokewebapis-webapi-history-get), [webapi_cmd_send](#biz3invokewebapis-webapi-cmd-send) |
-| [`biz3Schedule`](#biz3schedule) | [getScheduleList](#biz3schedule-getschedulelist), [cancelSchedule](#biz3schedule-cancelschedule) |
-| [`biz3IRRemote`](#biz3irremote) | [getRemoteList](#biz3irremote-getremotelist), [getRemoteListVersion](#biz3irremote-getremotelistversion), [searchRemoteList](#biz3irremote-searchremotelist), [sendIR](#biz3irremote-sendir), [updateRemoteState](#biz3irremote-updateremotestate), [addIRRemote](#biz3irremote-addirremote), [deleteIRRemote](#biz3irremote-deleteirremote), [duplicateIRRemote](#biz3irremote-duplicateirremote), [updateRemoteAlias](#biz3irremote-updateremotealias), [setRemoteKeyOrder](#biz3irremote-setremotekeyorder), [getRemoteKeyOrder](#biz3irremote-getremotekeyorder), [getIRMode](#biz3irremote-getirmode), [setIRMode](#biz3irremote-setirmode), [subscribeIRMode](#biz3irremote-subscribeirmode), [subscribeIRModeRsp (server push)](#biz3irremote-subscribeirmodersp-server-push), [subscribeIRData](#biz3irremote-subscribeirdata), [subscribeIRDataRsp (server push)](#biz3irremote-subscribeirdatarsp-server-push), [unsubscribeIRMode](#biz3irremote-unsubscribeirmode), [unsubscribeIRData](#biz3irremote-unsubscribeirdata), [matchRemote](#biz3irremote-matchremote), [getIRCodes](#biz3irremote-getircodes), [addIRCode](#biz3irremote-addircode), [updateIRCode](#biz3irremote-updateircode), [deleteIRCode](#biz3irremote-deleteircode), [addRemoteToMatter](#biz3irremote-addremotetomatter) |
-| [`biz3Face3Qr`](#biz3face3qr) | [command](#biz3face3qr-command), [list](#biz3face3qr-list), [live](#biz3face3qr-live), [viewer](#biz3face3qr-viewer) |
+Labels after a method name: <Badge type="tip" text="Account / API key" /> works with both ways of connecting; <Badge type="warning" text="Account only" /> works only when connected with an account.
 
 ## biz3OperateIoT {#biz3operateiot}
 
-Relay a binary command through the cloud to a device IoT topic (Hub3 'wm2…cmd' or Touch Pro 'stp…cmd'); device reports are pushed back with the same action.
+Send commands to a Hub 3 or an auth device such as Sesame Touch through the cloud.
 
-### cmd {#biz3operateiot-cmd}
+### cmd <Badge type="tip" text="Account / API key" /> {#biz3operateiot-cmd}
 
-Send a binary IoT command to a Hub3 (or a device behind a Hub3): firmware update, LED duty, add/remove Sesame, Matter pairing, relay switch, clear WiFi SSID.
+Send a command to a Hub 3: add / remove a Sesame, update firmware, LED brightness, relay, Matter pairing, clear WiFi.
 
 **Request**
 
@@ -30,8 +21,8 @@ Send a binary IoT command to a Hub3 (or a device behind a Hub3): firmware update
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3OperateIoT' |
 | `op` | `string` | Yes | Always 'cmd' |
-| `topic` | `string` | Yes | 'wm2' + hub3TopicId(hub3_id) + 'cmd'. hub3TopicId: legacy Hub3 (UUID starts with '00000000-055A-FD81-0D00-', case-insensitive) uses the last segment (MAC); Hub3 Pro uses the full UUID. hub3_id defaults to device_id |
-| `payload` | `string (base64)` | Yes | base64( sign[4B] ‖ cmd[1B] ‖ UTF-8(device_id) ‖ extra ). sign is Cmac.cmacTime(secretKey) (8 hex chars → 4 bytes; same algorithm as biz3TriggerLocker.sign). Extra by cmd: 101/103 (add/remove Sesame) = sesameId[16B] ‖ ssmSecKa[16B, 16 zero bytes if no key] ‖ nickName length[1B] ‖ nickName UTF-8 ‖ productType[1B] ‖ matterProductType[1B]; 92 (LED) = op[1B: 1=set, 2=get] ‖ duty[1B 0-255]; 208 (relay) = relayId[1B: 1/2] ‖ action[1B: 0=off, 1=on]; 3, 137, 153, 210 carry no extra |
+| `topic` | `string` | Yes | 'wm2' + the Hub 3's ID + 'cmd'. For a Hub 3 whose UUID starts with `00000000-055A-FD81-0D00-`, use only the last segment (12 digits); for a Hub 3 Pro, use the full UUID |
+| `payload` | `string (base64)` | Yes | base64(signature, 4 bytes ‖ cmd, 1 byte ‖ target device's UUID string ‖ extra data). The signature uses the target device's secret key and is computed like `sign` of [`biz3TriggerLocker`](#biz3triggerlocker-request). For 101 / 103 the target device is the Hub 3. See the table below for cmd and extra data |
 
 ```json
 {
@@ -47,25 +38,40 @@ Send a binary IoT command to a Hub3 (or a device behind a Hub3): firmware update
 | Field | Type | Description |
 | --- | --- | --- |
 | `action` | `string` | 'biz3OperateIoT' |
-| `op` | `number \| string` | Same command code as the request; the client dispatches to the callback registered for this op (registerIotCallback) |
+| `op` | `number \| string` | Command code reported by the device |
 | `UUID` | `string (optional)` | Reporting device UUID; UUID takes precedence over touch_id |
 | `touch_id` | `string (optional)` | Used as the device id when UUID is absent |
-| `data` | `object (optional)` | Device report; passed to the callback as the 2nd argument when present, otherwise the whole message is passed |
+| `data` | `object (optional)` | Data reported by the device |
 | `data.progress` | `number (cmd 3)` | DFU progress (negative values are connecting/starting phases; includes completed/aborted markers) |
 | `data.versionTag` | `string (cmd 3)` | New firmware version after the update completes |
 | `data.UUID` | `string (cmd 3)` | UUID of the device reporting progress |
-| `data.ledDuty` | `number 0-255 (cmd 92)` | Current LED duty; the client converts it to a percentage |
+| `data.ledDuty` | `number 0-255 (cmd 92)` | Current LED brightness, 0-255 |
 | `data.qrCode` | `string (cmd 137)` | Matter pairing QR code payload |
 | `data.manualCode` | `string (cmd 137)` | Matter manual pairing code |
 | `data.statusCode` | `number (cmd 153)` | Result of opening the pairing window; 0 = success |
 
 ::: info Note
-cmd values (constants/cmdCode.js): 3 ssmOSUpdate, 92 HUB3_ITEM_CODE_LED_DUTY, 101 SSM3_ITEM_ADD_SESAME, 103 SSM3_ITEM_REMOVE_SESAME, 137 HUB3_MATTER_PAIRING_CODE, 153 HUB3_MATTER_PAIRING_WINDOW, 208 HUB3_ITEM_CODE_RELAY_SWITCH, 210 HUB3_ITEM_CODE_CLEAR_WIFI_SSID. Comment: connectionId is added by the cloud automatically, not by the client. Comment: firmware validates a fixed structure length; when there is no Sesame key, 16 zero bytes must be padded or the command is silently dropped. Responses carry the device's command code (number) as op; callbacks are registered per code. For 101/103 the data is passed through to the caller without reading specific fields. When embedded in the app (isAppHome) the message is not queued for resend while disconnected.
+Command codes (cmd) and extra data:
+
+| cmd | Action | Extra data |
+| --- | --- | --- |
+| `3` | Update firmware | None |
+| `92` | Get or set LED brightness | Operation, 1 byte (1=set, 2=get) ‖ brightness, 1 byte (0-255) |
+| `101` | Add a Sesame | Sesame UUID, 16 bytes ‖ Sesame secret key, 16 bytes ‖ name length, 1 byte ‖ name (UTF-8) ‖ product type, 1 byte ‖ Matter product type, 1 byte |
+| `103` | Remove a Sesame | Same as 101 |
+| `137` | Get the Matter pairing code | None |
+| `153` | Open the Matter pairing window | None |
+| `208` | Switch a relay | Relay number, 1 byte (1 or 2) ‖ action, 1 byte (0=off, 1=on) |
+| `210` | Clear the WiFi settings | None |
+
+- The firmware checks a fixed length: if the Sesame has no key, pad with 16 zero bytes, otherwise the command is ignored.
+- `op` in the response is the command code reported by the device (a number), not `cmd`.
+- With an API key, a Hub 3 that is not registered in the organization accepts only 101 / 103, and no result is returned. See [Add a Sesame to a Hub 3](./bizapi.md#add-to-hub3).
 :::
 
-### &lt;cmdCode number> (Touch Pro) {#biz3operateiot-cmdcode-number-touch-pro}
+### Command code (Sesame Touch) <Badge type="tip" text="Account / API key" /> {#biz3operateiot-cmdcode-number-touch-pro}
 
-Send card/passcode binary commands to a Sesame Touch Pro (auth device): fetch, mode switch, add, delete, rename, batch upload/delete.
+Send card or passcode commands to an auth device such as Sesame Touch. `op` is the command code itself.
 
 **Request**
 
@@ -90,28 +96,31 @@ Send card/passcode binary commands to a Sesame Touch Pro (auth device): fetch, m
 | Field | Type | Description |
 | --- | --- | --- |
 | `action` | `string` | 'biz3OperateIoT' |
-| `op` | `number \| string` | Same command code as the request; the client dispatches to the callback registered for this op (registerIotCallback) |
+| `op` | `number \| string` | Command code reported by the device |
 | `UUID` | `string (optional)` | Reporting device UUID; UUID takes precedence over touch_id |
 | `touch_id` | `string (optional)` | Used as the device id when UUID is absent |
-| `data` | `object (optional)` | Device report; passed to the callback as the 2nd argument when present, otherwise the whole message is passed |
-| `data.status` | `string (182/184) \| any (114)` | Batch upload: 'Ok' done, 'Pending' wait, otherwise 'N/...' means resend from byte N-1; for 114 it is passed to the card-enroll UI together with data.op |
-| `data.c` | `string (hex, 107)` | Card info hex string, parsed by parseHexStrToCardInfo (cardID etc.) |
-| `data.p` | `string (hex, 123)` | Passcode info hex string, parsed by parseHexStrToPasscodeInfo |
-| `data.stpUUID` | `string (110/126 notify)` | Device UUID in card/passcode change notifications; triggers a refetch |
-| `data.reqContext` | `object {topic, payload} (183/185)` | Original request context; device id is cut from topic and deleted ids parsed from payload |
-| `data.wifi_state / cards_num / fingerprints_num / keyboards_num` | `any / number (op 81 push)` | Mech status push (SSM2_ITEM_CODE_MECH_STATUS): WiFi state and card/fingerprint/passcode counts; a count change triggers a refetch |
+| `data` | `object (optional)` | Data reported by the device |
+| `data.status` | `string (182/184) \| any (114)` | Progress of a batch add: `Ok` done, `Pending` wait, `N/...` resend from byte N-1. For command 114, the card enrollment status |
+| `data.c` | `string (hex, 107)` | Card information (hex), including `cardID` |
+| `data.p` | `string (hex, 123)` | Passcode information (hex) |
+| `data.stpUUID` | `string (110/126 notify)` | UUID of the device whose cards or passcodes changed; fetch the list again |
+| `data.reqContext` | `object {topic, payload} (183/185)` | `topic` and `payload` of the original request, from which you can get the device and the deleted IDs |
+| `data.wifi_state / cards_num / fingerprints_num / keyboards_num` | `any / number (op 81 push)` | Device status push: WiFi state and the numbers of cards, fingerprints and passcodes |
 
 ::: info Note
-cmdCode 137 is shared by HUB3_MATTER_PAIRING_CODE and STP_ITEM_CODE_PASSCODE_CHANGE_VALUE; callbacks are registered globally by numeric op, so they may collide. For 140/138 the nameUUID is generated randomly by the client. Results of 109/125 are not read in this handler (lists come from another action). Rename (107/123) shows an error if no report arrives within 15 s.
+- For 140 / 138, the caller generates `nameUUID` at random (UUID v4).
+- 109 / 125 only make the device report its data; get the card and passcode lists with [`biz3ManageAccessCtlAuthData`](./bizapi_members.md#biz3manageaccessctlauthdata).
+- 137 means "get the Matter pairing code" on a Hub 3 and "change a passcode" on an auth device.
+- If a rename (107 / 123) gets no report within about 15 seconds, check the connection between the device and the Hub 3.
 :::
 
 ## biz3TriggerLocker {#biz3triggerlocker}
 
-Lock, unlock, toggle or run a Bot action on a Sesame device with a time-based signature and history tag; device state changes are pushed with the same action.
+Remotely unlock, lock or toggle a device, or run a Bot action.
 
-### `biz3TriggerLocker` {#biz3triggerlocker-request}
+### `biz3TriggerLocker` <Badge type="tip" text="Account / API key" /> {#biz3triggerlocker-request}
 
-Send a lock/unlock/Bot command to a Sesame device via the cloud.
+Unlock, lock or toggle a device, or run a Bot action. There is no `op`; `cmd` selects the action.
 
 **Request**
 
@@ -120,7 +129,7 @@ Send a lock/unlock/Bot command to a Sesame device via the cloud.
 | `action` | `string` | Yes | Always 'biz3TriggerLocker' |
 | `cmd` | `number` | No | Command code, default 88. 82 = lock, 83 = unlock, 88 = toggle, 89 = Bot click, 170 + n = run Bot script n |
 | `sign` | `string (8 hex chars)` | Yes | 8 lowercase hex chars. Algorithm Cmac.cmacTime(secretKey): take current Unix seconds, write as uint32 little-endian (4 bytes), drop byte 0 (least significant) and use bytes 1–3 (3 bytes) as the message; compute AES-CMAC (RFC 4493 subkeys/padding) with the device secretKey (hex string → 16 bytes, AES-128); output the first 4 bytes as hex. |
-| `history` | `string (base64)` | Yes | base64( hex(prefix + uuid without dashes) ). prefix: '000c' (BIZ type) in a PC browser; inside the app Android '0010', iOS '0011' (WiFi icon type). uuid priority: envId (backend-generated, cached in localStorage 'web_env_id') → subUUID → 'ffffffff-ffff-ffff-ffff-ffffffffffff'. |
+| `history` | `string (base64)` | Yes | base64(hex('000c' + uuid without hyphens)). Use the operator's `subUUID` as uuid so the history shows that user; if there is none, use `ffffffff-ffff-ffff-ffff-ffffffffffff` |
 | `device_id` | `string (UUID)` | Yes | Target Sesame device UUID |
 
 ```json
@@ -135,63 +144,38 @@ Send a lock/unlock/Bot command to a Sesame device via the cloud.
 
 **Response**
 
-The client does not read specific fields from the response; it only checks `success`.
+Check `success` for the result.
 
 ::: info Note
-Comment: when envId/subUUID is not available (guest), the protocol uses all-ff and the cloud shows the entry as a not-logged-in user. No direct response to this request is read; state updates arrive via pubDeviceStateChange / pubUserDeviceChange pushes. Inside the app (isAppHome) it is not queued for resend while disconnected. Callers: device switch (VIotSwitch), bulk unlock/lock (83/82), Bot scripts (170+n), app host requests (operation lock/unlock/toggle → 82/83/88, Bot 89, scripted Bot 170 + default script actionIndex). Note: the client argument is spelled sescretKey.
+- Without a user ID, fill the uuid part of `history` with `f`; the history then shows a user who is not signed in.
+- To receive the resulting status ([`pubDeviceStateChange`](#biz3triggerlocker-pubdevicestatechange-server-push)), first call [`getCompanyDevice`](./bizapi_devices.md#biz3managedevice-getcompanydevice) on the same connection.
 :::
 
-### pubDeviceStateChange (server push) {#biz3triggerlocker-pubdevicestatechange-server-push}
+### pubDeviceStateChange <Badge type="tip" text="Account / API key" /> {#biz3triggerlocker-pubdevicestatechange-server-push}
 
-Server push: a device's state changed.
+Pushed by the cloud: a device's status changed.
 
-**Request**
-
-No additional parameters.
-
-**Response**
+**Content**
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `op` | `string` | 'pubDeviceStateChange' |
-| `data` | `object {deviceUUID, stateInfo?, ...}` | Merged into the local device list by deviceUUID; stateInfo is shallow-merged, other fields overwrite |
-
-::: info Note
-Exact stateInfo fields are server-defined; the handler does not read them individually.
-:::
-
-### pubUserDeviceChange (server push) {#biz3triggerlocker-pubuserdevicechange-server-push}
-
-Server push: the user's device list changed; the client refetches company devices.
-
-**Request**
-
-No additional parameters.
-
-**Response**
-
-| Field | Type | Description |
-| --- | --- | --- |
-| `op` | `string` | 'pubUserDeviceChange' |
-
-::: info Note
-data is not read.
-:::
+| `data` | `object {deviceUUID, stateInfo?, ...}` | `deviceUUID` is the device that changed; `stateInfo` holds only the changed status |
 
 ## biz3InvokeWebAPIs {#biz3invokewebapis}
 
-Developer page: proxy-call the Sesame Web API with the company API key (get state, get history, send command).
+Call the status, history and lock / unlock functions of the [RESTful API](./webapi.md) over WebSocket.
 
-### webapi_ssm_shadow_get {#biz3invokewebapis-webapi-ssm-shadow-get}
+### webapi_ssm_shadow_get <Badge type="tip" text="Account / API key" /> {#biz3invokewebapis-webapi-ssm-shadow-get}
 
-Get the device's current state (shadow).
+Get a device's current status. Same result as the RESTful API.
 
 **Request**
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3InvokeWebAPIs' |
-| `apiKeyId` | `string` | Yes | ID of the company's developer API key |
+| `apiKeyId` | `string` | With an account | ID of the developer API key. Not needed when connected with an API key; the cloud fills it in |
 | `op` | `string` | Yes | 'webapi_ssm_shadow_get' |
 | `query` | `object {device_id: string}` | Yes | Target device UUID |
 | `body` | `object` | Yes | Always {} |
@@ -212,29 +196,25 @@ Get the device's current state (shadow).
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `op` | `string` | Same as request; used to match the callback |
-| `data` | `any` | Raw Web API result; the developer page shows it as JSON |
+| `op` | `string` | Same as the request |
+| `data` | `any` | What the RESTful API returned |
 | `code` | `number` | HTTP status of the Web API; see [RESTful API](./webapi.md) |
 | `success` | `boolean` | true when `code` is 200 |
 | `reason` | `string` | Reason code on failure, e.g. `QUOTA_EXCEEDED`, `NO_GATEWAY`; empty string when there is none |
 | `message` | `string` | Original text on failure |
 
-::: info Note
-Any biz3InvokeWebAPIs response triggers gStripe.
-:::
+### webapi_history_get <Badge type="tip" text="Account / API key" /> {#biz3invokewebapis-webapi-history-get}
 
-### webapi_history_get {#biz3invokewebapis-webapi-history-get}
-
-Get device history (page 0, 5 items).
+Get a device's operation history, page by page. Same result as the RESTful API.
 
 **Request**
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3InvokeWebAPIs' |
-| `apiKeyId` | `string` | Yes | ID of the company's developer API key |
+| `apiKeyId` | `string` | With an account | ID of the developer API key. Not needed when connected with an API key; the cloud fills it in |
 | `op` | `string` | Yes | 'webapi_history_get' |
-| `query` | `object {device_id: string, page: number, lg: number, isBiz: boolean}` | Yes | device_id device UUID; page index (client always 0); lg item count (always 5); isBiz always true |
+| `query` | `object {device_id: string, page: number, lg: number, isBiz: boolean}` | Yes | `device_id` device UUID; `page` page number, from 0; `lg` records per page; `isBiz` always `true` |
 | `body` | `object` | Yes | Always {} |
 
 ```json
@@ -256,30 +236,25 @@ Get device history (page 0, 5 items).
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `op` | `string` | Same as request; used to match the callback |
-| `data` | `any` | Raw Web API result; the developer page shows it as JSON |
+| `op` | `string` | Same as the request |
+| `data` | `any` | What the RESTful API returned |
 | `code` | `number` | HTTP status of the Web API; see [RESTful API](./webapi.md) |
 | `success` | `boolean` | true when `code` is 200 |
 | `reason` | `string` | Reason code on failure, e.g. `QUOTA_EXCEEDED`, `NO_GATEWAY`; empty string when there is none |
 | `message` | `string` | Original text on failure |
 
-::: info Note
-Any biz3InvokeWebAPIs response triggers gStripe.
-:::
+### webapi_cmd_send <Badge type="tip" text="Account / API key" /> {#biz3invokewebapis-webapi-cmd-send}
 
-### webapi_cmd_send {#biz3invokewebapis-webapi-cmd-send}
-
-Send a lock/unlock/Bot command to a device via the Web API.
+Unlock, lock or toggle a device, or run a Bot action. Same result as the RESTful API.
 
 **Request**
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3InvokeWebAPIs' |
-| `apiKeyId` | `string` | Yes | ID of the company's developer API key |
+| `apiKeyId` | `string` | With an account | ID of the developer API key. Not needed when connected with an API key; the cloud fills it in |
 | `op` | `string` | Yes | 'webapi_cmd_send' |
-| `query` | `undefined` | No | Not sent |
-| `body` | `object {cmd: number, history: string, sign: string, device_id: string}` | Yes | cmd: chosen by model on the developer page: 88 (toggle, default), 89 (bot_2), 83 (ssm_bike2 unlock); sign is the same AES-CMAC time signature as biz3TriggerLocker; history = base64(hex('000c' + subUUID without dashes)); device_id device UUID |
+| `body` | `object {cmd: number, history: string, sign: string, device_id: string}` | Yes | `cmd`, `sign` and `device_id` are the same as in [`biz3TriggerLocker`](#biz3triggerlocker-request); `history` = base64(hex('000c' + the user's `subUUID` without hyphens)) |
 
 ```json
 {
@@ -299,22 +274,18 @@ Send a lock/unlock/Bot command to a device via the Web API.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `op` | `string` | Same as request; used to match the callback |
-| `data` | `any` | Raw Web API result; the developer page shows it as JSON |
+| `op` | `string` | Same as the request |
+| `data` | `any` | What the RESTful API returned |
 | `code` | `number` | HTTP status of the Web API; see [RESTful API](./webapi.md) |
 | `success` | `boolean` | true when `code` is 200 |
 | `reason` | `string` | Reason code on failure, e.g. `QUOTA_EXCEEDED`, `NO_GATEWAY`; empty string when there is none |
 | `message` | `string` | Original text on failure |
 
-::: info Note
-Any biz3InvokeWebAPIs response triggers gStripe.Unlike biz3TriggerLocker, history uses only subUUID here, with no envId or all-ff fallback.
-:::
-
 ## biz3Schedule {#biz3schedule}
 
 List and cancel the current user's scheduled operations (e.g. timed lock/unlock/firmware upgrade).
 
-### getScheduleList {#biz3schedule-getschedulelist}
+### getScheduleList <Badge type="warning" text="Account only" /> {#biz3schedule-getschedulelist}
 
 Get the current user's schedule list.
 
@@ -324,7 +295,7 @@ Get the current user's schedule list.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3Schedule' |
 | `op` | `string` | Yes | 'getScheduleList' |
-| `userId` | `string (UUID)` | Yes | Current user's subUUID; not sent when empty |
+| `userId` | `string (UUID)` | Yes | Current user's `subUUID` |
 
 ```json
 {
@@ -338,13 +309,9 @@ Get the current user's schedule list.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `data` | `array of {scheduleId, deviceName, action, displayTime}` | Array of schedules; scheduleId, deviceName, action (e.g. lock, unlock, upgrade_firmware; other values are split by camelCase/underscores for display), displayTime ('YYYY-MM-DD HH:mm', 'HH:mm' or free text) |
+| `data` | `array of {scheduleId, deviceName, action, displayTime}` | Array of schedules; scheduleId, deviceName, action (e.g. lock, unlock, upgrade_firmware), displayTime ('YYYY-MM-DD HH:mm', 'HH:mm' or free text) |
 
-::: info Note
-data.length is stored as count.
-:::
-
-### cancelSchedule {#biz3schedule-cancelschedule}
+### cancelSchedule <Badge type="warning" text="Account only" /> {#biz3schedule-cancelschedule}
 
 Cancel one scheduled task.
 
@@ -354,7 +321,7 @@ Cancel one scheduled task.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3Schedule' |
 | `op` | `string` | Yes | 'cancelSchedule' |
-| `userId` | `string (UUID)` | Yes | Current user's subUUID; not sent when empty |
+| `userId` | `string (UUID)` | Yes | Current user's `subUUID` |
 | `scheduleId` | `string` | Yes | ID of the schedule to cancel |
 
 ```json
@@ -368,17 +335,13 @@ Cancel one scheduled task.
 
 **Response**
 
-The client does not read specific fields from the response; it only checks `success`.
-
-::: info Note
-The handler reads no fields of the cancelSchedule response; the page marks the item as cancelling (spinner). How it is then removed from the list is not clear from the code (possibly a server-pushed getScheduleList).
-:::
+Check `success` for the result.
 
 ## biz3IRRemote {#biz3irremote}
 
-Hub3 IR remotes: code-library lookup, IR emission, CRUD of remotes and learned keys, learn mode and data subscriptions, Matter bridging.
+Hub 3 IR remotes: code-library lookup, IR emission, CRUD of remotes and learned keys, learn mode and data subscriptions, Matter bridging.
 
-### getRemoteList {#biz3irremote-getremotelist}
+### getRemoteList <Badge type="tip" text="Account / API key" /> {#biz3irremote-getremotelist}
 
 Get the paginated remote model list for an IR type.
 
@@ -389,7 +352,7 @@ Get the paginated remote model list for an IR type.
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'getRemoteList' |
 | `type` | `string \| number` | Yes | IR type: 0x2000 TV, 0x8000 fan, 0xC000 air conditioner, 0xE000 light, 0xFE00 self-learning |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `pagination` | `object {page: number, pageSize: number}` | Yes | Page (1-based) and page size (default 200) |
 
 ```json
@@ -409,20 +372,16 @@ Get the paginated remote model list for an IR type.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 | `data.data` | `array` | Remote model array (replaces the list when currentPage=1, otherwise appends) |
 | `data.pagination` | `object {currentPage, pageSize, totalCount, hasMore}` | Pagination; hasMore controls further loading |
-| `data.dataVersion` | `string` | List data version for local cache validation; a change mid-paging triggers a full reload |
+| `data.dataVersion` | `string` | List data version. If it changes while paging, fetch again from the first page |
 
-::: info Note
-Array item fields: only direction is read on the list page; others are not read individually.
-:::
+### getRemoteListVersion <Badge type="tip" text="Account / API key" /> {#biz3irremote-getremotelistversion}
 
-### getRemoteListVersion {#biz3irremote-getremotelistversion}
-
-Silently query the remote list data version to check whether the local cache is stale.
+Get the data version of the remote model list, to check whether a local cache is out of date.
 
 **Request**
 
@@ -431,8 +390,8 @@ Silently query the remote list data version to check whether the local cache is 
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'getRemoteListVersion' |
 | `type` | `string \| number` | Yes | IR type: 0x2000 TV, 0x8000 fan, 0xC000 air conditioner, 0xE000 light, 0xFE00 self-learning |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
-| `silent` | `boolean` | Yes | Always true; echoed back as reqContext.silent so the client leaves the list alone and shows no error |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
+| `silent` | `boolean` | Yes | Always `true`; returned as is in `reqContext.silent` |
 
 ```json
 {
@@ -448,13 +407,13 @@ Silently query the remote list data version to check whether the local cache is 
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 | `data.dataVersion` | `string` | Latest data version |
 | `reqContext.silent` | `boolean` | Echoed silent flag |
 
-### searchRemoteList {#biz3irremote-searchremotelist}
+### searchRemoteList <Badge type="tip" text="Account / API key" /> {#biz3irremote-searchremotelist}
 
 Search remote models of an IR type by keyword.
 
@@ -465,8 +424,8 @@ Search remote models of an IR type by keyword.
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'searchRemoteList' |
 | `type` | `string \| number` | Yes | IR type: 0x2000 TV, 0x8000 fan, 0xC000 air conditioner, 0xE000 light, 0xFE00 self-learning |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
-| `searchTerm` | `string` | Yes | Trimmed keyword; not sent when empty |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
+| `searchTerm` | `string` | Yes | Search keyword; must not be empty |
 | `pagination` | `object {page: 1, pageSize: 1000}` | Yes | Always page 1, up to 1000 items |
 
 ```json
@@ -487,14 +446,14 @@ Search remote models of an IR type by keyword.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 | `data.data` | `array` | Search result array |
 
-### sendIR {#biz3irremote-sendir}
+### sendIR <Badge type="tip" text="Account / API key" /> {#biz3irremote-sendir}
 
-Make the Hub3 emit an IR code.
+Make the Hub 3 emit an IR code.
 
 **Request**
 
@@ -502,11 +461,11 @@ Make the Hub3 emit an IR code.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'sendIR' |
-| `deviceId` | `string (UUID)` | Yes | Hub3 device UUID |
-| `command` | `string` | Yes | remoteEmit: hex command string built from the key; learnEmit: keyUUID of the learned key |
+| `deviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
+| `command` | `string` | Yes | `remoteEmit`: hex command string; `learnEmit`: `keyUUID` of the learned key |
 | `operation` | `string` | Yes | 'remoteEmit' (code-library remote) or 'learnEmit' (self-learned remote) |
 | `irType` | `string \| number` | Yes | Remote type (see getRemoteList.type) |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `irDeviceUUID` | `string` | Yes | Remote UUID; empty string for an unsaved remote |
 
 ```json
@@ -526,16 +485,16 @@ Make the Hub3 emit an IR code.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 | `data` | `any` | Logged only |
 
 ::: info Note
-Shows a success toast. code 406 means the key has no code in the table (silent globally; non-AC page shows its own notice). After success, saved remotes call updateRemoteState.
+`code` 406 means the code table has no such key.
 :::
 
-### updateRemoteState {#biz3irremote-updateremotestate}
+### updateRemoteState <Badge type="tip" text="Account / API key" /> {#biz3irremote-updateremotestate}
 
 Save the remote's last sent state (command string).
 
@@ -545,10 +504,10 @@ Save the remote's last sent state (command string).
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'updateRemoteState' |
-| `deviceId` | `string (UUID)` | Yes | Hub3 device UUID |
+| `deviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
 | `uuid` | `string (UUID)` | Yes | Remote UUID |
 | `state` | `string` | Yes | Last sent command string |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -565,17 +524,13 @@ Save the remote's last sent state (command string).
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 
-::: info Note
-The handler only logs; the callback receives the whole message.
-:::
+### addIRRemote <Badge type="tip" text="Account / API key" /> {#biz3irremote-addirremote}
 
-### addIRRemote {#biz3irremote-addirremote}
-
-Save a remote to a Hub3.
+Save a remote to a Hub 3.
 
 **Request**
 
@@ -583,8 +538,8 @@ Save a remote to a Hub3.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'addIRRemote' |
-| `remote` | `object {uuid, model, state, alias, code, type, deviceUUID, keys: []}` | Yes | uuid generated by client; model/alias/code/type from the chosen model; state current command string (empty for self-learning); deviceUUID is the Hub3 UUID; keys always [] |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `remote` | `object {uuid, model, state, alias, code, type, deviceUUID, keys: []}` | Yes | `uuid` is generated by the caller; `model` / `alias` / `code` / `type` come from the chosen model; `state` is the current command string, empty for self-learned remotes; `deviceUUID` is the Hub 3 UUID; `keys` is always `[]` |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -608,17 +563,17 @@ Save a remote to a Hub3.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 
 ::: info Note
-Client limit: at most 3 non-self-learning remotes (type≠0xFE00) per Hub3; beyond that nothing is sent and the callback fails immediately. After saving a code-library remote, addRemoteToMatter is called.
+Except for self-learned remotes (`type` 0xFE00), Biz allows at most 3 per Hub 3. We recommend using the same limit.
 :::
 
-### deleteIRRemote {#biz3irremote-deleteirremote}
+### deleteIRRemote <Badge type="tip" text="Account / API key" /> {#biz3irremote-deleteirremote}
 
-Delete a remote from a Hub3.
+Delete a remote from a Hub 3.
 
 **Request**
 
@@ -626,9 +581,9 @@ Delete a remote from a Hub3.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'deleteIRRemote' |
-| `hub3DeviceId` | `string (UUID)` | Yes | Hub3 device UUID |
+| `hub3DeviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
 | `uuid` | `string (UUID)` | Yes | Remote UUID |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -644,15 +599,11 @@ Delete a remote from a Hub3.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 
-::: info Note
-The handler only logs; the callback receives the whole message.
-:::
-
-### duplicateIRRemote {#biz3irremote-duplicateirremote}
+### duplicateIRRemote <Badge type="tip" text="Account / API key" /> {#biz3irremote-duplicateirremote}
 
 Duplicate a remote (server generates a new UUID; self-learned remotes also copy keys and IR data).
 
@@ -662,10 +613,10 @@ Duplicate a remote (server generates a new UUID; self-learned remotes also copy 
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'duplicateIRRemote' |
-| `hub3DeviceId` | `string (UUID)` | Yes | Hub3 device UUID |
+| `hub3DeviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
 | `uuid` | `string (UUID)` | Yes | Source remote UUID |
-| `alias` | `string` | Yes | Alias for the new remote; client passes the source alias, server defaults to it when empty |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `alias` | `string` | Yes | Name of the new remote; when empty, the original name is used |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -682,18 +633,17 @@ Duplicate a remote (server generates a new UUID; self-learned remotes also copy 
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 | `data` | `object (new remote: uuid, alias, type, code, ... + duplicatedKeys, skippedKeys)` | New remote object; success requires data.uuid |
 | `data.skippedKeys` | `number` | Number of keys that could not be copied; >0 shows a warning |
-| `data.duplicatedKeys` | `any` | Removed by the client before storing |
 
 ::: info Note
-After success the client calls addRemoteToMatter for the new remote.
+To use the new remote with Matter, also call `addRemoteToMatter`.
 :::
 
-### updateRemoteAlias {#biz3irremote-updateremotealias}
+### updateRemoteAlias <Badge type="tip" text="Account / API key" /> {#biz3irremote-updateremotealias}
 
 Rename a remote.
 
@@ -703,10 +653,10 @@ Rename a remote.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'updateRemoteAlias' |
-| `deviceId` | `string (UUID)` | Yes | Hub3 device UUID |
+| `deviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
 | `uuid` | `string (UUID)` | Yes | Remote UUID |
 | `alias` | `string` | Yes | New alias |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -723,15 +673,11 @@ Rename a remote.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 
-::: info Note
-Client function name is modifyIRRemote.
-:::
-
-### setRemoteKeyOrder {#biz3irremote-setremotekeyorder}
+### setRemoteKeyOrder <Badge type="tip" text="Account / API key" /> {#biz3irremote-setremotekeyorder}
 
 Save the remote's key order.
 
@@ -741,10 +687,10 @@ Save the remote's key order.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'setRemoteKeyOrder' |
-| `deviceId` | `string (UUID)` | Yes | Hub3 device UUID |
+| `deviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
 | `uuid` | `string (UUID)` | Yes | Remote UUID (must already be saved) |
 | `keyOrder` | `array of string` | Yes | Key IDs in order; empty array restores default order |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -764,15 +710,11 @@ Save the remote's key order.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 
-::: info Note
-The handler only logs; the callback receives the whole message.
-:::
-
-### getRemoteKeyOrder {#biz3irremote-getremotekeyorder}
+### getRemoteKeyOrder <Badge type="tip" text="Account / API key" /> {#biz3irremote-getremotekeyorder}
 
 Get the remote's key order.
 
@@ -782,9 +724,9 @@ Get the remote's key order.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'getRemoteKeyOrder' |
-| `deviceId` | `string (UUID)` | Yes | Hub3 device UUID |
+| `deviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
 | `uuid` | `string (UUID)` | Yes | Remote UUID |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -800,14 +742,14 @@ Get the remote's key order.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 | `data` | `object {uuid, keyOrder: array of string}` | keyOrder is [] when no record exists |
 
-### getIRMode {#biz3irremote-getirmode}
+### getIRMode <Badge type="tip" text="Account / API key" /> {#biz3irremote-getirmode}
 
-Get the Hub3's current IR mode.
+Get the Hub 3's current IR mode.
 
 **Request**
 
@@ -815,8 +757,8 @@ Get the Hub3's current IR mode.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'getIRMode' |
-| `deviceId` | `string (UUID)` | Yes | Hub3 device UUID |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `deviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -831,14 +773,14 @@ Get the Hub3's current IR mode.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
-| `data` | `object {ir_mode \| mode} \| number` | Mode: 0 = CONTROL, 1 = LEARN/REGISTER; the client tries data.ir_mode, data.mode, or a bare number |
+| `data` | `object {ir_mode \| mode} \| number` | 0 = control, 1 = learn. It may be in `data.ir_mode` or `data.mode`, or `data` itself may be the number |
 
-### setIRMode {#biz3irremote-setirmode}
+### setIRMode <Badge type="tip" text="Account / API key" /> {#biz3irremote-setirmode}
 
-Set the Hub3's IR mode (learn/control).
+Set the Hub 3's IR mode (learn/control).
 
 **Request**
 
@@ -846,9 +788,9 @@ Set the Hub3's IR mode (learn/control).
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'setIRMode' |
-| `deviceId` | `string (UUID)` | Yes | Hub3 device UUID |
+| `deviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
 | `mode` | `number` | Yes | 0 = CONTROL, 1 = REGISTER/LEARN (capture IR signals) |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -864,17 +806,17 @@ Set the Hub3's IR mode (learn/control).
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 
 ::: info Note
-The client resets to 0 when leaving the learn page.
+Set it back to 0 when learning is finished.
 :::
 
-### subscribeIRMode {#biz3irremote-subscribeirmode}
+### subscribeIRMode <Badge type="tip" text="Account / API key" /> {#biz3irremote-subscribeirmode}
 
-Subscribe to the Hub3's IR mode change notifications.
+Subscribe to the Hub 3's IR mode change notifications.
 
 **Request**
 
@@ -883,8 +825,8 @@ Subscribe to the Hub3's IR mode change notifications.
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'subscribeIRMode' |
 | `topic` | `string` | Yes | 'hub3/{deviceId}/ir/mode' |
-| `deviceId` | `string (UUID)` | Yes | Hub3 device UUID |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `deviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -900,38 +842,30 @@ Subscribe to the Hub3's IR mode change notifications.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 
 ::: info Note
-The confirmation is only logged; notifications arrive as op 'subscribeIRModeRsp'.
+Changes arrive as `subscribeIRModeRsp`.
 :::
 
-### subscribeIRModeRsp (server push) {#biz3irremote-subscribeirmodersp-server-push}
+### subscribeIRModeRsp <Badge type="tip" text="Account / API key" /> {#biz3irremote-subscribeirmodersp-server-push}
 
-Server push: IR mode changed.
+Pushed by the cloud: the Hub 3's IR mode changed.
 
-**Request**
-
-No additional parameters.
-
-**Response**
+**Content**
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 | `data.data.ir_mode` | `number` | New mode (0 = CONTROL, 1 = LEARN/REGISTER) |
 
-::: info Note
-Dispatched to every subscribed device's callback (not filtered per device).
-:::
+### subscribeIRData <Badge type="tip" text="Account / API key" /> {#biz3irremote-subscribeirdata}
 
-### subscribeIRData {#biz3irremote-subscribeirdata}
-
-Subscribe to IR data learned by the Hub3.
+Subscribe to IR data learned by the Hub 3.
 
 **Request**
 
@@ -940,8 +874,8 @@ Subscribe to IR data learned by the Hub3.
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'subscribeIRData' |
 | `topic` | `string` | Yes | 'hub3/{deviceId}/ir/learned/data' |
-| `deviceId` | `string (UUID)` | Yes | Hub3 device UUID |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `deviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -957,36 +891,28 @@ Subscribe to IR data learned by the Hub3.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 
 ::: info Note
-Data arrives as op 'subscribeIRDataRsp'.
+Data arrives as `subscribeIRDataRsp`.
 :::
 
-### subscribeIRDataRsp (server push) {#biz3irremote-subscribeirdatarsp-server-push}
+### subscribeIRDataRsp <Badge type="tip" text="Account / API key" /> {#biz3irremote-subscribeirdatarsp-server-push}
 
-Server push: learned IR waveform data.
+Pushed by the cloud: the Hub 3 learned IR data.
 
-**Request**
-
-No additional parameters.
-
-**Response**
+**Content**
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 | `data.data` | `string (hex)` | Learned IR data; the learn page creates a key from it (addIRCode); the match page treats length ≤50 as empty and keeps waiting, otherwise passes it to matchRemote |
 
-::: info Note
-Dispatched to every subscribed device's callback.
-:::
-
-### unsubscribeIRMode {#biz3irremote-unsubscribeirmode}
+### unsubscribeIRMode <Badge type="tip" text="Account / API key" /> {#biz3irremote-unsubscribeirmode}
 
 Unsubscribe from IR mode notifications.
 
@@ -996,9 +922,9 @@ Unsubscribe from IR mode notifications.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'unsubscribeIRMode' |
-| `deviceId` | `string (UUID)` | Yes | Hub3 device UUID |
+| `deviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
 | `topic` | `string` | Yes | 'hub3/{deviceId}/ir/mode' |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -1014,15 +940,11 @@ Unsubscribe from IR mode notifications.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 
-::: info Note
-The handler only logs; the callback receives the whole message.
-:::
-
-### unsubscribeIRData {#biz3irremote-unsubscribeirdata}
+### unsubscribeIRData <Badge type="tip" text="Account / API key" /> {#biz3irremote-unsubscribeirdata}
 
 Unsubscribe from learned IR data.
 
@@ -1032,9 +954,9 @@ Unsubscribe from learned IR data.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'unsubscribeIRData' |
-| `deviceId` | `string (UUID)` | Yes | Hub3 device UUID |
+| `deviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
 | `topic` | `string` | Yes | 'hub3/{deviceId}/ir/learned/data' |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -1050,15 +972,11 @@ Unsubscribe from learned IR data.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 
-::: info Note
-The handler only logs; the callback receives the whole message.
-:::
-
-### matchRemote {#biz3irremote-matchremote}
+### matchRemote <Badge type="tip" text="Account / API key" /> {#biz3irremote-matchremote}
 
 Match learned IR waveform data against the code library.
 
@@ -1072,7 +990,7 @@ Match learned IR waveform data against the code library.
 | `irWaveLength` | `number` | Yes | irData.length / 2 (byte count) |
 | `irType` | `number` | Yes | parseInt(remote.type) |
 | `brandName` | `string` | Yes | Remote model (brand) |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -1090,12 +1008,12 @@ Match learned IR waveform data against the code library.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 | `data.matches` | `array of {controlType: {model, alias, direction}, companyCode: number, bestMatchPercentage: number}` | Match results; companyCode becomes the remote code, bestMatchPercentage is shown as a percentage with 2 decimals |
 
-### getIRCodes {#biz3irremote-getircodes}
+### getIRCodes <Badge type="tip" text="Account / API key" /> {#biz3irremote-getircodes}
 
 Get the key list of a self-learned remote.
 
@@ -1105,9 +1023,9 @@ Get the key list of a self-learned remote.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'getIRCodes' |
-| `hub3DeviceId` | `string (UUID)` | Yes | Hub3 device UUID |
+| `hub3DeviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
 | `remoteId` | `string (UUID)` | Yes | Remote UUID |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -1123,12 +1041,12 @@ Get the key list of a self-learned remote.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 | `data` | `array of {keyUUID, name, uuid, ...}` | Key array; keyUUID key id, name, uuid owning remote UUID |
 
-### addIRCode {#biz3irremote-addircode}
+### addIRCode <Badge type="tip" text="Account / API key" /> {#biz3irremote-addircode}
 
 Add a key (with learned IR data) to a self-learned remote.
 
@@ -1138,8 +1056,8 @@ Add a key (with learned IR data) to a self-learned remote.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'addIRCode' |
-| `irCode` | `object {keyUUID, name, uuid, deviceId, data}` | Yes | keyUUID generated by client; name initially ''; uuid remote UUID; deviceId Hub3 UUID; data learned IR data (hex) |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `irCode` | `object {keyUUID, name, uuid, deviceId, data}` | Yes | `keyUUID` is generated by the caller; `name` key name; `uuid` remote UUID; `deviceId` Hub 3 UUID; `data` learned IR data (hex) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -1160,15 +1078,15 @@ Add a key (with learned IR data) to a self-learned remote.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 
 ::: info Note
-The learn mode is exited (setIRMode 0) afterwards regardless of result.
+Afterwards, leave learn mode with `setIRMode`.
 :::
 
-### updateIRCode {#biz3irremote-updateircode}
+### updateIRCode <Badge type="tip" text="Account / API key" /> {#biz3irremote-updateircode}
 
 Rename a learned key.
 
@@ -1178,11 +1096,11 @@ Rename a learned key.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'updateIRCode' |
-| `hub3DeviceId` | `string (UUID)` | Yes | Hub3 device UUID |
+| `hub3DeviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
 | `remoteId` | `string (UUID)` | Yes | Remote UUID |
 | `keyUUID` | `string (UUID)` | Yes | Key ID |
 | `name` | `string` | Yes | New name (trimmed, non-empty) |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -1200,11 +1118,11 @@ Rename a learned key.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 
-### deleteIRCode {#biz3irremote-deleteircode}
+### deleteIRCode <Badge type="tip" text="Account / API key" /> {#biz3irremote-deleteircode}
 
 Delete a learned key.
 
@@ -1214,10 +1132,10 @@ Delete a learned key.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'deleteIRCode' |
-| `hub3DeviceId` | `string (UUID)` | Yes | Hub3 device UUID |
+| `hub3DeviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
 | `remoteId` | `string (UUID)` | Yes | Remote UUID |
 | `keyUUID` | `string (UUID)` | Yes | Key ID |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -1234,11 +1152,11 @@ Delete a learned key.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 
-### addRemoteToMatter {#biz3irremote-addremotetomatter}
+### addRemoteToMatter <Badge type="tip" text="Account / API key" /> {#biz3irremote-addremotetomatter}
 
 Bridge an IR remote to Matter as an on/off device.
 
@@ -1248,13 +1166,13 @@ Bridge an IR remote to Matter as an on/off device.
 | --- | --- | --- | --- |
 | `action` | `string` | Yes | Always 'biz3IRRemote' |
 | `op` | `string` | Yes | 'addRemoteToMatter' |
-| `hub3DeviceId` | `string (UUID)` | Yes | Hub3 device UUID |
+| `hub3DeviceId` | `string (UUID)` | Yes | Hub 3 device UUID |
 | `irDeviceType` | `string \| number` | Yes | Remote type |
 | `cmdOn` | `string (hex)` | Yes | Power-on command string (built from the best-covered power key for the code source) |
 | `cmdOff` | `string (hex)` | Yes | Power-off command string |
 | `irDeviceUUID` | `string (UUID)` | Yes | Remote UUID |
 | `irDeviceName` | `string` | Yes | Remote alias |
-| `companyID` | `string` | Yes | Current company ID (customerInfo.companyID) |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -1274,21 +1192,17 @@ Bridge an IR remote to Matter as an on/off device.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `success` | `boolean` | Success flag; on failure with code≠406 an error snackbar is shown |
+| `success` | `boolean` | Whether it succeeded |
 | `code` | `number` | Error code; 406 is handled silently (empty data, e.g. key missing in code table) |
 | `message` | `string` | Error message |
 
-::: info Note
-The handler only logs; the callback receives the whole message.
-:::
-
 ## biz3Face3Qr {#biz3face3qr}
 
-Face3 doorbell/face device: list bound devices, send commands (wake), get KVS viewer credentials or a LiveKit room token.
+Face3 devices: list bound devices, wake them, and get credentials for watching video.
 
-### command {#biz3face3qr-command}
+### command <Badge type="warning" text="Account only" /> {#biz3face3qr-command}
 
-Send a command to a Face3 device (generic entry; the cloud signs and pushes it).
+Send a command to a Face3 device, currently used to wake it.
 
 **Request**
 
@@ -1297,7 +1211,7 @@ Send a command to a Face3 device (generic entry; the cloud signs and pushes it).
 | `action` | `string` | Yes | Always 'biz3Face3Qr' |
 | `op` | `string` | Yes | 'command' |
 | `deviceId` | `string` | Yes | Device UUID |
-| `cmd` | `string` | Yes | Downlink command name (device-side action). The only value used in the code is 'face3Wake' (wake the device to start WebRTC streaming) |
+| `cmd` | `string` | Yes | Command name. Currently only `face3Wake` (wake the device and start streaming video) |
 
 ```json
 {
@@ -1313,16 +1227,16 @@ Send a command to a Face3 device (generic entry; the cloud signs and pushes it).
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Success flag |
-| `code` | `any` | Result code (received by the callback, not branched on) |
+| `code` | `any` | Result code |
 | `message` | `string` | Failure reason string |
-| `data.deviceId` | `string` | Used to route the response to the 'op:deviceId' callback |
+| `data.deviceId` | `string` | Device UUID, same as in the request |
 | `message (failure)` | `string` | device_offline, not_bound, device_identity_rejected, device_not_signable |
 
 ::: info Note
-The body intentionally omits subUUID: the cloud takes the user from the authenticated connection (face3_ws_connections[connectionId]); only users bound to the device may act. Sent only while connected, never queued; when disconnected the callback immediately gets {success:false, message:'ws_disconnected'}. Comment: the device normally sleeps powered off; the WiFi module powers up the main MCU on face3Wake and forwards the command, so success only means the module received it. The device then pushes op 'streamState' with {deviceId, state, reason} (e.g. stopped with reason 'doorbell' = doorbell hung up).
+Only people bound to the device can use this. The device normally sleeps, so success only means the command was delivered; the device then pushes `{deviceId, state, reason}` with op `streamState`. For example, `stopped` / `doorbell` means the doorbell call ended.
 :::
 
-### list {#biz3face3qr-list}
+### list <Badge type="warning" text="Account only" /> {#biz3face3qr-list}
 
 List Face3 devices bound to the current user.
 
@@ -1347,13 +1261,9 @@ List Face3 devices bound to the current user.
 | `success` | `boolean` | On failure the existing list is kept |
 | `data.devices` | `array of {deviceUUID, deviceName, stateInfo, ...}` | Bound device array |
 
-::: info Note
-No subUUID is sent; the cloud resolves the user from the connection. This request may be queued while disconnected.
-:::
+### live <Badge type="warning" text="Account only" /> {#biz3face3qr-live}
 
-### live {#biz3face3qr-live}
-
-Get a LiveKit room token (multi-viewer / multi-party call).
+Get room credentials for multi-viewer / multi-party calls (LiveKit).
 
 **Request**
 
@@ -1376,19 +1286,19 @@ Get a LiveKit room token (multi-viewer / multi-party call).
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Success flag |
-| `code` | `any` | Result code (received by the callback, not branched on) |
+| `code` | `any` | Result code |
 | `message` | `string` | Failure reason string |
-| `data.deviceId` | `string` | Used to route the response to the 'op:deviceId' callback |
+| `data.deviceId` | `string` | Device UUID, same as in the request |
 | `data.url` | `string` | LiveKit server URL |
 | `data.token` | `string` | LiveKit access token; required for success |
 
 ::: info Note
-The body intentionally omits subUUID: the cloud takes the user from the authenticated connection (face3_ws_connections[connectionId]); only users bound to the device may act. Sent only while connected, never queued; when disconnected the callback immediately gets {success:false, message:'ws_disconnected'}. Gradual rollout: not_bound / not_authenticated fail immediately; other failures or timeout fall back to op 'viewer' (direct KVS).
+Only people bound to the device can use this. If it fails, use `viewer` instead.
 :::
 
-### viewer {#biz3face3qr-viewer}
+### viewer <Badge type="warning" text="Account only" /> {#biz3face3qr-viewer}
 
-Get temporary viewer credentials (KVS WebRTC, scoped to this device's channel, 15 minutes).
+Get temporary credentials for watching video directly (KVS WebRTC), valid for 15 minutes.
 
 **Request**
 
@@ -1411,16 +1321,16 @@ Get temporary viewer credentials (KVS WebRTC, scoped to this device's channel, 1
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Success flag |
-| `code` | `any` | Result code (received by the callback, not branched on) |
+| `code` | `any` | Result code |
 | `message` | `string` | Failure reason string |
-| `data.deviceId` | `string` | Used to route the response to the 'op:deviceId' callback |
+| `data.deviceId` | `string` | Device UUID, same as in the request |
 | `data.channelArn` | `string` | KVS signaling channel ARN |
 | `data.region` | `string` | AWS region |
 | `data.clientId` | `string` | Viewer clientId |
 | `data.credentials` | `object {accessKeyId, secretAccessKey, sessionToken}` | Temporary credentials issued via AssumeRole |
 | `data.iceServers` | `array` | ICE server list |
-| `message (failure)` | `string` | channel_not_ready (channel not yet created; client retries), not_bound, invalid_device_id, not_authenticated, device_offline, device_identity_rejected, device_not_signable |
+| `message (failure)` | `string` | `channel_not_ready` (the video channel is not ready; retry later), `not_bound`, `invalid_device_id`, `not_authenticated`, `device_offline`, `device_identity_rejected`, `device_not_signable` |
 
 ::: info Note
-The body intentionally omits subUUID: the cloud takes the user from the authenticated connection (face3_ws_connections[connectionId]); only users bound to the device may act. Sent only while connected, never queued; when disconnected the callback immediately gets {success:false, message:'ws_disconnected'}. Precondition: the device must be woken and streaming first. No long-term credentials are kept in the browser.
+Only people bound to the device can use this. Wake the device with `command` first.
 :::

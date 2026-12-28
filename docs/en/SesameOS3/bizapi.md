@@ -3,136 +3,167 @@ title: WebSocket API
 ---
 # WebSocket API
 
-The WebSocket API is the interface that the [Biz3 (biz.candyhouse.co)](https://biz.candyhouse.co/) management console uses to talk to the cloud: device management, device operations, members and permissions, access-control credentials (cards / passcodes), developer settings and more.
+Manage and operate SESAME devices over one long-lived connection: send a JSON message to call a method, and the cloud pushes a message when a device's status changes. The [Biz website](https://biz.candyhouse.co/) uses the same interface.
 
-::: info Note
-This document is compiled from the [Biz3 source code](https://github.com/CANDY-HOUSE/biz.candyhouse.co) (`src/api`, `src/websocket`). Fields reflect what the client actually sends and reads; the server may return more. The interface changes as Biz3 is updated.
+How to use it:
+
+1. [Choose how to connect](#choose): sign in with an account, or use an API key.
+2. Send and receive messages in the [message format](#messages). It is the same for both.
+3. Find the method you need in the [method list](#methods).
+
+## Choose how to connect {#choose}
+
+| | Option 1: account | Option 2: API key |
+| --- | --- | --- |
+| Best for | Programs whose users sign in with their own CANDY HOUSE account | Server programs; users do not sign in |
+| Address | Ends with `/public` | Ends with `/api` |
+| Value of `token` | The ID token (JWT) obtained by signing in | The API key |
+| Data you can use | Data the account has permission for | Data of the organization the API key belongs to |
+| Methods you can use | All | Those marked ✅ under "API key" in the [method list](#methods) |
+| Cost | Not counted as API calls | 1 call per message, sharing the monthly quota with the [RESTful API](./webapi.md) |
+
+The two kinds of `token` are not interchangeable.
+
+## Option 1: connect with an account {#account}
+
+1. Sign in with a CANDY HOUSE account through Amazon Cognito to get an ID token (JWT).
+2. Connect with it:
+
+```text
+wss://websocket.candyhouse.co/public?token=<ID token>&lang=<language>
+```
+
+- `token` must be URL-encoded. The `sub` of the JWT is the account ID, called `subUUID` in the methods.
+- `lang` can be `ja`, `en`, `zh-CN` or `zh-TW`. Messages from the cloud use this language.
+- When the ID token expires, refresh it and reconnect.
+- Calling the RESTful API with `biz3InvokeWebAPIs` still counts as API calls.
+
+## Option 2: connect with an API key {#api-key}
+
+1. Get the API key on the [developer page](https://biz.candyhouse.co/biz/developer) of Biz. It is the same key as for the RESTful API.
+2. Connect from your server:
+
+```text
+wss://websocket.candyhouse.co/api?token=<API key>&lang=<language>
+```
+
+```js
+// Node.js 22 or later, no extra library needed
+const url = `wss://websocket.candyhouse.co/api?token=${encodeURIComponent(process.env.SESAME_API_KEY)}&lang=en`;
+const ws = new WebSocket(url);
+
+ws.onopen = () => {
+  // Get one device's status
+  ws.send(JSON.stringify({ action: "biz3ManageDevice", op: "getDeviceStatus", deviceUUID: "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" }));
+  // Send a heartbeat every 5 minutes to keep the connection open
+  setInterval(() => ws.send(JSON.stringify({ action: "biz3KeepAlive" })), 5 * 60 * 1000);
+};
+
+// Both responses and pushes arrive here
+ws.onmessage = ({ data }) => console.log(JSON.parse(data));
+```
+
+::: warning
+Do not store the API key in an app. Connect from your own server.
 :::
 
-## Connection
+### Data you can use
 
-| Item | Value |
+Every company, device, member and group in a message must belong to the organization of the API key; otherwise `FORBIDDEN` is returned. The following differ:
+
+- `biz3TriggerLocker`, and the commands that add a Sesame to or remove it from a Hub 3: the device verifies the signature with its own key, so it does not need to be registered in the organization.
+- `biz3InvokeWebAPIs`: same rules as the RESTful API.
+- `get`, `add` and `del` of `biz3ManageEmployeeDevice`: the organization owner's own keys cannot be used.
+
+Leave out `companyID` and `cid`: the cloud fills in the API key's organization. See [Common IDs](#ids) for where to get the other IDs.
+
+### Billing and limits
+
+| Item | Details |
 | --- | --- |
-| URL | `wss://websocket.candyhouse.co/public` |
-| Protocol | WebSocket (JSON text messages) |
-
-Pass the token as a query parameter when connecting:
-
-```text
-wss://websocket.candyhouse.co/public?token=<JWT>&lang=<language>
-```
-
-| Parameter | Description |
-| --- | --- |
-| `token` | Required. The signed-in user's Cognito ID Token (JWT), URL-encoded |
-| `lang` | UI language such as `ja`, `en`, `zh-CN`, `zh-TW`; server messages are returned in this language |
-
-## Authentication
-
-Sign in with a CANDY HOUSE account through Amazon Cognito (user pool) and use the **ID Token (JWT)** as `token`. The JWT's `sub` is the account ID (`subUUID` in Biz). Refresh the token and reconnect when it expires.
-
-## Connecting with an API key {#api-key}
-
-A server program can connect without signing in, using the same API key as the [RESTful API](./webapi.md):
-
-```text
-wss://websocket.candyhouse.co/api?token=<API Key>&lang=<language>
-```
-
-Get the API key on the [Developer page](https://biz.candyhouse.co/biz/developer). Do not store the API key in an app.
-
-The message format is the same as below. Every ID (organization, device, member, group) must belong to the organization that owns the API key.
-
-### Billing
-
-- Each message you send counts as 1 API call and shares the monthly quota with the RESTful API.
-- Connecting, the heartbeat `biz3KeepAlive` and messages pushed by the server are not counted.
-- Messages rejected with `INVALID_REQUEST`, `NOT_ALLOWED` or `FORBIDDEN` are not counted.
-
-### Limits
-
-- Up to 20 simultaneous connections per organization. Further connections are refused with HTTP 429; an invalid API key is refused with HTTP 403.
-- A connection lasts at most 2 hours. Reconnect after it ends.
-- After changing the API key, reconnect with the new one.
+| Counted as 1 call | Each message you send |
+| Not counted | Connecting, heartbeats, pushes from the cloud, and messages rejected with `INVALID_REQUEST`, `NOT_ALLOWED` or `FORBIDDEN` |
+| Simultaneous connections | Up to 20 per organization; beyond that the connection is refused (HTTP 429) |
+| Invalid API key | The connection is refused (HTTP 403) |
+| After changing the API key | The old key no longer works; reconnect with the new one |
 
 ### Errors
 
-A rejected message returns `{"action", "op", "requestId", "code", "success": false, "reason", "message"}`:
+When a message is rejected, `success` is `false` and `reason` tells you why:
 
 | `code` | `reason` | Meaning |
 | --- | --- | --- |
 | 400 | `INVALID_REQUEST` | The message is not JSON, or a required ID is missing |
-| 403 | `NOT_ALLOWED` | This operation is not available with an API key |
-| 403 | `FORBIDDEN` | An ID does not belong to the organization that owns the API key |
-| 429 | `QUOTA_EXCEEDED` | The API calls this month have exceeded the quota |
-| 502 | (empty string) | Internal cloud error; retry later |
+| 403 | `NOT_ALLOWED` | This method cannot be called with an API key |
+| 403 | `FORBIDDEN` | An ID does not belong to the organization of the API key |
+| 429 | `QUOTA_EXCEEDED` | This month's calls exceed the quota |
+| 502 | (empty string) | Internal cloud error; try again later |
 
-### Available operations
+### Add a Sesame to a Hub 3 {#add-to-hub3}
 
-| action | op |
-| --- | --- |
-| `biz3ManageDevice` | `getCompanyDevice`, `getDeviceStatus`, `add`, `del`, `updateName`, `updateRelayEnable`, `switchRecharge` |
-| `biz3GetDeviceHistory` | `getHistory`, `getEnv`, `makeInvisible` |
-| `biz3GetDeviceBatteryRecord` | `get`, `batch-get`, `makeInvisible` |
-| `biz3GetDeviceEmployeeKeys` | `get`, `getLimited` |
-| `biz3ManageEmployee` | `get` |
-| `biz3ManageRole` | `get` |
-| `biz3ManageEmployeeGroup` | All |
-| `biz3ManageDeviceGroup` | All |
-| `biz3ManageEmployeeDevice` | `get`, `add`, `del`, `group`, `updateGuestTag`, `generateQRToken` |
-| `biz3ManageAccessCtlAuthData` | `getCards`, `getPasscodes`, `getCardsByStpDevice`, `postCards`, `postPasscodes`, `delCards`, `delPasscodes`, `clearCards`, `clearPasscodes` |
-| `biz3IRRemote` | All |
-| `biz3OperateIoT` | All |
-| `biz3TriggerLocker` | All |
-| `biz3InvokeWebAPIs` | All |
+1. Have the UUID and secret key of both the Hub 3 and the Sesame ready. Neither needs to be registered in the organization.
+2. Send command 101 (add) with [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmd). To remove, use 103.
+3. Check the result. If the Hub 3 is not registered in the organization, the cloud can only tell you that the command was sent. Read the Hub 3's status over Bluetooth to confirm that the Sesame was added.
 
-### Adding a Sesame to Hub 3
+## Message format {#messages}
 
-Send command 101 (add) or 103 (remove) with [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmd). The command is signed with the Hub 3's key-secret and verified by the Hub 3 itself, so the Hub 3 does not have to be registered in the organization first.
-
-If the Hub 3 is not registered in the organization, the cloud can only confirm that the command was sent; the result from the Hub 3 is not returned. Read the Hub 3's state over Bluetooth to confirm that the Sesame was added.
-
-## Message format
+The same for both ways of connecting.
 
 ### Request
 
-Every request is a single JSON message. `action` selects the API category, `op` selects the operation, and the remaining fields are parameters:
+`action` selects the interface and `op` the method; the rest are parameters:
 
 ```json
 {
   "action": "biz3ManageDevice",
   "op": "getDeviceStatus",
-  "deviceUUID": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+  "deviceUUID": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
 }
 ```
 
 ### Response
 
-The server replies with the same `action` (and `op`):
+The cloud returns the result with the same `action` and `op`:
 
 ```json
 {
   "action": "biz3ManageDevice",
   "op": "getDeviceStatus",
+  "code": 200,
   "success": true,
-  "data": {}
+  "message": "",
+  "data": []
 }
 ```
 
 | Field | Description |
 | --- | --- |
-| `action` / `op` | Same as the request; used to match the request |
-| `success` | Whether the request succeeded |
-| `data` | Response data; see each API |
-| `message` | Error message on failure, e.g. `Limit Exceeded` when the device limit is reached |
-| `code` | Result code with the same meaning as an HTTP status; `200` is success (e.g. `406` from the IR remote APIs means no data). Not returned by every API |
-| `reqContext` | Request parameters echoed back by the server (e.g. `name`, `deviceUUID` from the request); useful for matching a response to its request |
+| `action` / `op` | Same as the request |
+| `success` | Whether it succeeded |
+| `code` | Result code with the meaning of an HTTP status code; `200` is success. Some methods omit it |
+| `message` | Error message on failure |
+| `data` | Returned data; see each method |
+| `reqContext` | The request's parameters, returned as is. Some methods omit it |
+| `requestId` | If the request has a `requestId`, it is returned as is, so you can match them. Some methods omit it; then responses with the same `action` + `op` follow the order of sending |
 
-Some APIs (some operations of devices, device history, members and IR remotes) echo the `requestId` of the request, which you can use to match them. When it is not echoed, responses for the same `action` + `op` correspond to requests in the order they were sent.
+Lists such as devices, members and cards can be long, so they arrive page by page with a different `op`. For example, the data of `getCompanyDevice` arrives as `PubedCompanyDevice`. Each method's description says so.
 
-### Server push
+### Common IDs {#ids}
 
-When data you have queried on a connection changes, the server pushes the new result on the same connection:
+| ID | Meaning | Where to get it |
+| --- | --- | --- |
+| `companyID` (`cid` in the group methods) | ID of the company. "Company", "space" and "organization" mean the same thing in this document | Not needed when connected with an API key. With an account, call [`get` of `biz3ManageCompany`](./bizapi_members.md#biz3managecompany-get) |
+| `deviceUUID` (`deviceId` or `device_id` in some methods) | UUID of the device | [`getCompanyDevice`](./bizapi_devices.md#biz3managedevice-getcompanydevice) |
+| `subUUID` | ID of the user | [`get` of `biz3ManageEmployee`](./bizapi_members.md#biz3manageemployee-get) |
+| `gid` | ID of the user group or device group | `getGroups` of each group type |
+
+### Pushes from the cloud
+
+There are two kinds. Ignore them if you do not need them.
+
+**Something changed**: for example, [`pubDeviceStateChange`](./bizapi_control.md#biz3triggerlocker-pubdevicestatechange-server-push) arrives when a lock's status changes. To receive lock status changes, first call [`getCompanyDevice`](./bizapi_devices.md#biz3managedevice-getcompanydevice) once. All pushes are in the [method list](#push).
+
+**Data you fetched was updated**: the new result arrives as `biz3Live`, so you do not need to fetch it again. Not every method supports this.
 
 ```json
 {
@@ -145,22 +176,218 @@ When data you have queried on a connection changes, the server pushes the new re
 
 | Field | Description |
 | --- | --- |
-| `request` | The original request text you sent (string) |
-| `run` | Query number of this request; it only increases. Discard the message if it is lower than one already received |
-| `reply` | The new response, in the same format as a normal response to that request |
+| `request` | The original request you sent (a string) |
+| `run` | Fetch number, which only increases. Discard the message if it is smaller than one you already received |
+| `reply` | The new response, in the same format as the normal response to that request |
 
-Not every API pushes updates. Ignore them if you do not need them.
+### Keep the connection open
 
-## Heartbeat and reconnection
+- **Heartbeat**: send `{"action": "biz3KeepAlive"}` every 5 minutes. If there is no reply within 3 seconds, treat the connection as lost and reconnect.
+- **Maximum duration**: a connection is closed after at most 2 hours. Reconnect.
+- **Reconnecting**: increase the interval gradually from 1 to 10 seconds. If it keeps failing, first check that `token` is valid.
+- **Resuming pushes**: after reconnecting, fetch the data once more to keep receiving pushes.
 
-- Send a heartbeat `{"action": "biz3KeepAlive"}` every 5 minutes; the reply contains `connectionId`. If there is no reply within 3 seconds, treat the connection as dead and reconnect.
-- A connection not established within 5 seconds is considered timed out. After a disconnect, reconnect with a 1–10 second backoff; after repeated failures, first check whether the token has expired.
-- Messages to be sent while disconnected can be queued and sent after reconnecting; do not resend a previous account's messages after switching accounts.
+## Method list {#methods}
 
-## API list
+With option 1 (account) you can use every method. With option 2 (API key) you can use only those marked ✅ under **API key**. Click a method to see its parameters and return values.
 
-| Category | action |
-| --- | --- |
-| [Devices and history](./bizapi_devices.md) | [`biz3ManageDevice`](./bizapi_devices.md#biz3managedevice), [`biz3GetDeviceHistory`](./bizapi_devices.md#biz3getdevicehistory), [`biz3GetDeviceBatteryRecord`](./bizapi_devices.md#biz3getdevicebatteryrecord), [`biz3GetDeviceEmployeeKeys`](./bizapi_devices.md#biz3getdeviceemployeekeys) |
-| [Device operations](./bizapi_control.md) | [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot), [`biz3TriggerLocker`](./bizapi_control.md#biz3triggerlocker), [`biz3InvokeWebAPIs`](./bizapi_control.md#biz3invokewebapis), [`biz3Schedule`](./bizapi_control.md#biz3schedule), [`biz3IRRemote`](./bizapi_control.md#biz3irremote), [`biz3Face3Qr`](./bizapi_control.md#biz3face3qr) |
-| [Members and permissions](./bizapi_members.md) | [`biz3GetLoginUser`](./bizapi_members.md#biz3getloginuser), [`biz3ManageCompany`](./bizapi_members.md#biz3managecompany), [`biz3ManageEmployee`](./bizapi_members.md#biz3manageemployee), [`biz3ManageEmployeeGroup`](./bizapi_members.md#biz3manageemployeegroup), [`biz3ManageDeviceGroup`](./bizapi_members.md#biz3managedevicegroup), [`biz3ManageEmployeeDevice`](./bizapi_members.md#biz3manageemployeedevice), [`biz3ManageRole`](./bizapi_members.md#biz3managerole), [`biz3ManageAccessCtlAuthData`](./bizapi_members.md#biz3manageaccessctlauthdata)|
+### Devices `biz3ManageDevice` {#m-biz3managedevice}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`getUserDevice`](./bizapi_devices.md#biz3managedevice-getuserdevice) | Fetch all device keys personally held by the signed-in user | — |
+| [`getCompanyDevice`](./bizapi_devices.md#biz3managedevice-getcompanydevice) | Get all devices registered to the company. This connection then receives their status changes | ✅ |
+| [`add`](./bizapi_devices.md#biz3managedevice-add) | Register (or update) one or more device keys to the company | ✅ |
+| [`del`](./bizapi_devices.md#biz3managedevice-del) | Remove device keys from the company | ✅ |
+| [`updateName`](./bizapi_devices.md#biz3managedevice-updatename) | Rename a device on the user's key | ✅ |
+| [`updateRelayEnable`](./bizapi_devices.md#biz3managedevice-updaterelayenable) | Enable or disable each relay of a Hub 3 LTE | ✅ |
+| [`updateDeviceOrderKey`](./bizapi_devices.md#biz3managedevice-updatedeviceorderkey) | Change a device's position in the device list | — |
+| [`notifyList`](./bizapi_devices.md#biz3managedevice-notifylist) | Get whether push notifications are on for each device, for a phone's push token | — |
+| [`notifyManage`](./bizapi_devices.md#biz3managedevice-notifymanage) | Turn push notifications for a device on or off, for a phone's push token | — |
+| [`switchRecharge`](./bizapi_devices.md#biz3managedevice-switchrecharge) | Set whether the device uses a rechargeable battery (affects battery level calculation) | ✅ |
+| [`getDeviceStatus`](./bizapi_devices.md#biz3managedevice-getdevicestatus) | Get one device's details and current status | ✅ |
+
+### Operation history `biz3GetDeviceHistory` {#m-biz3getdevicehistory}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`getHistory`](./bizapi_devices.md#biz3getdevicehistory-gethistory) | Fetch paged operation history for one or more devices | ✅ |
+| [`getEnv`](./bizapi_devices.md#biz3getdevicehistory-getenv) | Get the environment data captured with a history record | ✅ |
+| [`makeInvisible`](./bizapi_devices.md#biz3getdevicehistory-makeinvisible) | Hide a history record so that it no longer appears in results | ✅ |
+
+### Battery `biz3GetDeviceBatteryRecord` {#m-biz3getdevicebatteryrecord}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`get`](./bizapi_devices.md#biz3getdevicebatteryrecord-get) | Get a device's latest battery voltage and level | ✅ |
+| [`batch-get`](./bizapi_devices.md#biz3getdevicebatteryrecord-batch-get) | Get a device's battery voltage and level records, page by page | ✅ |
+| [`makeInvisible`](./bizapi_devices.md#biz3getdevicebatteryrecord-makeinvisible) | Hide a battery record so that it no longer appears in results | ✅ |
+
+### Key holders of a device `biz3GetDeviceEmployeeKeys` {#m-biz3getdeviceemployeekeys}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`get`](./bizapi_devices.md#biz3getdeviceemployeekeys-get) | Get everyone who holds a key to the device, including guest keys | ✅ |
+| [`getLimited`](./bizapi_devices.md#biz3getdeviceemployeekeys-getlimited) | Get only the first N key holders | ✅ |
+
+### Unlock / lock `biz3TriggerLocker` {#m-biz3triggerlocker}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [(no `op`)](./bizapi_control.md#biz3triggerlocker-request) | Unlock, lock or toggle a device, or run a Bot action. `cmd` selects the action | ✅ |
+
+### Hub 3 and auth-device commands `biz3OperateIoT` {#m-biz3operateiot}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`cmd`](./bizapi_control.md#biz3operateiot-cmd) | Send a command to a Hub 3: add / remove a Sesame, update firmware, LED brightness, relay, Matter pairing, clear WiFi | ✅ |
+| [Command code, e.g. `109`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) | Send card or passcode commands to an auth device such as Sesame Touch. `op` is the command code itself | ✅ |
+
+### Call the RESTful API `biz3InvokeWebAPIs` {#m-biz3invokewebapis}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`webapi_ssm_shadow_get`](./bizapi_control.md#biz3invokewebapis-webapi-ssm-shadow-get) | Get a device's current status. Same result as the RESTful API | ✅ |
+| [`webapi_history_get`](./bizapi_control.md#biz3invokewebapis-webapi-history-get) | Get a device's operation history, page by page. Same result as the RESTful API | ✅ |
+| [`webapi_cmd_send`](./bizapi_control.md#biz3invokewebapis-webapi-cmd-send) | Unlock, lock or toggle a device, or run a Bot action. Same result as the RESTful API | ✅ |
+
+### IR remotes `biz3IRRemote` {#m-biz3irremote}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`getRemoteList`](./bizapi_control.md#biz3irremote-getremotelist) | Get the paginated remote model list for an IR type | ✅ |
+| [`getRemoteListVersion`](./bizapi_control.md#biz3irremote-getremotelistversion) | Get the data version of the remote model list, to check whether a local cache is out of date | ✅ |
+| [`searchRemoteList`](./bizapi_control.md#biz3irremote-searchremotelist) | Search remote models of an IR type by keyword | ✅ |
+| [`sendIR`](./bizapi_control.md#biz3irremote-sendir) | Make the Hub 3 emit an IR code | ✅ |
+| [`updateRemoteState`](./bizapi_control.md#biz3irremote-updateremotestate) | Save the remote's last sent state (command string) | ✅ |
+| [`addIRRemote`](./bizapi_control.md#biz3irremote-addirremote) | Save a remote to a Hub 3 | ✅ |
+| [`deleteIRRemote`](./bizapi_control.md#biz3irremote-deleteirremote) | Delete a remote from a Hub 3 | ✅ |
+| [`duplicateIRRemote`](./bizapi_control.md#biz3irremote-duplicateirremote) | Duplicate a remote (server generates a new UUID; self-learned remotes also copy keys and IR data) | ✅ |
+| [`updateRemoteAlias`](./bizapi_control.md#biz3irremote-updateremotealias) | Rename a remote | ✅ |
+| [`setRemoteKeyOrder`](./bizapi_control.md#biz3irremote-setremotekeyorder) | Save the remote's key order | ✅ |
+| [`getRemoteKeyOrder`](./bizapi_control.md#biz3irremote-getremotekeyorder) | Get the remote's key order | ✅ |
+| [`getIRMode`](./bizapi_control.md#biz3irremote-getirmode) | Get the Hub 3's current IR mode | ✅ |
+| [`setIRMode`](./bizapi_control.md#biz3irremote-setirmode) | Set the Hub 3's IR mode (learn/control) | ✅ |
+| [`subscribeIRMode`](./bizapi_control.md#biz3irremote-subscribeirmode) | Subscribe to the Hub 3's IR mode change notifications | ✅ |
+| [`subscribeIRData`](./bizapi_control.md#biz3irremote-subscribeirdata) | Subscribe to IR data learned by the Hub 3 | ✅ |
+| [`unsubscribeIRMode`](./bizapi_control.md#biz3irremote-unsubscribeirmode) | Unsubscribe from IR mode notifications | ✅ |
+| [`unsubscribeIRData`](./bizapi_control.md#biz3irremote-unsubscribeirdata) | Unsubscribe from learned IR data | ✅ |
+| [`matchRemote`](./bizapi_control.md#biz3irremote-matchremote) | Match learned IR waveform data against the code library | ✅ |
+| [`getIRCodes`](./bizapi_control.md#biz3irremote-getircodes) | Get the key list of a self-learned remote | ✅ |
+| [`addIRCode`](./bizapi_control.md#biz3irremote-addircode) | Add a key (with learned IR data) to a self-learned remote | ✅ |
+| [`updateIRCode`](./bizapi_control.md#biz3irremote-updateircode) | Rename a learned key | ✅ |
+| [`deleteIRCode`](./bizapi_control.md#biz3irremote-deleteircode) | Delete a learned key | ✅ |
+| [`addRemoteToMatter`](./bizapi_control.md#biz3irremote-addremotetomatter) | Bridge an IR remote to Matter as an on/off device | ✅ |
+
+### Scheduled operations `biz3Schedule` {#m-biz3schedule}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`getScheduleList`](./bizapi_control.md#biz3schedule-getschedulelist) | Get the current user's schedule list | — |
+| [`cancelSchedule`](./bizapi_control.md#biz3schedule-cancelschedule) | Cancel one scheduled task | — |
+
+### Face3 `biz3Face3Qr` {#m-biz3face3qr}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`command`](./bizapi_control.md#biz3face3qr-command) | Send a command to a Face3 device, currently used to wake it | — |
+| [`list`](./bizapi_control.md#biz3face3qr-list) | List Face3 devices bound to the current user | — |
+| [`live`](./bizapi_control.md#biz3face3qr-live) | Get room credentials for multi-viewer / multi-party calls (LiveKit) | — |
+| [`viewer`](./bizapi_control.md#biz3face3qr-viewer) | Get temporary credentials for watching video directly (KVS WebRTC), valid for 15 minutes | — |
+
+### Members `biz3ManageEmployee` {#m-biz3manageemployee}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`get`](./bizapi_members.md#biz3manageemployee-get) | Get the member list of the space. Data arrives page by page as `pubEmployees` | ✅ |
+| [`add`](./bizapi_members.md#biz3manageemployee-add) | Add members to the space: by email/name (CSV bulk supported) or via a friend QR code | — |
+| [`update`](./bizapi_members.md#biz3manageemployee-update) | Update a member's profile (name/department/phone), or change the current user's own nickname | — |
+| [`delete`](./bizapi_members.md#biz3manageemployee-delete) | Remove members from the space | — |
+| [`order`](./bizapi_members.md#biz3manageemployee-order) | Save the order of the member list | — |
+| [`currentInfo`](./bizapi_members.md#biz3manageemployee-currentinfo) | Get the signed-in user's own profile (nickname, email, recent logins) | — |
+
+### Roles `biz3ManageRole` {#m-biz3managerole}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`get`](./bizapi_members.md#biz3managerole-get) | List all roles in the space | ✅ |
+| [`post`](./bizapi_members.md#biz3managerole-post) | Create a role or overwrite an existing role's accessible pages | — |
+| [`delete`](./bizapi_members.md#biz3managerole-delete) | Delete a role | — |
+
+### Members' keys `biz3ManageEmployeeDevice` {#m-biz3manageemployeedevice}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`add`](./bizapi_members.md#biz3manageemployeedevice-add) | Share device keys with one or more members (one item per member x device pair) | ✅ |
+| [`del`](./bizapi_members.md#biz3manageemployeedevice-del) | Revoke a member's device key, or delete a guest key | ✅ |
+| [`get`](./bizapi_members.md#biz3manageemployeedevice-get) | List all device keys held by a member | ✅ |
+| [`group`](./bizapi_members.md#biz3manageemployeedevice-group) | Share the keys of one or more device groups with a user group (group key) | ✅ |
+| [`updateGuestTag`](./bizapi_members.md#biz3manageemployeedevice-updateguesttag) | Rename (relabel) a guest key | ✅ |
+| [`generateQRToken`](./bizapi_members.md#biz3manageemployeedevice-generateqrtoken) | Generate a QR-code token for sharing a device key | ✅ |
+| [`redeemQRToken`](./bizapi_members.md#biz3manageemployeedevice-redeemqrtoken) | Redeem a scanned QR-code URL on the server for the actual device-key content | — |
+
+### User groups `biz3ManageEmployeeGroup` {#m-biz3manageemployeegroup}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`getGroups`](./bizapi_members.md#biz3manageemployeegroup-getgroups) | List all user groups in the space | ✅ |
+| [`add`](./bizapi_members.md#biz3manageemployeegroup-add) | Create a user group | ✅ |
+| [`update`](./bizapi_members.md#biz3manageemployeegroup-update) | Rename a user group | ✅ |
+| [`deleteGroups`](./bizapi_members.md#biz3manageemployeegroup-deletegroups) | Delete user groups in bulk | ✅ |
+| [`addBindUser`](./bizapi_members.md#biz3manageemployeegroup-addbinduser) | Add members to a user group | ✅ |
+| [`removeBindUser`](./bizapi_members.md#biz3manageemployeegroup-removebinduser) | Remove members from a user group | ✅ |
+| [`getBindDeviceGroup`](./bizapi_members.md#biz3manageemployeegroup-getbinddevicegroup) | Get the device-group keys (group keys) granted to a user group | ✅ |
+| [`removeBindDeviceGroup`](./bizapi_members.md#biz3manageemployeegroup-removebinddevicegroup) | Revoke a group key between a user group and a device group | ✅ |
+
+### Device groups `biz3ManageDeviceGroup` {#m-biz3managedevicegroup}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`getGroups`](./bizapi_members.md#biz3managedevicegroup-getgroups) | List all device groups in the space | ✅ |
+| [`add`](./bizapi_members.md#biz3managedevicegroup-add) | Create a device group | ✅ |
+| [`update`](./bizapi_members.md#biz3managedevicegroup-update) | Rename a device group | ✅ |
+| [`deleteGroups`](./bizapi_members.md#biz3managedevicegroup-deletegroups) | Delete device groups in bulk | ✅ |
+| [`addBindDevice`](./bizapi_members.md#biz3managedevicegroup-addbinddevice) | Add devices to a device group | ✅ |
+| [`removeBindDevice`](./bizapi_members.md#biz3managedevicegroup-removebinddevice) | Remove devices from a device group | ✅ |
+| [`getBindUserGroup`](./bizapi_members.md#biz3managedevicegroup-getbindusergroup) | Get the user groups that hold group keys for a device group | ✅ |
+| [`removeBindUserGroup`](./bizapi_members.md#biz3managedevicegroup-removebindusergroup) | Revoke a group key between a device group and a user group | ✅ |
+
+### Cards and passcodes `biz3ManageAccessCtlAuthData` {#m-biz3manageaccessctlauthdata}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`getCards`](./bizapi_members.md#biz3manageaccessctlauthdata-getcards) | Get the cards currently on auth devices. Data arrives per device, page by page, as `pubCardLinkedIDs` | ✅ |
+| [`getPasscodes`](./bizapi_members.md#biz3manageaccessctlauthdata-getpasscodes) | Get the passcodes currently on auth devices. Data arrives per device, page by page, as `pubPasscodeLinkedIDs` | ✅ |
+| [`getCardsByStpDevice`](./bizapi_members.md#biz3manageaccessctlauthdata-getcardsbystpdevice) | Get every card ever registered on an auth device, including deleted ones, page by page | ✅ |
+| [`updateCardName`](./bizapi_members.md#biz3manageaccessctlauthdata-updatecardname) | Set a card's name | — |
+| [`updatePasscodeName`](./bizapi_members.md#biz3manageaccessctlauthdata-updatepasscodename) | Set a passcode's name | — |
+| [`updateCardOwner`](./bizapi_members.md#biz3manageaccessctlauthdata-updatecardowner) | Set or clear the member who owns a card | — |
+| [`postCards`](./bizapi_members.md#biz3manageaccessctlauthdata-postcards) | Save cards already written to the device to the cloud | ✅ |
+| [`postPasscodes`](./bizapi_members.md#biz3manageaccessctlauthdata-postpasscodes) | Save passcodes already written to the device to the cloud | ✅ |
+| [`delCards`](./bizapi_members.md#biz3manageaccessctlauthdata-delcards) | Delete the cloud data for cards already deleted on the device | ✅ |
+| [`delPasscodes`](./bizapi_members.md#biz3manageaccessctlauthdata-delpasscodes) | Delete the cloud data for passcodes already deleted on the device | ✅ |
+| [`clearCards`](./bizapi_members.md#biz3manageaccessctlauthdata-clearcards) | Clear an auth device's card data in the cloud, before reading it from the device again | ✅ |
+| [`clearPasscodes`](./bizapi_members.md#biz3manageaccessctlauthdata-clearpasscodes) | Clear an auth device's passcode data in the cloud, before reading it from the device again | ✅ |
+
+### Current user `biz3GetLoginUser` {#m-biz3getloginuser}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [(no `op`)](./bizapi_members.md#biz3getloginuser-request) | Get the current user's role, accessible pages and quotas in a space (company) | — |
+
+### Spaces (companies) `biz3ManageCompany` {#m-biz3managecompany}
+
+| Method (`op`) | What it does | API key |
+| --- | --- | :---: |
+| [`get`](./bizapi_members.md#biz3managecompany-get) | List all spaces the current user belongs to | — |
+| [`add`](./bizapi_members.md#biz3managecompany-add) | Create a new space (company) | — |
+| [`delete`](./bizapi_members.md#biz3managecompany-delete) | Delete the current space | — |
+| [`updateName`](./bizapi_members.md#biz3managecompany-updatename) | Rename a space | — |
+
+### Pushes from the cloud {#push}
+
+| Push (`op`) | Meaning | API key |
+| --- | --- | :---: |
+| [`pubDeviceStateChange`](./bizapi_control.md#biz3triggerlocker-pubdevicestatechange-server-push) | a device's status changed | ✅ |
+| [`subscribeIRModeRsp`](./bizapi_control.md#biz3irremote-subscribeirmodersp-server-push) | the Hub 3's IR mode changed | ✅ |
+| [`subscribeIRDataRsp`](./bizapi_control.md#biz3irremote-subscribeirdatarsp-server-push) | the Hub 3 learned IR data | ✅ |
