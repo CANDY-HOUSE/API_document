@@ -168,7 +168,7 @@ Parameters:
 | 404 | `NO_GATEWAY` | 这台设备没有连接 Hub，无法远程操作 |
 | 502 | `SHADOW_READ_FAILED` | 读取设备状态失败，可稍后重试 |
 | 502 | `PUBLISH_FAILED` | 指令发布失败，可稍后重试 |
-| 502 | `LOCK_OPERATOR_FAILED` | 云端内部错误 |
+| 502 | （空字符串） | 云端内部错误。`message` 是出错的函数自己给的原文 |
 
 ```json
 // 404
