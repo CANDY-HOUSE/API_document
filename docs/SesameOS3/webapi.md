@@ -159,7 +159,7 @@ Parameters:
 
 #### Response
 
-指令已送出时回 HTTP `200`，body 是 `{}`。失败时回对应的 HTTP 状态，body 是 `{"error": "<原因码>", "message": "<原文>"}`。请按 HTTP 状态判断成败，不要读取 body 里的 `statusCode`（已不再回传）。
+指令已送出时回 HTTP `200`，body 是 `{"statusCode": 200}`。失败时回对应的 HTTP 状态，body 是 `{"statusCode": <HTTP 状态>, "error": "<原因码>", "message": "<原文>"}`。body 里的 `statusCode` 与 HTTP 状态相同，两者都可以用来判断成败。
 
 | HTTP 状态 | `error` | 含义 |
 | --- | --- | --- |
