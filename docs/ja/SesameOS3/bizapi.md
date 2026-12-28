@@ -31,6 +31,67 @@ wss://websocket.candyhouse.co/public?token=<JWT>&lang=<言語>
 
 CANDY HOUSE アカウントで Amazon Cognito（ユーザープール）にサインインし、取得した **ID トークン（JWT）** を `token` として接続します。JWT の `sub` がアカウント ID（Biz の `subUUID`）です。トークンの有効期限が切れたら更新して再接続します。
 
+## API キーで接続 {#api-key}
+
+サーバープログラムは、サインインせずに [RESTful API](./webapi.md) と同じ API キーで接続できます：
+
+```text
+wss://websocket.candyhouse.co/api?token=<API キー>&lang=<言語>
+```
+
+API キーは [開発者向けページ](https://biz.candyhouse.co/biz/developer) で取得します。API キーをアプリ内に保存しないでください。
+
+メッセージ形式は以下と同じです。すべての ID（組織、デバイス、メンバー、グループ）は、API キーが属する組織のものである必要があります。
+
+### 課金
+
+- 送信したメッセージ 1 件につき API 呼び出し 1 回として数え、RESTful API と毎月の利用上限を共有します。
+- 接続、ハートビート `biz3KeepAlive`、サーバーからの通知は数えません。
+- `INVALID_REQUEST`、`NOT_ALLOWED`、`FORBIDDEN` で拒否されたメッセージは数えません。
+
+### 制限
+
+- 同時接続は 1 組織につき 20 本までです。超えた接続は HTTP 429、無効な API キーは HTTP 403 で拒否されます。
+- 1 本の接続は最長 2 時間です。切断後は再接続してください。
+- API キーを変更した場合は、新しいキーで再接続してください。
+
+### エラー
+
+拒否されたメッセージには `{"action", "op", "requestId", "code", "success": false, "reason", "message"}` を返します：
+
+| `code` | `reason` | 意味 |
+| --- | --- | --- |
+| 400 | `INVALID_REQUEST` | メッセージが JSON ではない、または必要な ID がありません |
+| 403 | `NOT_ALLOWED` | API キーでは利用できない操作です |
+| 403 | `FORBIDDEN` | ID が API キーの属する組織のものではありません |
+| 429 | `QUOTA_EXCEEDED` | 今月の API 呼び出し回数が利用上限を超えました |
+| 502 | （空文字列） | クラウド内部のエラー。しばらくしてから再試行してください |
+
+### 利用できる操作
+
+| action | op |
+| --- | --- |
+| `biz3ManageDevice` | `getCompanyDevice`, `getDeviceStatus`, `add`, `del`, `updateName`, `updateRelayEnable`, `switchRecharge` |
+| `biz3GetDeviceHistory` | `getHistory`, `getEnv`, `makeInvisible` |
+| `biz3GetDeviceBatteryRecord` | `get`, `batch-get`, `makeInvisible` |
+| `biz3GetDeviceEmployeeKeys` | `get`, `getLimited` |
+| `biz3ManageEmployee` | `get` |
+| `biz3ManageRole` | `get` |
+| `biz3ManageEmployeeGroup` | すべて |
+| `biz3ManageDeviceGroup` | すべて |
+| `biz3ManageEmployeeDevice` | `get`, `add`, `del`, `group`, `updateGuestTag`, `generateQRToken` |
+| `biz3ManageAccessCtlAuthData` | `getCards`, `getPasscodes`, `getCardsByStpDevice`, `postCards`, `postPasscodes`, `delCards`, `delPasscodes`, `clearCards`, `clearPasscodes` |
+| `biz3IRRemote` | すべて |
+| `biz3OperateIoT` | すべて |
+| `biz3TriggerLocker` | すべて |
+| `biz3InvokeWebAPIs` | すべて |
+
+### セサミを Hub 3 に追加する
+
+[`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmd) でコマンド 101（追加）または 103（削除）を送信します。コマンドは Hub 3 の key-secret で署名し、Hub 3 自身が検証するため、Hub 3 を事前に組織へ登録する必要はありません。
+
+Hub 3 が組織に登録されていない場合、クラウドが確認できるのはコマンドを送信したことまでで、Hub 3 の実行結果は返りません。追加できたかどうかは、Bluetooth で Hub 3 の状態を読み取って確認してください。
+
 ## メッセージ形式
 
 ### リクエスト

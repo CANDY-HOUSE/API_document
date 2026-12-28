@@ -31,6 +31,67 @@ wss://websocket.candyhouse.co/public?token=<JWT>&lang=<语言>
 
 使用 CANDY HOUSE 账号通过 Amazon Cognito（用户池）登录，取得 **ID Token（JWT）**，作为 `token` 连接。JWT 的 `sub` 即账号 ID（Biz 中的 `subUUID`）。令牌过期后需要刷新并重新连接。
 
+## 用 API Key 连接 {#api-key}
+
+服务器程序可以不登录账号，直接用 [RESTful API](./webapi.md) 的同一把 API Key 连接：
+
+```text
+wss://websocket.candyhouse.co/api?token=<API Key>&lang=<语言>
+```
+
+API Key 在 [开发者页](https://biz.candyhouse.co/biz/developer) 取得。请不要把 API Key 存在 APP 里。
+
+消息格式与下文相同，所有编号（组织、设备、成员、分组）都必须属于 API Key 所属的组织。
+
+### 计费
+
+- 每发送一条消息计 1 次 API 调用，与 RESTful API 共用每月额度。
+- 建立连接、心跳 `biz3KeepAlive`、服务端推送的消息不计次。
+- 因 `INVALID_REQUEST`、`NOT_ALLOWED`、`FORBIDDEN` 被拒绝的消息不计次。
+
+### 限制
+
+- 每个组织最多同时 20 条连接。超过时连接被拒绝（HTTP 429）；API Key 无效时为 HTTP 403。
+- 一条连接最长 2 小时，到期后请重新连接。
+- 更换 API Key 后请用新的 Key 重新连接。
+
+### 错误
+
+消息被拒绝时返回 `{"action", "op", "requestId", "code", "success": false, "reason", "message"}`：
+
+| `code` | `reason` | 含义 |
+| --- | --- | --- |
+| 400 | `INVALID_REQUEST` | 消息不是 JSON，或缺少必要的编号 |
+| 403 | `NOT_ALLOWED` | 这个操作不能用 API Key 调用 |
+| 403 | `FORBIDDEN` | 编号不属于 API Key 所属的组织 |
+| 429 | `QUOTA_EXCEEDED` | 本月的 API 调用次数已超过额度 |
+| 502 | （空字符串） | 云端内部错误，可稍后重试 |
+
+### 可用的操作
+
+| action | op |
+| --- | --- |
+| `biz3ManageDevice` | `getCompanyDevice`, `getDeviceStatus`, `add`, `del`, `updateName`, `updateRelayEnable`, `switchRecharge` |
+| `biz3GetDeviceHistory` | `getHistory`, `getEnv`, `makeInvisible` |
+| `biz3GetDeviceBatteryRecord` | `get`, `batch-get`, `makeInvisible` |
+| `biz3GetDeviceEmployeeKeys` | `get`, `getLimited` |
+| `biz3ManageEmployee` | `get` |
+| `biz3ManageRole` | `get` |
+| `biz3ManageEmployeeGroup` | 全部 |
+| `biz3ManageDeviceGroup` | 全部 |
+| `biz3ManageEmployeeDevice` | `get`, `add`, `del`, `group`, `updateGuestTag`, `generateQRToken` |
+| `biz3ManageAccessCtlAuthData` | `getCards`, `getPasscodes`, `getCardsByStpDevice`, `postCards`, `postPasscodes`, `delCards`, `delPasscodes`, `clearCards`, `clearPasscodes` |
+| `biz3IRRemote` | 全部 |
+| `biz3OperateIoT` | 全部 |
+| `biz3TriggerLocker` | 全部 |
+| `biz3InvokeWebAPIs` | 全部 |
+
+### 把芝麻添加到 Hub 3
+
+用 [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmd) 发送命令 101（添加）或 103（删除）。命令用 Hub 3 的 key-secret 签名，由 Hub 3 自己核对，所以 Hub 3 不需要先登记到组织里。
+
+Hub 3 没有登记到组织时，云端只能确认命令已发出，不会送回 Hub 3 的执行结果。请用蓝牙读取 Hub 3 的状态来确认是否添加成功。
+
 ## 消息格式
 
 ### 请求
