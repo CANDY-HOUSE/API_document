@@ -31,6 +31,67 @@ wss://websocket.candyhouse.co/public?token=<JWT>&lang=<language>
 
 Sign in with a CANDY HOUSE account through Amazon Cognito (user pool) and use the **ID Token (JWT)** as `token`. The JWT's `sub` is the account ID (`subUUID` in Biz). Refresh the token and reconnect when it expires.
 
+## Connecting with an API key {#api-key}
+
+A server program can connect without signing in, using the same API key as the [RESTful API](./webapi.md):
+
+```text
+wss://websocket.candyhouse.co/api?token=<API Key>&lang=<language>
+```
+
+Get the API key on the [Developer page](https://biz.candyhouse.co/biz/developer). Do not store the API key in an app.
+
+The message format is the same as below. Every ID (organization, device, member, group) must belong to the organization that owns the API key.
+
+### Billing
+
+- Each message you send counts as 1 API call and shares the monthly quota with the RESTful API.
+- Connecting, the heartbeat `biz3KeepAlive` and messages pushed by the server are not counted.
+- Messages rejected with `INVALID_REQUEST`, `NOT_ALLOWED` or `FORBIDDEN` are not counted.
+
+### Limits
+
+- Up to 20 simultaneous connections per organization. Further connections are refused with HTTP 429; an invalid API key is refused with HTTP 403.
+- A connection lasts at most 2 hours. Reconnect after it ends.
+- After changing the API key, reconnect with the new one.
+
+### Errors
+
+A rejected message returns `{"action", "op", "requestId", "code", "success": false, "reason", "message"}`:
+
+| `code` | `reason` | Meaning |
+| --- | --- | --- |
+| 400 | `INVALID_REQUEST` | The message is not JSON, or a required ID is missing |
+| 403 | `NOT_ALLOWED` | This operation is not available with an API key |
+| 403 | `FORBIDDEN` | An ID does not belong to the organization that owns the API key |
+| 429 | `QUOTA_EXCEEDED` | The API calls this month have exceeded the quota |
+| 502 | (empty string) | Internal cloud error; retry later |
+
+### Available operations
+
+| action | op |
+| --- | --- |
+| `biz3ManageDevice` | `getCompanyDevice`, `getDeviceStatus`, `add`, `del`, `updateName`, `updateRelayEnable`, `switchRecharge` |
+| `biz3GetDeviceHistory` | `getHistory`, `getEnv`, `makeInvisible` |
+| `biz3GetDeviceBatteryRecord` | `get`, `batch-get`, `makeInvisible` |
+| `biz3GetDeviceEmployeeKeys` | `get`, `getLimited` |
+| `biz3ManageEmployee` | `get` |
+| `biz3ManageRole` | `get` |
+| `biz3ManageEmployeeGroup` | All |
+| `biz3ManageDeviceGroup` | All |
+| `biz3ManageEmployeeDevice` | `get`, `add`, `del`, `group`, `updateGuestTag`, `generateQRToken` |
+| `biz3ManageAccessCtlAuthData` | `getCards`, `getPasscodes`, `getCardsByStpDevice`, `postCards`, `postPasscodes`, `delCards`, `delPasscodes`, `clearCards`, `clearPasscodes` |
+| `biz3IRRemote` | All |
+| `biz3OperateIoT` | All |
+| `biz3TriggerLocker` | All |
+| `biz3InvokeWebAPIs` | All |
+
+### Adding a Sesame to Hub 3
+
+Send command 101 (add) or 103 (remove) with [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmd). The command is signed with the Hub 3's key-secret and verified by the Hub 3 itself, so the Hub 3 does not have to be registered in the organization first.
+
+If the Hub 3 is not registered in the organization, the cloud can only confirm that the command was sent; the result from the Hub 3 is not returned. Read the Hub 3's state over Bluetooth to confirm that the Sesame was added.
+
 ## Message format
 
 ### Request
