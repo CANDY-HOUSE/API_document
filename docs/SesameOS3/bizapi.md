@@ -75,7 +75,7 @@ ws.onmessage = ({ data }) => console.log(JSON.parse(data));
 - `biz3InvokeWebAPIs`：与 RESTful API 的规则相同。
 - `biz3ManageEmployeeDevice` 的 `get`、`add`、`del`：不能操作组织所有者本人的钥匙。
 
-各种编号从哪里取得，见[常用编号](#ids)。
+`companyID` 和 `cid` 不用填，云端会自动填入 API Key 所属的组织。其他编号从哪里取得，见[常用编号](#ids)。
 
 ### 计费和限制
 
@@ -152,7 +152,7 @@ ws.onmessage = ({ data }) => console.log(JSON.parse(data));
 
 | 编号 | 含义 | 从哪里取得 |
 | --- | --- | --- |
-| `companyID`（分组的方法里叫 `cid`） | 公司的 ID。文档中的「公司」「空间」「组织」是同一个东西 | 用账号登录连接后，调用 [`biz3ManageCompany` 的 `get`](./bizapi_members.md#biz3managecompany-get) |
+| `companyID`（分组的方法里叫 `cid`） | 公司的 ID。文档中的「公司」「空间」「组织」是同一个东西 | 用 API Key 连接时不用填。用账号登录连接时，调用 [`biz3ManageCompany` 的 `get`](./bizapi_members.md#biz3managecompany-get) |
 | `deviceUUID`（部分方法里叫 `deviceId`、`device_id`） | 设备的 UUID | [`getCompanyDevice`](./bizapi_devices.md#biz3managedevice-getcompanydevice) |
 | `subUUID` | 用户的 ID | [`biz3ManageEmployee` 的 `get`](./bizapi_members.md#biz3manageemployee-get) |
 | `gid` | 用户组或设备组的 ID | 用户组、设备组各自的 `getGroups` |

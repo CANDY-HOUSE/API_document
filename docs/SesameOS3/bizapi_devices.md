@@ -47,7 +47,7 @@ title: 设备与历史
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | 是 | 公司 ID（取自当前登录信息）。 |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -78,7 +78,7 @@ title: 设备与历史
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | 是 | 公司 ID。 |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `items` | `array of objects` | 是 | 设备钥匙对象数组。由二维码解析时字段为 {secretKey(hex), keyIndex(hex), sesame2PublicKey(hex), keyLevel(number), deviceModel(string), deviceName(string), deviceUUID(string, 大写)}；其他调用方直接传入 getUserDevice/getCompanyDevice 返回的设备对象，或 App 原生侧返回的钥匙对象。 |
 
 ```json
@@ -121,7 +121,7 @@ title: 设备与历史
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | 是 | 公司 ID。 |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `items` | `array of {deviceUUID: string, subUUID: string}` | 是 | 要移除的钥匙列表，每项为设备 UUID 与持有者 subUUID。 |
 
 ```json
@@ -385,7 +385,7 @@ title: 设备与历史
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | 是 | 公司 ID。 |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `list` | `array of objects` | 是 | 查询目标。单设备查询时为 [{deviceUUID: string, lastKey: number\|null}]；全部设备查询时每项为 {deviceId: string, lastKey: number\|null}（注意键名为 deviceId）。lastKey 为上一页最后一条记录的 timestamp，首页为 null。 |
 | `pageSize` | `number \| null` | 否 | 每页条数；默认发送 null（服务端默认值），CSV/Excel 导出时为 100。 |
 
@@ -588,7 +588,7 @@ title: 设备与历史
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | 是 | 公司 ID。 |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `deviceUUID` | `string` | 是 | 设备 UUID。 |
 | `limit` | `number (0) \| undefined` | 否 | 为 0 或未传时 op 为 get（管理模式传 0，其他刷新场景不传）。 |
 
@@ -625,7 +625,7 @@ title: 设备与历史
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | 是 | 公司 ID。 |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `deviceUUID` | `string` | 是 | 设备 UUID。 |
 | `limit` | `number (>0)` | 是 | 最多返回几条。 |
 

@@ -179,7 +179,7 @@ title: メンバーと権限
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | はい | スペース ID。 |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -385,7 +385,7 @@ title: メンバーと権限
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | はい | スペース ID。 |
+| `cid` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -414,7 +414,7 @@ title: メンバーと権限
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
 | `obj` | `object` | はい | 新規グループのパラメータ。 |
-| `obj.cid` | `string` | はい | スペース ID。 |
+| `obj.cid` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `obj.name` | `string` | はい | グループ名。 |
 | `obj.uuids` | `string[]` | はい | 初期メンバーの subUUID 一覧。 |
 
@@ -448,7 +448,7 @@ title: メンバーと権限
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
 | `obj` | `object` | はい | 更新パラメータ。 |
-| `obj.cid` | `string` | はい | スペース ID。 |
+| `obj.cid` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `obj.gid` | `string` | はい | ユーザーグループ ID。 |
 | `obj.name` | `string` | はい | 新しいグループ名。 |
 
@@ -478,7 +478,7 @@ title: メンバーと権限
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | はい | スペース ID。 |
+| `cid` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `objs` | `string[]` | はい | 削除するグループの gid 一覧（文字列配列）。 |
 
 ```json
@@ -510,7 +510,7 @@ title: メンバーと権限
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | はい | スペース ID。 |
+| `cid` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `gid` | `string` | はい | ユーザーグループ ID。 |
 | `uuids` | `string[]` | はい | 追加前のグループ現メンバーの subUUID 一覧。 |
 | `items` | `array<object>` | はい | 追加するメンバー（メンバー一覧の完全なオブジェクト、subUUID を含む）。 |
@@ -548,7 +548,7 @@ title: メンバーと権限
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | はい | スペース ID。 |
+| `cid` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `gid` | `string` | はい | ユーザーグループ ID。 |
 | `uuids` | `string[]` | はい | 削除前のグループ現メンバーの subUUID 一覧。 |
 | `items` | `array<{subUUID: string}>` | はい | 外すメンバー（subUUID のみ）。 |
@@ -614,7 +614,7 @@ title: メンバーと権限
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | はい | スペース ID。 |
+| `cid` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `mid` | `string` | はい | ユーザーグループ ID。 |
 | `did` | `string` | はい | デバイスグループ ID。 |
 | `keyLevel` | `number\|string` | はい | その紐付けの鍵レベル（getBindDeviceGroup から）。 |
@@ -648,7 +648,7 @@ title: メンバーと権限
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | はい | スペース ID。 |
+| `cid` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -678,7 +678,7 @@ title: メンバーと権限
 | --- | --- | --- | --- |
 | `obj` | `object` | はい | 新規グループのパラメータ。 |
 | `obj.name` | `string` | はい | グループ名。 |
-| `obj.cid` | `string` | はい | スペース ID。 |
+| `obj.cid` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `obj.uuids` | `string[]` | はい | 初期デバイスの deviceUUID 一覧。 |
 
 ```json
@@ -711,7 +711,7 @@ title: メンバーと権限
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
 | `obj` | `object` | はい | 更新パラメータ。 |
-| `obj.cid` | `string` | はい | スペース ID。 |
+| `obj.cid` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `obj.gid` | `string` | はい | デバイスグループ ID。 |
 | `obj.name` | `string` | はい | 新しいグループ名。 |
 
@@ -741,7 +741,7 @@ title: メンバーと権限
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `objs` | `array<{gid: string, cid: string}>` | はい | 削除するグループ。各要素に gid と cid（スペース ID）。 |
+| `objs` | `array<{gid: string, cid: string}>` | はい | 削除するグループ。各要素に `gid` と `cid`（会社 ID。API キーで接続する場合は省略可）。 |
 
 ```json
 {
@@ -774,7 +774,7 @@ title: メンバーと権限
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | はい | スペース ID。 |
+| `cid` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `gid` | `string` | はい | デバイスグループ ID。 |
 | `uuids` | `string[]` | はい | 追加前のグループ内 deviceUUID 一覧。 |
 | `items` | `array<object>` | はい | 追加するデバイス（デバイス一覧の完全なオブジェクト。deviceUUID・deviceName・deviceModel・secretKey・keyLevel・stateInfo など）。 |
@@ -818,7 +818,7 @@ title: メンバーと権限
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | はい | スペース ID。 |
+| `cid` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `gid` | `string` | はい | デバイスグループ ID。 |
 | `uuids` | `string[]` | はい | 削除前のグループ内 deviceUUID 一覧。 |
 | `items` | `array<{deviceUUID: string, secretKey: string}>` | はい | 外すデバイス（deviceUUID と secretKey のみ）。 |
@@ -884,7 +884,7 @@ title: メンバーと権限
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | はい | スペース ID。 |
+| `cid` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `mid` | `string` | はい | ユーザーグループ ID。 |
 | `did` | `string` | はい | デバイスグループ ID。 |
 | `keyLevel` | `number\|string` | はい | その紐付けの鍵レベル（getBindUserGroup から）。 |
@@ -1029,7 +1029,7 @@ title: メンバーと権限
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | はい | スペース ID。 |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `keyLevel` | `string` | はい | 鍵レベル（文字列）: '0'=オーナー、'1'=マネージャー、'2'=ゲスト。 |
 | `members` | `string[]` | はい | ユーザーグループメンバーの subUUID 一覧。 |
 | `devices` | `string[]` | はい | 選択したデバイスグループ内の全 deviceUUID（重複除去）。 |
@@ -1167,7 +1167,7 @@ title: メンバーと権限
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | はい | スペース ID。 |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {

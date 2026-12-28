@@ -179,7 +179,7 @@ title: 成员与权限
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | 是 | 空间 ID。 |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -385,7 +385,7 @@ title: 成员与权限
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | 是 | 空间 ID。 |
+| `cid` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -414,7 +414,7 @@ title: 成员与权限
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `obj` | `object` | 是 | 新组参数。 |
-| `obj.cid` | `string` | 是 | 空间 ID。 |
+| `obj.cid` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `obj.name` | `string` | 是 | 组名。 |
 | `obj.uuids` | `string[]` | 是 | 初始成员的 subUUID 列表。 |
 
@@ -448,7 +448,7 @@ title: 成员与权限
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `obj` | `object` | 是 | 更新参数。 |
-| `obj.cid` | `string` | 是 | 空间 ID。 |
+| `obj.cid` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `obj.gid` | `string` | 是 | 用户组 ID。 |
 | `obj.name` | `string` | 是 | 新组名。 |
 
@@ -478,7 +478,7 @@ title: 成员与权限
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | 是 | 空间 ID。 |
+| `cid` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `objs` | `string[]` | 是 | 要删除的用户组 gid 列表（纯字符串数组）。 |
 
 ```json
@@ -510,7 +510,7 @@ title: 成员与权限
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | 是 | 空间 ID。 |
+| `cid` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `gid` | `string` | 是 | 用户组 ID。 |
 | `uuids` | `string[]` | 是 | 该组当前已有成员的 subUUID 列表（添加前的状态）。 |
 | `items` | `array<object>` | 是 | 要加入的成员对象（成员列表中的完整对象，含 subUUID 等）。 |
@@ -548,7 +548,7 @@ title: 成员与权限
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | 是 | 空间 ID。 |
+| `cid` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `gid` | `string` | 是 | 用户组 ID。 |
 | `uuids` | `string[]` | 是 | 该组当前已有成员的 subUUID 列表（移除前）。 |
 | `items` | `array<{subUUID: string}>` | 是 | 要移除的成员，仅含 subUUID。 |
@@ -614,7 +614,7 @@ title: 成员与权限
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | 是 | 空间 ID。 |
+| `cid` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `mid` | `string` | 是 | 用户组 ID。 |
 | `did` | `string` | 是 | 设备组 ID。 |
 | `keyLevel` | `number\|string` | 是 | 该绑定记录的钥匙等级（取自 getBindDeviceGroup）。 |
@@ -648,7 +648,7 @@ title: 成员与权限
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | 是 | 空间 ID。 |
+| `cid` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -678,7 +678,7 @@ title: 成员与权限
 | --- | --- | --- | --- |
 | `obj` | `object` | 是 | 新组参数。 |
 | `obj.name` | `string` | 是 | 组名。 |
-| `obj.cid` | `string` | 是 | 空间 ID。 |
+| `obj.cid` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `obj.uuids` | `string[]` | 是 | 初始设备的 deviceUUID 列表。 |
 
 ```json
@@ -711,7 +711,7 @@ title: 成员与权限
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `obj` | `object` | 是 | 更新参数。 |
-| `obj.cid` | `string` | 是 | 空间 ID。 |
+| `obj.cid` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `obj.gid` | `string` | 是 | 设备组 ID。 |
 | `obj.name` | `string` | 是 | 新组名。 |
 
@@ -741,7 +741,7 @@ title: 成员与权限
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `objs` | `array<{gid: string, cid: string}>` | 是 | 要删除的设备组，每项含 gid 和 cid（空间 ID）。 |
+| `objs` | `array<{gid: string, cid: string}>` | 是 | 要删除的设备组，每项含 `gid` 和 `cid`（公司 ID，用 API Key 连接时不用填）。 |
 
 ```json
 {
@@ -774,7 +774,7 @@ title: 成员与权限
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | 是 | 空间 ID。 |
+| `cid` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `gid` | `string` | 是 | 设备组 ID。 |
 | `uuids` | `string[]` | 是 | 该组当前已有设备的 deviceUUID 列表（添加前）。 |
 | `items` | `array<object>` | 是 | 要加入的设备对象（设备列表中的完整对象，如 deviceUUID、deviceName、deviceModel、secretKey、keyLevel、stateInfo 等）。 |
@@ -818,7 +818,7 @@ title: 成员与权限
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | 是 | 空间 ID。 |
+| `cid` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `gid` | `string` | 是 | 设备组 ID。 |
 | `uuids` | `string[]` | 是 | 该组当前已有设备的 deviceUUID 列表（移除前）。 |
 | `items` | `array<{deviceUUID: string, secretKey: string}>` | 是 | 要移除的设备，仅含 deviceUUID 与 secretKey。 |
@@ -884,7 +884,7 @@ title: 成员与权限
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `cid` | `string` | 是 | 空间 ID。 |
+| `cid` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `mid` | `string` | 是 | 用户组 ID。 |
 | `did` | `string` | 是 | 设备组 ID。 |
 | `keyLevel` | `number\|string` | 是 | 该绑定记录的钥匙等级（取自 getBindUserGroup）。 |
@@ -1029,7 +1029,7 @@ title: 成员与权限
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | 是 | 空间 ID。 |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `keyLevel` | `string` | 是 | 钥匙等级字符串：'0'=所有者、'1'=管理者、'2'=访客。 |
 | `members` | `string[]` | 是 | 用户组成员的 subUUID 列表。 |
 | `devices` | `string[]` | 是 | 所选设备组中全部设备的 deviceUUID（去重）。 |
@@ -1167,7 +1167,7 @@ title: 成员与权限
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | 是 | 空间 ID。 |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {

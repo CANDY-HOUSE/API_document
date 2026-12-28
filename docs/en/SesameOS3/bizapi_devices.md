@@ -47,7 +47,7 @@ Get all devices registered to the company. This connection then receives their s
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Company ID (from the current login info). |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -78,7 +78,7 @@ Register (or update) one or more device keys to the company.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Company ID. |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `items` | `array of objects` | Yes | Array of device-key objects. When parsed from a QR code: {secretKey (hex), keyIndex (hex), sesame2PublicKey (hex), keyLevel (number), deviceModel (string), deviceName (string), deviceUUID (string, upper-case)}; other callers pass device objects from getUserDevice/getCompanyDevice, or key objects returned by the native app. |
 
 ```json
@@ -121,7 +121,7 @@ Remove device keys from the company.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Company ID. |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `items` | `array of {deviceUUID: string, subUUID: string}` | Yes | Keys to remove; each item is the device UUID and the holder's subUUID. |
 
 ```json
@@ -385,7 +385,7 @@ Fetch paged operation history for one or more devices.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Company ID. |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `list` | `array of objects` | Yes | Query targets. Single-device: [{deviceUUID: string, lastKey: number\|null}]; all-devices: each item is {deviceId: string, lastKey: number\|null} (note the key name deviceId). lastKey is the timestamp of the last record of the previous page, null for the first page. |
 | `pageSize` | `number \| null` | No | Page size; null by default (server default), 100 when exporting CSV/Excel. |
 
@@ -588,7 +588,7 @@ Get everyone who holds a key to the device, including guest keys.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Company ID. |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `deviceUUID` | `string` | Yes | Device UUID. |
 | `limit` | `number (0) \| undefined` | No | 0 or omitted selects op=get (manage mode sends 0; other refreshes omit it). |
 
@@ -625,7 +625,7 @@ Get only the first N key holders.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Company ID. |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `deviceUUID` | `string` | Yes | Device UUID. |
 | `limit` | `number (>0)` | Yes | Maximum number to return. |
 

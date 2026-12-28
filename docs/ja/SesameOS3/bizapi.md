@@ -75,7 +75,7 @@ API キーをアプリ内に保存しないでください。自社のサーバ�
 - `biz3InvokeWebAPIs`：RESTful API と同じ規則です。
 - `biz3ManageEmployeeDevice` の `get`、`add`、`del`：組織のオーナー本人の鍵は操作できません。
 
-各 ID の取得方法は[よく使う ID](#ids) を参照してください。
+`companyID` と `cid` は省略できます。API キーが属する組織をクラウドが自動で補います。その他の ID の取得方法は[よく使う ID](#ids) を参照してください。
 
 ### 課金と制限
 
@@ -152,7 +152,7 @@ API キーをアプリ内に保存しないでください。自社のサーバ�
 
 | ID | 意味 | 取得方法 |
 | --- | --- | --- |
-| `companyID`（グループのメソッドでは `cid`） | 会社の ID。本ドキュメントの「会社」「スペース」「組織」は同じものを指します | アカウントで接続し、[`biz3ManageCompany` の `get`](./bizapi_members.md#biz3managecompany-get) を呼び出す |
+| `companyID`（グループのメソッドでは `cid`） | 会社の ID。本ドキュメントの「会社」「スペース」「組織」は同じものを指します | API キーで接続する場合は省略可。アカウントで接続する場合は、[`biz3ManageCompany` の `get`](./bizapi_members.md#biz3managecompany-get) を呼び出す |
 | `deviceUUID`（一部のメソッドでは `deviceId`、`device_id`） | デバイスの UUID | [`getCompanyDevice`](./bizapi_devices.md#biz3managedevice-getcompanydevice) |
 | `subUUID` | ユーザーの ID | [`biz3ManageEmployee` の `get`](./bizapi_members.md#biz3manageemployee-get) |
 | `gid` | ユーザーグループまたはデバイスグループの ID | それぞれの `getGroups` |

@@ -352,7 +352,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `action` | `string` | 是 | 固定为 'biz3IRRemote' |
 | `op` | `string` | 是 | 'getRemoteList' |
 | `type` | `string \| number` | 是 | 红外类型：0x2000 电视、0x8000 风扇、0xC000 空调、0xE000 灯、0xFE00 自学习 |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `pagination` | `object {page: number, pageSize: number}` | 是 | 页码（从 1 开始）与每页数量（默认 200） |
 
 ```json
@@ -390,7 +390,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `action` | `string` | 是 | 固定为 'biz3IRRemote' |
 | `op` | `string` | 是 | 'getRemoteListVersion' |
 | `type` | `string \| number` | 是 | 红外类型：0x2000 电视、0x8000 风扇、0xC000 空调、0xE000 灯、0xFE00 自学习 |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `silent` | `boolean` | 是 | 固定 `true`，会在 `reqContext.silent` 中原样返回 |
 
 ```json
@@ -424,7 +424,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `action` | `string` | 是 | 固定为 'biz3IRRemote' |
 | `op` | `string` | 是 | 'searchRemoteList' |
 | `type` | `string \| number` | 是 | 红外类型：0x2000 电视、0x8000 风扇、0xC000 空调、0xE000 灯、0xFE00 自学习 |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `searchTerm` | `string` | 是 | 搜索关键词，不能为空 |
 | `pagination` | `object {page: 1, pageSize: 1000}` | 是 | 固定第 1 页，最多 1000 条 |
 
@@ -465,7 +465,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `command` | `string` | 是 | `remoteEmit`：十六进制命令串；`learnEmit`：自学习按键的 `keyUUID` |
 | `operation` | `string` | 是 | 'remoteEmit'（码库遥控器）或 'learnEmit'（自学习遥控器） |
 | `irType` | `string \| number` | 是 | 遥控器 type（见 getRemoteList.type） |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 | `irDeviceUUID` | `string` | 是 | 遥控器 UUID；未保存的遥控器为空串 |
 
 ```json
@@ -507,7 +507,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `deviceId` | `string (UUID)` | 是 | Hub 3 设备 UUID |
 | `uuid` | `string (UUID)` | 是 | 遥控器 UUID |
 | `state` | `string` | 是 | 最后发送的命令串 |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -539,7 +539,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `action` | `string` | 是 | 固定为 'biz3IRRemote' |
 | `op` | `string` | 是 | 'addIRRemote' |
 | `remote` | `object {uuid, model, state, alias, code, type, deviceUUID, keys: []}` | 是 | `uuid` 由调用方生成；`model` / `alias` / `code` / `type` 取自所选型号；`state` 当前命令串，自学习遥控器为空串；`deviceUUID` 为 Hub 3 的 UUID；`keys` 固定为 `[]` |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -583,7 +583,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `op` | `string` | 是 | 'deleteIRRemote' |
 | `hub3DeviceId` | `string (UUID)` | 是 | Hub 3 设备 UUID |
 | `uuid` | `string (UUID)` | 是 | 遥控器 UUID |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -616,7 +616,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `hub3DeviceId` | `string (UUID)` | 是 | Hub 3 设备 UUID |
 | `uuid` | `string (UUID)` | 是 | 源遥控器 UUID |
 | `alias` | `string` | 是 | 新遥控器的名称，为空时沿用原遥控器的名称 |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -656,7 +656,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `deviceId` | `string (UUID)` | 是 | Hub 3 设备 UUID |
 | `uuid` | `string (UUID)` | 是 | 遥控器 UUID |
 | `alias` | `string` | 是 | 新别名 |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -690,7 +690,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `deviceId` | `string (UUID)` | 是 | Hub 3 设备 UUID |
 | `uuid` | `string (UUID)` | 是 | 遥控器 UUID（必须已保存） |
 | `keyOrder` | `array of string` | 是 | 按键 ID 顺序；空数组表示恢复默认 |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -726,7 +726,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `op` | `string` | 是 | 'getRemoteKeyOrder' |
 | `deviceId` | `string (UUID)` | 是 | Hub 3 设备 UUID |
 | `uuid` | `string (UUID)` | 是 | 遥控器 UUID |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -758,7 +758,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `action` | `string` | 是 | 固定为 'biz3IRRemote' |
 | `op` | `string` | 是 | 'getIRMode' |
 | `deviceId` | `string (UUID)` | 是 | Hub 3 设备 UUID |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -790,7 +790,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `op` | `string` | 是 | 'setIRMode' |
 | `deviceId` | `string (UUID)` | 是 | Hub 3 设备 UUID |
 | `mode` | `number` | 是 | 0 = CONTROL，1 = REGISTER/LEARN（学习红外信号） |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -826,7 +826,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `op` | `string` | 是 | 'subscribeIRMode' |
 | `topic` | `string` | 是 | 'hub3/{deviceId}/ir/mode' |
 | `deviceId` | `string (UUID)` | 是 | Hub 3 设备 UUID |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -875,7 +875,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `op` | `string` | 是 | 'subscribeIRData' |
 | `topic` | `string` | 是 | 'hub3/{deviceId}/ir/learned/data' |
 | `deviceId` | `string (UUID)` | 是 | Hub 3 设备 UUID |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -924,7 +924,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `op` | `string` | 是 | 'unsubscribeIRMode' |
 | `deviceId` | `string (UUID)` | 是 | Hub 3 设备 UUID |
 | `topic` | `string` | 是 | 'hub3/{deviceId}/ir/mode' |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -956,7 +956,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `op` | `string` | 是 | 'unsubscribeIRData' |
 | `deviceId` | `string (UUID)` | 是 | Hub 3 设备 UUID |
 | `topic` | `string` | 是 | 'hub3/{deviceId}/ir/learned/data' |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -990,7 +990,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `irWaveLength` | `number` | 是 | irData.length / 2（字节数） |
 | `irType` | `number` | 是 | parseInt(remote.type) |
 | `brandName` | `string` | 是 | 遥控器 model（品牌/型号） |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -1025,7 +1025,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `op` | `string` | 是 | 'getIRCodes' |
 | `hub3DeviceId` | `string (UUID)` | 是 | Hub 3 设备 UUID |
 | `remoteId` | `string (UUID)` | 是 | 遥控器 UUID |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -1057,7 +1057,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `action` | `string` | 是 | 固定为 'biz3IRRemote' |
 | `op` | `string` | 是 | 'addIRCode' |
 | `irCode` | `object {keyUUID, name, uuid, deviceId, data}` | 是 | `keyUUID` 由调用方生成；`name` 按键名称；`uuid` 遥控器 UUID；`deviceId` 为 Hub 3 的 UUID；`data` 学习到的红外数据（hex） |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -1100,7 +1100,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `remoteId` | `string (UUID)` | 是 | 遥控器 UUID |
 | `keyUUID` | `string (UUID)` | 是 | 按键 ID |
 | `name` | `string` | 是 | 新名称（去除首尾空白，不能为空） |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -1135,7 +1135,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `hub3DeviceId` | `string (UUID)` | 是 | Hub 3 设备 UUID |
 | `remoteId` | `string (UUID)` | 是 | 遥控器 UUID |
 | `keyUUID` | `string (UUID)` | 是 | 按键 ID |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {
@@ -1172,7 +1172,7 @@ Hub 3 红外遥控器：码库查询、发射红外码、遥控器与自学习�
 | `cmdOff` | `string (hex)` | 是 | 关机命令串 |
 | `irDeviceUUID` | `string (UUID)` | 是 | 遥控器 UUID |
 | `irDeviceName` | `string` | 是 | 遥控器别名 |
-| `companyID` | `string` | 是 | 当前公司 ID（customerInfo.companyID） |
+| `companyID` | `string` | 账号登录时必填 | 公司 ID。用 API Key 连接时不用填 |
 
 ```json
 {

@@ -47,7 +47,7 @@ title: デバイスと履歴
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | はい | 会社 ID（現在のログイン情報から取得）。 |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -78,7 +78,7 @@ title: デバイスと履歴
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | はい | 会社 ID。 |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `items` | `array of objects` | はい | デバイス鍵オブジェクトの配列。QR コードから解析した場合は {secretKey（hex）, keyIndex（hex）, sesame2PublicKey（hex）, keyLevel（number）, deviceModel（string）, deviceName（string）, deviceUUID（string、大文字）}。他の呼び出し元は getUserDevice/getCompanyDevice のデバイスオブジェクト、またはネイティブアプリが返す鍵オブジェクトをそのまま渡す。 |
 
 ```json
@@ -121,7 +121,7 @@ title: デバイスと履歴
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | はい | 会社 ID。 |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `items` | `array of {deviceUUID: string, subUUID: string}` | はい | 削除する鍵の一覧。各項目はデバイス UUID と保持者の subUUID。 |
 
 ```json
@@ -385,7 +385,7 @@ Hub 3 または WiFi モジュールを取得した場合は、そのデバイ�
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | はい | 会社 ID。 |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `list` | `array of objects` | はい | 取得対象。単一デバイス：[{deviceUUID: string, lastKey: number\|null}]。全デバイス：各項目は {deviceId: string, lastKey: number\|null}（キー名が deviceId である点に注意）。lastKey は前ページ最後のレコードの timestamp、初回は null。 |
 | `pageSize` | `number \| null` | いいえ | 1 ページの件数。既定は null（サーバー既定値）、CSV/Excel 出力時は 100。 |
 
@@ -588,7 +588,7 @@ Hub 3 または WiFi モジュールを取得した場合は、そのデバイ�
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | はい | 会社 ID。 |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `deviceUUID` | `string` | はい | デバイス UUID。 |
 | `limit` | `number (0) \| undefined` | いいえ | 0 または未指定で op=get となる（管理モードは 0、その他の再取得では省略）。 |
 
@@ -625,7 +625,7 @@ Hub 3 または WiFi モジュールを取得した場合は、そのデバイ�
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `companyID` | `string` | はい | 会社 ID。 |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `deviceUUID` | `string` | はい | デバイス UUID。 |
 | `limit` | `number (>0)` | はい | 返却する最大件数。 |
 

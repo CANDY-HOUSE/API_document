@@ -352,7 +352,7 @@ Hub 3 赤外線リモコン：コードライブラリ検索、赤外線発射�
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'getRemoteList' |
 | `type` | `string \| number` | はい | 赤外線種別：0x2000 テレビ、0x8000 扇風機、0xC000 エアコン、0xE000 照明、0xFE00 自己学習 |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `pagination` | `object {page: number, pageSize: number}` | はい | ページ（1 始まり）とページサイズ（既定 200） |
 
 ```json
@@ -390,7 +390,7 @@ Hub 3 赤外線リモコン：コードライブラリ検索、赤外線発射�
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'getRemoteListVersion' |
 | `type` | `string \| number` | はい | 赤外線種別：0x2000 テレビ、0x8000 扇風機、0xC000 エアコン、0xE000 照明、0xFE00 自己学習 |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `silent` | `boolean` | はい | 常に `true`。`reqContext.silent` でそのまま返る |
 
 ```json
@@ -424,7 +424,7 @@ Hub 3 赤外線リモコン：コードライブラリ検索、赤外線発射�
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'searchRemoteList' |
 | `type` | `string \| number` | はい | 赤外線種別：0x2000 テレビ、0x8000 扇風機、0xC000 エアコン、0xE000 照明、0xFE00 自己学習 |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `searchTerm` | `string` | はい | 検索キーワード。空にはできない |
 | `pagination` | `object {page: 1, pageSize: 1000}` | はい | 常に 1 ページ目、最大 1000 件 |
 
@@ -465,7 +465,7 @@ Hub 3 に赤外線コードを発射させる。
 | `command` | `string` | はい | `remoteEmit`：16 進のコマンド文字列；`learnEmit`：学習キーの `keyUUID` |
 | `operation` | `string` | はい | 'remoteEmit'（コードライブラリ）または 'learnEmit'（自己学習） |
 | `irType` | `string \| number` | はい | リモコン type（getRemoteList.type 参照） |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 | `irDeviceUUID` | `string` | はい | リモコン UUID。未保存なら空文字 |
 
 ```json
@@ -507,7 +507,7 @@ Hub 3 に赤外線コードを発射させる。
 | `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `uuid` | `string (UUID)` | はい | リモコン UUID |
 | `state` | `string` | はい | 最後に送ったコマンド文字列 |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -539,7 +539,7 @@ Hub 3 に赤外線コードを発射させる。
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'addIRRemote' |
 | `remote` | `object {uuid, model, state, alias, code, type, deviceUUID, keys: []}` | はい | `uuid` は呼び出し側で生成；`model` / `alias` / `code` / `type` は選んだ機種の値；`state` は現在のコマンド文字列（自己学習リモコンは空文字列）；`deviceUUID` は Hub 3 の UUID；`keys` は常に `[]` |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -583,7 +583,7 @@ Hub 3 からリモコンを削除。
 | `op` | `string` | はい | 'deleteIRRemote' |
 | `hub3DeviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `uuid` | `string (UUID)` | はい | リモコン UUID |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -616,7 +616,7 @@ Hub 3 からリモコンを削除。
 | `hub3DeviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `uuid` | `string (UUID)` | はい | 複製元リモコン UUID |
 | `alias` | `string` | はい | 新しいリモコンの名前。空の場合は元の名前を使う |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -656,7 +656,7 @@ Hub 3 からリモコンを削除。
 | `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `uuid` | `string (UUID)` | はい | リモコン UUID |
 | `alias` | `string` | はい | 新しい別名 |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -690,7 +690,7 @@ Hub 3 からリモコンを削除。
 | `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `uuid` | `string (UUID)` | はい | リモコン UUID（保存済みであること） |
 | `keyOrder` | `array of string` | はい | キー ID の順序。空配列で既定順に戻す |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -726,7 +726,7 @@ Hub 3 からリモコンを削除。
 | `op` | `string` | はい | 'getRemoteKeyOrder' |
 | `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `uuid` | `string (UUID)` | はい | リモコン UUID |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -758,7 +758,7 @@ Hub 3 の現在の赤外線モードを取得。
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'getIRMode' |
 | `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -790,7 +790,7 @@ Hub 3 の赤外線モード（学習/制御）を設定。
 | `op` | `string` | はい | 'setIRMode' |
 | `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `mode` | `number` | はい | 0 = CONTROL、1 = REGISTER/LEARN（赤外線信号の学習） |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -826,7 +826,7 @@ Hub 3 の赤外線モード変化通知を購読。
 | `op` | `string` | はい | 'subscribeIRMode' |
 | `topic` | `string` | はい | 'hub3/{deviceId}/ir/mode' |
 | `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -875,7 +875,7 @@ Hub 3 が学習した赤外線データを購読。
 | `op` | `string` | はい | 'subscribeIRData' |
 | `topic` | `string` | はい | 'hub3/{deviceId}/ir/learned/data' |
 | `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -924,7 +924,7 @@ Hub 3 が学習した赤外線データを購読。
 | `op` | `string` | はい | 'unsubscribeIRMode' |
 | `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `topic` | `string` | はい | 'hub3/{deviceId}/ir/mode' |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -956,7 +956,7 @@ Hub 3 が学習した赤外線データを購読。
 | `op` | `string` | はい | 'unsubscribeIRData' |
 | `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `topic` | `string` | はい | 'hub3/{deviceId}/ir/learned/data' |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -990,7 +990,7 @@ Hub 3 が学習した赤外線データを購読。
 | `irWaveLength` | `number` | はい | irData.length / 2（バイト数） |
 | `irType` | `number` | はい | parseInt(remote.type) |
 | `brandName` | `string` | はい | リモコンの model（ブランド） |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -1025,7 +1025,7 @@ Hub 3 が学習した赤外線データを購読。
 | `op` | `string` | はい | 'getIRCodes' |
 | `hub3DeviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `remoteId` | `string (UUID)` | はい | リモコン UUID |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -1057,7 +1057,7 @@ Hub 3 が学習した赤外線データを購読。
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'addIRCode' |
 | `irCode` | `object {keyUUID, name, uuid, deviceId, data}` | はい | `keyUUID` は呼び出し側で生成；`name` キー名；`uuid` リモコンの UUID；`deviceId` は Hub 3 の UUID；`data` 学習した赤外線データ（16 進） |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -1100,7 +1100,7 @@ Hub 3 が学習した赤外線データを購読。
 | `remoteId` | `string (UUID)` | はい | リモコン UUID |
 | `keyUUID` | `string (UUID)` | はい | キー ID |
 | `name` | `string` | はい | 新しい名称（前後空白除去、空不可） |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -1135,7 +1135,7 @@ Hub 3 が学習した赤外線データを購読。
 | `hub3DeviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `remoteId` | `string (UUID)` | はい | リモコン UUID |
 | `keyUUID` | `string (UUID)` | はい | キー ID |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {
@@ -1172,7 +1172,7 @@ Hub 3 が学習した赤外線データを購読。
 | `cmdOff` | `string (hex)` | はい | 電源 OFF コマンド文字列 |
 | `irDeviceUUID` | `string (UUID)` | はい | リモコン UUID |
 | `irDeviceName` | `string` | はい | リモコン別名 |
-| `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
+| `companyID` | `string` | アカウント接続時は必須 | 会社 ID。API キーで接続する場合は省略可 |
 
 ```json
 {

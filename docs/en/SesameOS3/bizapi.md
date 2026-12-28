@@ -75,7 +75,7 @@ Every company, device, member and group in a message must belong to the organiza
 - `biz3InvokeWebAPIs`: same rules as the RESTful API.
 - `get`, `add` and `del` of `biz3ManageEmployeeDevice`: the organization owner's own keys cannot be used.
 
-See [Common IDs](#ids) for where to get each ID.
+Leave out `companyID` and `cid`: the cloud fills in the API key's organization. See [Common IDs](#ids) for where to get the other IDs.
 
 ### Billing and limits
 
@@ -152,7 +152,7 @@ Lists such as devices, members and cards can be long, so they arrive page by pag
 
 | ID | Meaning | Where to get it |
 | --- | --- | --- |
-| `companyID` (`cid` in the group methods) | ID of the company. "Company", "space" and "organization" mean the same thing in this document | Connect with an account and call [`get` of `biz3ManageCompany`](./bizapi_members.md#biz3managecompany-get) |
+| `companyID` (`cid` in the group methods) | ID of the company. "Company", "space" and "organization" mean the same thing in this document | Not needed when connected with an API key. With an account, call [`get` of `biz3ManageCompany`](./bizapi_members.md#biz3managecompany-get) |
 | `deviceUUID` (`deviceId` or `device_id` in some methods) | UUID of the device | [`getCompanyDevice`](./bizapi_devices.md#biz3managedevice-getcompanydevice) |
 | `subUUID` | ID of the user | [`get` of `biz3ManageEmployee`](./bizapi_members.md#biz3manageemployee-get) |
 | `gid` | ID of the user group or device group | `getGroups` of each group type |

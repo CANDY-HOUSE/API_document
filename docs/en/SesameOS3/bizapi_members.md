@@ -179,7 +179,7 @@ Get the member list of the space. Data arrives page by page as `pubEmployees`.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Space ID. |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -385,7 +385,7 @@ List all user groups in the space.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cid` | `string` | Yes | Space ID. |
+| `cid` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -414,7 +414,7 @@ Create a user group.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `obj` | `object` | Yes | New group parameters. |
-| `obj.cid` | `string` | Yes | Space ID. |
+| `obj.cid` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `obj.name` | `string` | Yes | Group name. |
 | `obj.uuids` | `string[]` | Yes | subUUIDs of the initial members. |
 
@@ -448,7 +448,7 @@ Rename a user group.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `obj` | `object` | Yes | Update parameters. |
-| `obj.cid` | `string` | Yes | Space ID. |
+| `obj.cid` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `obj.gid` | `string` | Yes | User group ID. |
 | `obj.name` | `string` | Yes | New group name. |
 
@@ -478,7 +478,7 @@ Delete user groups in bulk.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cid` | `string` | Yes | Space ID. |
+| `cid` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `objs` | `string[]` | Yes | gids of the groups to delete (plain string array). |
 
 ```json
@@ -510,7 +510,7 @@ Add members to a user group.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cid` | `string` | Yes | Space ID. |
+| `cid` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `gid` | `string` | Yes | User group ID. |
 | `uuids` | `string[]` | Yes | subUUIDs of the group's current members (before the addition). |
 | `items` | `array<object>` | Yes | Members to add (full member objects from the member list, including subUUID). |
@@ -548,7 +548,7 @@ Remove members from a user group.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cid` | `string` | Yes | Space ID. |
+| `cid` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `gid` | `string` | Yes | User group ID. |
 | `uuids` | `string[]` | Yes | subUUIDs of the group's current members (before removal). |
 | `items` | `array<{subUUID: string}>` | Yes | Members to remove, subUUID only. |
@@ -614,7 +614,7 @@ Revoke a group key between a user group and a device group.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cid` | `string` | Yes | Space ID. |
+| `cid` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `mid` | `string` | Yes | User group ID. |
 | `did` | `string` | Yes | Device group ID. |
 | `keyLevel` | `number\|string` | Yes | Key level of the binding (from getBindDeviceGroup). |
@@ -648,7 +648,7 @@ List all device groups in the space.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cid` | `string` | Yes | Space ID. |
+| `cid` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
@@ -678,7 +678,7 @@ Create a device group.
 | --- | --- | --- | --- |
 | `obj` | `object` | Yes | New group parameters. |
 | `obj.name` | `string` | Yes | Group name. |
-| `obj.cid` | `string` | Yes | Space ID. |
+| `obj.cid` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `obj.uuids` | `string[]` | Yes | deviceUUIDs of the initial devices. |
 
 ```json
@@ -711,7 +711,7 @@ Rename a device group.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `obj` | `object` | Yes | Update parameters. |
-| `obj.cid` | `string` | Yes | Space ID. |
+| `obj.cid` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `obj.gid` | `string` | Yes | Device group ID. |
 | `obj.name` | `string` | Yes | New group name. |
 
@@ -741,7 +741,7 @@ Delete device groups in bulk.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `objs` | `array<{gid: string, cid: string}>` | Yes | Groups to delete; each has gid and cid (space ID). |
+| `objs` | `array<{gid: string, cid: string}>` | Yes | Groups to delete; each has `gid` and `cid` (company ID; not needed when connected with an API key). |
 
 ```json
 {
@@ -774,7 +774,7 @@ Add devices to a device group.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cid` | `string` | Yes | Space ID. |
+| `cid` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `gid` | `string` | Yes | Device group ID. |
 | `uuids` | `string[]` | Yes | deviceUUIDs currently in the group (before the addition). |
 | `items` | `array<object>` | Yes | Devices to add (full device objects from the device list, e.g. deviceUUID, deviceName, deviceModel, secretKey, keyLevel, stateInfo). |
@@ -818,7 +818,7 @@ Remove devices from a device group.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cid` | `string` | Yes | Space ID. |
+| `cid` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `gid` | `string` | Yes | Device group ID. |
 | `uuids` | `string[]` | Yes | deviceUUIDs currently in the group (before removal). |
 | `items` | `array<{deviceUUID: string, secretKey: string}>` | Yes | Devices to remove, with only deviceUUID and secretKey. |
@@ -884,7 +884,7 @@ Revoke a group key between a device group and a user group.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `cid` | `string` | Yes | Space ID. |
+| `cid` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `mid` | `string` | Yes | User group ID. |
 | `did` | `string` | Yes | Device group ID. |
 | `keyLevel` | `number\|string` | Yes | Key level of the binding (from getBindUserGroup). |
@@ -1029,7 +1029,7 @@ Share the keys of one or more device groups with a user group (group key).
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Space ID. |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 | `keyLevel` | `string` | Yes | Key level as a string: '0'=owner, '1'=manager, '2'=guest. |
 | `members` | `string[]` | Yes | subUUIDs of the user group's members. |
 | `devices` | `string[]` | Yes | Deduplicated deviceUUIDs of all devices in the selected device groups. |
@@ -1167,7 +1167,7 @@ List all roles in the space.
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `companyID` | `string` | Yes | Space ID. |
+| `companyID` | `string` | With an account | Company ID. Not needed when connected with an API key |
 
 ```json
 {
