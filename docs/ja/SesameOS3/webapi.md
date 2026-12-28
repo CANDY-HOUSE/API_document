@@ -30,14 +30,19 @@ Sesame RESTful API を利用するためには、`API KEY`が必要です。API 
 ```c
 
 {
+   "isRechargeBattery":false,          // 充電式電池かどうか
    "batteryPercentage":94,             // バッテリー残量94%
-   "batteryVoltage":5.869794721407625, // バッテリー電圧、単位：ボルト(V)
+   "batteryVoltage":5.869,             // バッテリー電圧、単位：ボルト(V)
    "position":11,                      // セサミデバイスの角度、360度は1024となる
-   "CHSesame2Status":"locked",         // locked | unlocked | moved
-   "timestamp":1598523693              // Sesame Shadowの更新時刻。1970/1/1 00:00:00を基準にミリ秒単位のタイムスタンプ
+   "CHSesame2Status":"locked",         // locked | unlocked。施錠の範囲外はすべて unlocked
+   "timestamp":1598523693,             // セサミの状態が更新された時刻。1970/1/1 00:00:00 からの秒数
+   "wm2State":true,                    // Hub 3 または WiFi モジュール 2 に接続されているかどうか
+   "wm2UUID":"00000000-055A-FD81-0D00-XXXXXXXXXXXX" // 接続先の Hub 3 または WiFi モジュール 2 の UUID。未接続の場合は空文字列
 }
 
 ```
+
+クラウドがデバイスの状態を一度も受信していない場合は、`isRechargeBattery`、`batteryPercentage`、`batteryVoltage`、`wm2State`（`false`）のみを返します。
 
 ## 2、Sesame 履歴の取得
 
@@ -47,9 +52,9 @@ Sesame RESTful API を利用するためには、`API KEY`が必要です。API 
     Parameters: (name = 'x-api-key'), (location = 'header'), (des = 'your api-key')
                 (name = 'sesame2_uuid'), (location = 'path')
                 (name = 'page'), (location = 'query'),
-                (des = 'ページ数。ページ数は0から始まり、新しいものから古いものへの履歴の順番で、1ページに最大50件の履歴が含まれる。')
+                (des = 'ページ番号。0 から始まり、新しいものから順に並びます。1 ページの件数は lg で指定します。')
                 (name = 'lg'), (location = 'query'),
-                (des = '取得したい履歴のコンテンツ数。必要に応じて、新しいものから古いものへの履歴の順番で指定する。')
+                (des = '1 ページの履歴件数。省略時は 10。')
 
 ```
 
@@ -60,14 +65,14 @@ Sesame RESTful API を利用するためには、`API KEY`が必要です。API 
 [
   {
     type: 2,
-    timeStamp: 1597492862.0, // 1970/1/1 00:00:00を基準にミリ秒単位のタイムスタンプ
-    historyTag: '44OJ44Op44GI44KC44KT', // 鍵に付けられたタグやメモ 0 ~ 21bytes
+    timeStamp: 1597492862000, // 1970/1/1 00:00:00 からのミリ秒数
+    historyTag: '44OJ44Op44GI44KC44KT', // 操作者または鍵の名前（Base64 エンコード）
     recordID: 255, // 非連続（将来的には連続になる予定）、セサミデバイスが再起動するまでの履歴の一意のID、 小→大
     parameter: null, // 解析予定
   },
   {
     type: 11,
-    timeStamp: 1597492864.0,
+    timeStamp: 1597492864000,
     historyTag: null,
     recordID: 256,
     parameter: null,
@@ -97,6 +102,9 @@ type :
    15 wm2Unlock.              Wifiモジュールを経由してセサミデバイスを解錠しました。
    16 webLock.                RESTful API を経由してセサミデバイスを施錠しました。
    17 webUnlock.              RESTful API を経由してセサミデバイスを解錠しました。
+   90 doorOpen.               開閉センサーがドアの開放を検知しました。
+   91 doorClose.              開閉センサーがドアの閉鎖を検知しました。
+  170～179 runScript0～9.     Bot2 / Bot3 がスクリプト 0～9 を実行しました。
 
 
 補足１：現時点では状態は以下の３つのみとなっています。
@@ -114,9 +122,23 @@ type :
     解錠　0
 ```
 
+#### 取得 API のエラー
+
+「Sesame ステータスの取得」「Sesame 履歴の取得」が失敗した場合は、対応する HTTP ステータスを返します：
+
+| HTTP ステータス | `error` | 意味 |
+| --- | --- | --- |
+| 400 | — | デバイスの UUID がありません |
+| 401 / 403 | `API_KEY_MISSING` またはなし | `x-api-key` がない、または無効です |
+| 429 | `QUOTA_EXCEEDED` | 今月の API 呼び出し回数が利用上限を超えました |
+| 500 | — | サーバー内部エラー。しばらくしてから再試行してください |
+| 502 | （空文字列） | クラウド内部のエラー。`message` は原文です |
+
+すべてのリクエストが API 呼び出し回数に含まれます。
+
 ## 3、RESTful API で開錠
 
-Sesame の秘密鍵とタイムスタンプを使用し、AES-CMAC で署名。WiFi モジュール 2 に接続されている Sesame に対して開錠をリクエスト。
+Sesame の秘密鍵とタイムスタンプを使用し、AES-CMAC で署名。Hub 3 または WiFi モジュール 2 に接続されている Sesame に対して開錠をリクエスト。
 
 - REST スキーマ
 - Sesame ステータスの取得

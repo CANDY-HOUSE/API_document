@@ -214,6 +214,10 @@ data は読まない。
 | --- | --- | --- |
 | `op` | `string` | リクエストと同じ。コールバック照合に使用 |
 | `data` | `any` | Web API の生結果。開発者ページで JSON のまま表示 |
+| `code` | `number` | Web API の HTTP ステータス。[RESTful API](./webapi.md) を参照 |
+| `success` | `boolean` | `code` が 200 のとき true |
+| `reason` | `string` | 失敗時の理由コード（例：`QUOTA_EXCEEDED`、`NO_GATEWAY`）。ない場合は空文字列 |
+| `message` | `string` | 失敗時の原文 |
 
 ::: info 補足
 biz3InvokeWebAPIs の応答を受けるたびに gStripe.
@@ -254,6 +258,10 @@ biz3InvokeWebAPIs の応答を受けるたびに gStripe.
 | --- | --- | --- |
 | `op` | `string` | リクエストと同じ。コールバック照合に使用 |
 | `data` | `any` | Web API の生結果。開発者ページで JSON のまま表示 |
+| `code` | `number` | Web API の HTTP ステータス。[RESTful API](./webapi.md) を参照 |
+| `success` | `boolean` | `code` が 200 のとき true |
+| `reason` | `string` | 失敗時の理由コード（例：`QUOTA_EXCEEDED`、`NO_GATEWAY`）。ない場合は空文字列 |
+| `message` | `string` | 失敗時の原文 |
 
 ::: info 補足
 biz3InvokeWebAPIs の応答を受けるたびに gStripe.
@@ -293,6 +301,10 @@ Web API 経由でデバイスへ施解錠/Bot コマンドを送信。
 | --- | --- | --- |
 | `op` | `string` | リクエストと同じ。コールバック照合に使用 |
 | `data` | `any` | Web API の生結果。開発者ページで JSON のまま表示 |
+| `code` | `number` | Web API の HTTP ステータス。[RESTful API](./webapi.md) を参照 |
+| `success` | `boolean` | `code` が 200 のとき true |
+| `reason` | `string` | 失敗時の理由コード（例：`QUOTA_EXCEEDED`、`NO_GATEWAY`）。ない場合は空文字列 |
+| `message` | `string` | 失敗時の原文 |
 
 ::: info 補足
 biz3InvokeWebAPIs の応答を受けるたびに gStripe.biz3TriggerLocker と異なり、ここでの history は subUUID のみで envId やオール ff へのフォールバックは無い。

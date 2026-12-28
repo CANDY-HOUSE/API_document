@@ -214,6 +214,10 @@ Get the device's current state (shadow).
 | --- | --- | --- |
 | `op` | `string` | Same as request; used to match the callback |
 | `data` | `any` | Raw Web API result; the developer page shows it as JSON |
+| `code` | `number` | HTTP status of the Web API; see [RESTful API](./webapi.md) |
+| `success` | `boolean` | true when `code` is 200 |
+| `reason` | `string` | Reason code on failure, e.g. `QUOTA_EXCEEDED`, `NO_GATEWAY`; empty string when there is none |
+| `message` | `string` | Original text on failure |
 
 ::: info Note
 Any biz3InvokeWebAPIs response triggers gStripe.
@@ -254,6 +258,10 @@ Get device history (page 0, 5 items).
 | --- | --- | --- |
 | `op` | `string` | Same as request; used to match the callback |
 | `data` | `any` | Raw Web API result; the developer page shows it as JSON |
+| `code` | `number` | HTTP status of the Web API; see [RESTful API](./webapi.md) |
+| `success` | `boolean` | true when `code` is 200 |
+| `reason` | `string` | Reason code on failure, e.g. `QUOTA_EXCEEDED`, `NO_GATEWAY`; empty string when there is none |
+| `message` | `string` | Original text on failure |
 
 ::: info Note
 Any biz3InvokeWebAPIs response triggers gStripe.
@@ -293,6 +301,10 @@ Send a lock/unlock/Bot command to a device via the Web API.
 | --- | --- | --- |
 | `op` | `string` | Same as request; used to match the callback |
 | `data` | `any` | Raw Web API result; the developer page shows it as JSON |
+| `code` | `number` | HTTP status of the Web API; see [RESTful API](./webapi.md) |
+| `success` | `boolean` | true when `code` is 200 |
+| `reason` | `string` | Reason code on failure, e.g. `QUOTA_EXCEEDED`, `NO_GATEWAY`; empty string when there is none |
+| `message` | `string` | Original text on failure |
 
 ::: info Note
 Any biz3InvokeWebAPIs response triggers gStripe.Unlike biz3TriggerLocker, history uses only subUUID here, with no envId or all-ff fallback.

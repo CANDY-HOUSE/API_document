@@ -30,14 +30,19 @@ To use Sesame RESTful API, you need to acquire an `API KEY`. The API can do the 
 ```c
 
 {
+   "isRechargeBattery":false,          // Whether the battery is rechargeable
    "batteryPercentage":94,             // Battery level 94%
-   "batteryVoltage":5.869794721407625, // Battery voltage, unit: Volt (V)
+   "batteryVoltage":5.869,             // Battery voltage, unit: Volt (V)
    "position":11,                      // Sesame device angle, 360˚ is 1024
-   "CHSesame2Status":"locked",         // locked | unlocked | moved
-   "timestamp":1598523693              // Time when Sesame Shadow was updated. Timestamp in milliseconds from 1970/1/1 00:00:00
+   "CHSesame2Status":"locked",         // locked | unlocked. Anything outside the lock range is unlocked
+   "timestamp":1598523693,             // Time when the Sesame state was updated, in seconds from 1970/1/1 00:00:00
+   "wm2State":true,                    // Whether it is connected to a Hub 3 or WiFi Module 2
+   "wm2UUID":"00000000-055A-FD81-0D00-XXXXXXXXXXXX" // UUID of the connected Hub 3 or WiFi Module 2; empty string when not connected
 }
 
 ```
+
+If the cloud has never received a state from the device, only `isRechargeBattery`, `batteryPercentage`, `batteryVoltage` and `wm2State` (`false`) are returned.
 
 ## 2、Get the history of Sesame
 
@@ -49,10 +54,10 @@ To use Sesame RESTful API, you need to acquire an `API KEY`. The API can do the 
     ;(name = 'page'),
     (location = 'query'),
     (des =
-        'Page number. From page 0, in the order of new → old history, and there are up to 50 histories in one page.')
+        'Page number, starting from 0, in new → old order. The page size is set by lg.')
     ;(name = 'lg'),
     (location = 'query'),
-    (des = 'The number of histories you want to get from the specified page, in the order of new → old history.')
+    (des = 'Number of history records per page. 10 if omitted.')
 
 ```
 
@@ -63,14 +68,14 @@ To use Sesame RESTful API, you need to acquire an `API KEY`. The API can do the 
 [
   {
     type: 2,
-    timeStamp: 1597492862.0, // Timestamp in milliseconds from 1970/1/1 00:00:00
-    historyTag: '44OJ44Op44GI44KC44KT', // Tag or memo attached to the key 0 ~ 21bytes
+    timeStamp: 1597492862000, // Milliseconds from 1970/1/1 00:00:00
+    historyTag: '44OJ44Op44GI44KC44KT', // Name of the operator or key, Base64-encoded
     recordID: 255, // Not continuous (planning to modify to be continuous in the future), unique ID of the current history until the Sesame device restarts, small→big
     parameter: null, // planned for analysis
   },
   {
     type: 11,
-    timeStamp: 1597492864.0,
+    timeStamp: 1597492864000,
     historyTag: null,
     recordID: 256,
     parameter: null,
@@ -100,6 +105,9 @@ type :
    15 wm2Unlock.              The Sesame device was unlocked via the WiFi module.
    16 webLock.                The Sesame device was locked via the RESTful API.
    17 webUnlock.              The Sesame device was unlocked via the RESTful API.
+   90 doorOpen.               The open/close sensor detected that the door opened.
+   91 doorClose.              The open/close sensor detected that the door closed.
+  170-179 runScript0-9.       Bot2 / Bot3 ran script 0-9.
 
 
 Note 1: Currently there are only the following 3 states.
@@ -117,9 +125,23 @@ Note 1: Currently there are only the following 3 states.
     unlocked  0
 ```
 
+#### Errors of the query endpoints
+
+When "Get the status of Sesame" or "Get the history of Sesame" fails, the matching HTTP status is returned:
+
+| HTTP status | `error` | Meaning |
+| --- | --- | --- |
+| 400 | — | The device UUID is missing |
+| 401 / 403 | `API_KEY_MISSING` or none | `x-api-key` is missing or invalid |
+| 429 | `QUOTA_EXCEEDED` | The API calls this month have exceeded the quota |
+| 500 | — | Internal server error; retry later |
+| 502 | (empty string) | Internal cloud error. `message` is the original text |
+
+Every request counts toward the API calls.
+
 ## 3、Unlock with RESTful API
 
-Use Sesame's key and timestamp to sign with AES-CMAC. Request to unlock Sesame connected to WiFi module 2.
+Use Sesame's key and timestamp to sign with AES-CMAC. Request to unlock Sesame connected to a Hub 3 or WiFi Module 2.
 
 - REST scheme
 - Get the status of Sesame

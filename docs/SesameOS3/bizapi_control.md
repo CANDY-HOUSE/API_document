@@ -214,6 +214,10 @@ stateInfo 的具体字段由服务器决定，此处理器不逐一读取。
 | --- | --- | --- |
 | `op` | `string` | 与请求相同，用于匹配回调 |
 | `data` | `any` | Web API 原始结果，开发者页面以 JSON 原样显示 |
+| `code` | `number` | Web API 的 HTTP 状态，见 [RESTful API](./webapi.md) |
+| `success` | `boolean` | `code` 为 200 时是 true |
+| `reason` | `string` | 失败时的原因码，例如 `QUOTA_EXCEEDED`、`NO_GATEWAY`；没有时为空字符串 |
+| `message` | `string` | 失败时的原文 |
 
 ::: info 说明
 收到任何 biz3InvokeWebAPIs 响应后都会重新调用 gStripe.
@@ -254,6 +258,10 @@ stateInfo 的具体字段由服务器决定，此处理器不逐一读取。
 | --- | --- | --- |
 | `op` | `string` | 与请求相同，用于匹配回调 |
 | `data` | `any` | Web API 原始结果，开发者页面以 JSON 原样显示 |
+| `code` | `number` | Web API 的 HTTP 状态，见 [RESTful API](./webapi.md) |
+| `success` | `boolean` | `code` 为 200 时是 true |
+| `reason` | `string` | 失败时的原因码，例如 `QUOTA_EXCEEDED`、`NO_GATEWAY`；没有时为空字符串 |
+| `message` | `string` | 失败时的原文 |
 
 ::: info 说明
 收到任何 biz3InvokeWebAPIs 响应后都会重新调用 gStripe.
@@ -293,6 +301,10 @@ stateInfo 的具体字段由服务器决定，此处理器不逐一读取。
 | --- | --- | --- |
 | `op` | `string` | 与请求相同，用于匹配回调 |
 | `data` | `any` | Web API 原始结果，开发者页面以 JSON 原样显示 |
+| `code` | `number` | Web API 的 HTTP 状态，见 [RESTful API](./webapi.md) |
+| `success` | `boolean` | `code` 为 200 时是 true |
+| `reason` | `string` | 失败时的原因码，例如 `QUOTA_EXCEEDED`、`NO_GATEWAY`；没有时为空字符串 |
+| `message` | `string` | 失败时的原文 |
 
 ::: info 说明
 收到任何 biz3InvokeWebAPIs 响应后都会重新调用 gStripe.与 biz3TriggerLocker 不同，这里 history 只用 subUUID，没有 envId 或全 ff 回退。
