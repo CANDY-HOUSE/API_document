@@ -1365,7 +1365,7 @@ title: メンバーと権限
 同じカードは 1 回だけ返されます（`cardID` で重複を除去）。
 :::
 
-### updateCardName <Badge type="warning" text="アカウントのみ" /> {#biz3manageaccessctlauthdata-updatecardname}
+### updateCardName <Badge type="tip" text="アカウント / API キー" /> {#biz3manageaccessctlauthdata-updatecardname}
 
 カードの名前を設定する。
 
@@ -1408,7 +1408,7 @@ title: メンバーと権限
 既存の `nameUUID` が UUID v4 でない場合は、先に [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) のコマンド 107 で新しい UUID を機器に書き込んでから呼び出してください。
 :::
 
-### updatePasscodeName <Badge type="warning" text="アカウントのみ" /> {#biz3manageaccessctlauthdata-updatepasscodename}
+### updatePasscodeName <Badge type="tip" text="アカウント / API キー" /> {#biz3manageaccessctlauthdata-updatepasscodename}
 
 暗証番号の名前を設定する。
 

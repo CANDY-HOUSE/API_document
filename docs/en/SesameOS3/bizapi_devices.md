@@ -11,9 +11,9 @@ Labels after a method name: <Badge type="tip" text="Account / API key" /> works 
 
 Device management: list personal/company devices, add/remove devices, rename, relay enable, ordering, push-notification settings, rechargeable-battery switch, and single-device status.
 
-### getUserDevice <Badge type="warning" text="Account only" /> {#biz3managedevice-getuserdevice}
+### getUserDevice <Badge type="tip" text="Account / API key" /> {#biz3managedevice-getuserdevice}
 
-Fetch all device keys personally held by the signed-in user.
+Fetch all device keys personally held by the signed-in user. When connected with an API key, this gets the personal devices of the organization's owner; [conditions](./bizapi.md#personal-devices) apply.
 
 **Request**
 

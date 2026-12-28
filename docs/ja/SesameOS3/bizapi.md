@@ -18,7 +18,7 @@ title: WebSocket API
 | 向いている用途 | 利用者自身が CANDY HOUSE アカウントでサインインするプログラム | サーバープログラム。利用者のサインインは不要 |
 | 接続先 | 末尾が `/public` | 末尾が `/api` |
 | `token` に指定する値 | サインインして取得した ID トークン（JWT） | API キー |
-| 操作できるデータ | そのアカウントに権限があるデータ | API キーが属する組織のデータ |
+| 操作できるデータ | そのアカウントに権限があるデータ | API キーが属する組織のデータ。条件を満たす場合は[オーナーの個人デバイス](#personal-devices)も可 |
 | 使えるメソッド | すべて | [メソッド一覧](#methods)の「API キー」欄が ✅ のメソッド |
 | 料金 | API 呼び出し回数に含まれません | メッセージ 1 件につき 1 回。[RESTful API](./webapi.md) と毎月の利用上限を共有 |
 
@@ -67,11 +67,49 @@ ws.onmessage = ({ data }) => console.log(JSON.parse(data));
 API キーをアプリ内に保存しないでください。自社のサーバーから接続してください。
 :::
 
+### できること {#api-key-usage}
+
+| やりたいこと | メソッド |
+| --- | --- |
+| デバイス一覧を取得し、状態変化を受け取る | [`getCompanyDevice`](./bizapi_devices.md#biz3managedevice-getcompanydevice) |
+| オーナーの個人デバイス一覧を取得する（[条件あり](#personal-devices)） | [`getUserDevice`](./bizapi_devices.md#biz3managedevice-getuserdevice) |
+| 1 台のデバイスの状態を取得する | [`getDeviceStatus`](./bizapi_devices.md#biz3managedevice-getdevicestatus) |
+| 解錠・施錠する | [`biz3TriggerLocker`](./bizapi_control.md#biz3triggerlocker-request)。必要な `secretKey` はデバイス一覧に含まれます |
+| 操作履歴を取得する | [`getHistory`](./bizapi_devices.md#biz3getdevicehistory-gethistory) |
+| カード・パスワードを管理する | [`biz3ManageAccessCtlAuthData`](./bizapi_members.md#biz3manageaccessctlauthdata) |
+| メンバーに鍵を共有する | [`biz3ManageEmployeeDevice` の `add`](./bizapi_members.md#biz3manageemployeedevice-add) |
+| セサミを Hub 3 に追加する | [追加の手順](#add-to-hub3) |
+
+そのほかは、[メソッド一覧](#methods)で ✅ が付いたメソッドを参照してください。
+
+### オーナーの個人デバイス {#personal-devices}
+
+オーナーが個人で保有し、組織に登録していないデバイスは、ほかの誰もこの API キーを見られない場合に限り操作できます。つまり、Biz でオーナー以外に次の人がいないことが条件です：
+
+- 「マネージャー」のメンバー
+- 「開発者向け」ページを許可したロールのメンバー
+
+| | 条件を満たす場合 | 満たさない場合 |
+| --- | --- | --- |
+| 個人デバイス一覧 `getUserDevice` | 取得できます | `FORBIDDEN` が返ります |
+| デバイス UUID だけを指定するメソッド（状態・履歴の取得、カードの管理など） | 個人デバイスにも使えます | 組織に登録したデバイスだけに使えます |
+| `companyID` または `cid` が必要なメソッド（デバイスグループなど） | 組織に登録したデバイスだけに使えます | 組織に登録したデバイスだけに使えます |
+
+個人デバイスの内容が変わっても、新しい結果は `biz3Live` で届きません。取得し直してください。
+
+この条件に関係なく使うには、デバイスを組織に登録します。Biz でその組織に切り替え、「ドア」または「認証機器」ページの「＋」→「個人で登録済のデバイス」からデバイスを選んでください。
+
+::: warning 注意
+- API キーをほかの人に渡すと、その人があなたの個人デバイスをすべて操作できる可能性があります。
+- API キーを見られる人が退職したりロールが変わったりしても、キーを控えている可能性があります。API キーを変更してください。
+:::
+
 ### 操作できるデータ
 
 メッセージに含まれる会社・デバイス・メンバー・グループは、すべて API キーが属する組織のものである必要があります。それ以外の場合は `FORBIDDEN` が返ります。ただし、次のものは扱いが異なります：
 
 - `biz3TriggerLocker`、および Hub 3 へのセサミの追加 / 削除コマンド：デバイスが鍵で署名を検証するため、デバイスを事前に組織へ登録する必要はありません。
+- [オーナーの個人デバイス](#personal-devices)：条件を満たす場合に操作できます。
 - `biz3InvokeWebAPIs`：RESTful API と同じ規則です。
 - `biz3ManageEmployeeDevice` の `get`、`add`、`del`：組織のオーナー本人の鍵は操作できません。
 
@@ -95,7 +133,7 @@ API キーをアプリ内に保存しないでください。自社のサーバ�
 | --- | --- | --- |
 | 400 | `INVALID_REQUEST` | メッセージが JSON ではない、または必要な ID がありません |
 | 403 | `NOT_ALLOWED` | API キーでは使えないメソッドです |
-| 403 | `FORBIDDEN` | ID が API キーの属する組織のものではありません |
+| 403 | `FORBIDDEN` | ID が API キーの属する組織のものではない、または[個人デバイス](#personal-devices)を操作する条件を満たしていません |
 | 429 | `QUOTA_EXCEEDED` | 今月の呼び出し回数が利用上限を超えました |
 | 502 | （空文字列） | クラウド内部のエラーです。しばらくしてから再試行してください |
 
@@ -195,7 +233,7 @@ API キーをアプリ内に保存しないでください。自社のサーバ�
 
 | メソッド（`op`） | 内容 | API キー |
 | --- | --- | :---: |
-| [`getUserDevice`](./bizapi_devices.md#biz3managedevice-getuserdevice) | ログイン中ユーザーが個人で保有するすべてのデバイス鍵を取得する | — |
+| [`getUserDevice`](./bizapi_devices.md#biz3managedevice-getuserdevice) | ログイン中ユーザーが個人で保有するすべてのデバイス鍵を取得する。API キーの場合は組織のオーナーのもの（[条件あり](#personal-devices)） | ✅ |
 | [`getCompanyDevice`](./bizapi_devices.md#biz3managedevice-getcompanydevice) | 会社に登録済みの全デバイスを取得する。取得後、この接続でこれらのデバイスの状態変化を受け取る | ✅ |
 | [`add`](./bizapi_devices.md#biz3managedevice-add) | 1 つ以上のデバイス鍵を会社に登録（または更新）する | ✅ |
 | [`del`](./bizapi_devices.md#biz3managedevice-del) | 会社からデバイス鍵を削除する | ✅ |
@@ -359,8 +397,8 @@ API キーをアプリ内に保存しないでください。自社のサーバ�
 | [`getCards`](./bizapi_members.md#biz3manageaccessctlauthdata-getcards) | 認証機器の現在のカードを取得する。データは `pubCardLinkedIDs` で機器ごとにページ単位で届く | ✅ |
 | [`getPasscodes`](./bizapi_members.md#biz3manageaccessctlauthdata-getpasscodes) | 認証機器の現在の暗証番号を取得する。データは `pubPasscodeLinkedIDs` で機器ごとにページ単位で届く | ✅ |
 | [`getCardsByStpDevice`](./bizapi_members.md#biz3manageaccessctlauthdata-getcardsbystpdevice) | 認証機器に登録されたことのあるすべてのカードを、削除済みも含めてページ単位で取得する | ✅ |
-| [`updateCardName`](./bizapi_members.md#biz3manageaccessctlauthdata-updatecardname) | カードの名前を設定する | — |
-| [`updatePasscodeName`](./bizapi_members.md#biz3manageaccessctlauthdata-updatepasscodename) | 暗証番号の名前を設定する | — |
+| [`updateCardName`](./bizapi_members.md#biz3manageaccessctlauthdata-updatecardname) | カードの名前を設定する | ✅ |
+| [`updatePasscodeName`](./bizapi_members.md#biz3manageaccessctlauthdata-updatepasscodename) | 暗証番号の名前を設定する | ✅ |
 | [`updateCardOwner`](./bizapi_members.md#biz3manageaccessctlauthdata-updatecardowner) | カードの所有メンバーを設定・解除する | — |
 | [`postCards`](./bizapi_members.md#biz3manageaccessctlauthdata-postcards) | 機器に書き込み済みのカードをクラウドに保存する | ✅ |
 | [`postPasscodes`](./bizapi_members.md#biz3manageaccessctlauthdata-postpasscodes) | 機器に書き込み済みの暗証番号をクラウドに保存する | ✅ |
