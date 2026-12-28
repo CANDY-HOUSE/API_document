@@ -3,26 +3,17 @@ title: デバイス操作
 ---
 # デバイス操作
 
-接続方法、メッセージ形式、共通のレスポンスフィールドは [WebSocket API](./bizapi.md) を参照してください。
+接続方法とメッセージ形式は [WebSocket API](./bizapi.md) を参照してください。すべてのメソッドの内容は[メソッド一覧](./bizapi.md#methods)にあります。
 
-**API 目次**
-
-| action | 操作 |
-| --- | --- |
-| [`biz3OperateIoT`](#biz3operateiot) | [cmd](#biz3operateiot-cmd)、[&lt;cmdCode number> (Touch Pro)](#biz3operateiot-cmdcode-number-touch-pro) |
-| [`biz3TriggerLocker`](#biz3triggerlocker) | [pubDeviceStateChange (server push)](#biz3triggerlocker-pubdevicestatechange-server-push)、[pubUserDeviceChange (server push)](#biz3triggerlocker-pubuserdevicechange-server-push) |
-| [`biz3InvokeWebAPIs`](#biz3invokewebapis) | [webapi_ssm_shadow_get](#biz3invokewebapis-webapi-ssm-shadow-get)、[webapi_history_get](#biz3invokewebapis-webapi-history-get)、[webapi_cmd_send](#biz3invokewebapis-webapi-cmd-send) |
-| [`biz3Schedule`](#biz3schedule) | [getScheduleList](#biz3schedule-getschedulelist)、[cancelSchedule](#biz3schedule-cancelschedule) |
-| [`biz3IRRemote`](#biz3irremote) | [getRemoteList](#biz3irremote-getremotelist)、[getRemoteListVersion](#biz3irremote-getremotelistversion)、[searchRemoteList](#biz3irremote-searchremotelist)、[sendIR](#biz3irremote-sendir)、[updateRemoteState](#biz3irremote-updateremotestate)、[addIRRemote](#biz3irremote-addirremote)、[deleteIRRemote](#biz3irremote-deleteirremote)、[duplicateIRRemote](#biz3irremote-duplicateirremote)、[updateRemoteAlias](#biz3irremote-updateremotealias)、[setRemoteKeyOrder](#biz3irremote-setremotekeyorder)、[getRemoteKeyOrder](#biz3irremote-getremotekeyorder)、[getIRMode](#biz3irremote-getirmode)、[setIRMode](#biz3irremote-setirmode)、[subscribeIRMode](#biz3irremote-subscribeirmode)、[subscribeIRModeRsp (server push)](#biz3irremote-subscribeirmodersp-server-push)、[subscribeIRData](#biz3irremote-subscribeirdata)、[subscribeIRDataRsp (server push)](#biz3irremote-subscribeirdatarsp-server-push)、[unsubscribeIRMode](#biz3irremote-unsubscribeirmode)、[unsubscribeIRData](#biz3irremote-unsubscribeirdata)、[matchRemote](#biz3irremote-matchremote)、[getIRCodes](#biz3irremote-getircodes)、[addIRCode](#biz3irremote-addircode)、[updateIRCode](#biz3irremote-updateircode)、[deleteIRCode](#biz3irremote-deleteircode)、[addRemoteToMatter](#biz3irremote-addremotetomatter) |
-| [`biz3Face3Qr`](#biz3face3qr) | [command](#biz3face3qr-command)、[list](#biz3face3qr-list)、[live](#biz3face3qr-live)、[viewer](#biz3face3qr-viewer) |
+メソッド名の後の表示：<Badge type="tip" text="アカウント / API キー" /> はどちらの接続方法でも使えます。<Badge type="warning" text="アカウントのみ" /> はアカウントでの接続でのみ使えます。
 
 ## biz3OperateIoT {#biz3operateiot}
 
-クラウド経由でデバイスの IoT topic（Hub3 'wm2…cmd' または Touch Pro 'stp…cmd'）へバイナリコマンドを中継し、デバイスの報告は同じ action でプッシュされる。
+クラウド経由で Hub 3 または Sesame Touch などの認証機器にコマンドを送信する。
 
-### cmd {#biz3operateiot-cmd}
+### cmd <Badge type="tip" text="アカウント / API キー" /> {#biz3operateiot-cmd}
 
-Hub3（または Hub3 経由のデバイス）へバイナリ IoT コマンドを送る（ファーム更新、LED 輝度、Sesame 追加/削除、Matter ペアリング、リレー開閉、WiFi SSID 消去）。
+Hub 3 にコマンドを送信する：セサミの追加 / 削除、ファームウェア更新、LED の明るさ、リレー、Matter ペアリング、WiFi 設定の消去。
 
 **リクエスト**
 
@@ -30,8 +21,8 @@ Hub3（または Hub3 経由のデバイス）へバイナリ IoT コマンド�
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3OperateIoT' |
 | `op` | `string` | はい | 固定値 'cmd' |
-| `topic` | `string` | はい | 'wm2' + hub3TopicId(hub3_id) + 'cmd'。hub3TopicId：UUID が '00000000-055A-FD81-0D00-'（大文字小文字無視）で始まる旧 Hub3 は末尾セグメント（MAC）、Hub3 Pro は UUID 全体。hub3_id 省略時は device_id |
-| `payload` | `string (base64)` | はい | base64( sign[4B] ‖ cmd[1B] ‖ UTF-8(device_id) ‖ 追加データ )。sign は Cmac.cmacTime(secretKey) の 16 進 8 文字を 4 バイト化（biz3TriggerLocker.sign と同じアルゴリズム）。cmd 別追加データ：101/103（Sesame 追加/削除）= sesameId[16B] ‖ ssmSecKa[16B、鍵なしは 0×16] ‖ nickName 長[1B] ‖ nickName UTF-8 ‖ productType[1B] ‖ matterProductType[1B]；92（LED）= op[1B: 1=set, 2=get] ‖ duty[1B 0-255]；208（リレー）= relayId[1B: 1/2] ‖ action[1B: 0=OFF, 1=ON]；3・137・153・210 は追加なし |
+| `topic` | `string` | はい | 'wm2' + Hub 3 の番号 + 'cmd'。UUID が `00000000-055A-FD81-0D00-` で始まる Hub 3 は最後の区切り（12 桁）だけ、Hub 3 Pro は UUID 全体を使う |
+| `payload` | `string (base64)` | はい | base64(署名 4 バイト ‖ cmd 1 バイト ‖ 対象デバイスの UUID 文字列 ‖ 追加データ)。署名は対象デバイスの秘密鍵で計算し、方法は [`biz3TriggerLocker`](#biz3triggerlocker-request) の `sign` と同じ。101 / 103 の対象デバイスは Hub 3。cmd と追加データは下の表を参照 |
 
 ```json
 {
@@ -47,25 +38,40 @@ Hub3（または Hub3 経由のデバイス）へバイナリ IoT コマンド�
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `action` | `string` | 'biz3OperateIoT' |
-| `op` | `number \| string` | リクエストと同じコマンドコード。クライアントは op ごとに登録されたコールバック（registerIotCallback）へ振り分ける |
+| `op` | `number \| string` | デバイスが報告したコマンド番号 |
 | `UUID` | `string (optional)` | 報告元デバイスの UUID。touch_id より優先 |
 | `touch_id` | `string (optional)` | UUID が無い場合のデバイス識別子 |
-| `data` | `object (optional)` | デバイスからの報告データ。存在すればコールバック第 2 引数、無ければメッセージ全体を渡す |
+| `data` | `object (optional)` | デバイスが報告したデータ |
 | `data.progress` | `number (cmd 3)` | DFU 進捗（負値は接続/開始などの段階、完了/中断の値を含む） |
 | `data.versionTag` | `string (cmd 3)` | 更新完了後の新ファームウェアバージョン |
 | `data.UUID` | `string (cmd 3)` | 進捗を報告したデバイスの UUID |
-| `data.ledDuty` | `number 0-255 (cmd 92)` | 現在の LED デューティ。クライアントで % に換算 |
+| `data.ledDuty` | `number 0-255 (cmd 92)` | 現在の LED の明るさ（0～255） |
 | `data.qrCode` | `string (cmd 137)` | Matter ペアリング QR コード内容 |
 | `data.manualCode` | `string (cmd 137)` | Matter 手動ペアリングコード |
 | `data.statusCode` | `number (cmd 153)` | ペアリングウィンドウを開いた結果。0 = 成功 |
 
 ::: info 補足
-cmd の値（constants/cmdCode.js）：3 ssmOSUpdate、92 HUB3_ITEM_CODE_LED_DUTY、101 SSM3_ITEM_ADD_SESAME、103 SSM3_ITEM_REMOVE_SESAME、137 HUB3_MATTER_PAIRING_CODE、153 HUB3_MATTER_PAIRING_WINDOW、208 HUB3_ITEM_CODE_RELAY_SWITCH、210 HUB3_ITEM_CODE_CLEAR_WIFI_SSID。コメント：connectionId はクラウド側で自動付与され、クライアントは payload に入れない。コメント：ファームは固定構造で長さを検証するため、Sesame 鍵が無い場合は 0×16 バイトで埋めないとコマンドが黙って破棄される。応答の op はデバイスが返すコマンドコード（数値）で、コード単位でコールバック登録する。101/103 の data は呼び出し元へ素通しで、個別フィールドは読まない。アプリ埋め込み（isAppHome）時は切断中の再送キューに入れない。
+コマンド番号 cmd と追加データ：
+
+| cmd | 動作 | 追加データ |
+| --- | --- | --- |
+| `3` | ファームウェア更新 | なし |
+| `92` | LED の明るさの取得・設定 | 操作 1 バイト（1=設定、2=取得）‖ 明るさ 1 バイト（0～255） |
+| `101` | セサミの追加 | セサミの UUID 16 バイト ‖ セサミの秘密鍵 16 バイト ‖ 名前の長さ 1 バイト ‖ 名前（UTF-8）‖ 製品種別 1 バイト ‖ Matter 製品種別 1 バイト |
+| `103` | セサミの削除 | 101 と同じ |
+| `137` | Matter ペアリングコードの取得 | なし |
+| `153` | Matter ペアリングの受付を開始 | なし |
+| `208` | リレーの開閉 | リレー番号 1 バイト（1 または 2）‖ 動作 1 バイト（0=オフ、1=オン） |
+| `210` | WiFi 設定の消去 | なし |
+
+- ファームウェアは固定長で検証します。セサミの鍵がない場合は 16 バイトの 0 で埋めないと、コマンドは無視されます。
+- レスポンスの `op` は `cmd` ではなく、デバイスが報告したコマンド番号（数値）です。
+- 組織に登録されていない Hub 3 に API キーで送信する場合、使えるのは 101 / 103 だけで、実行結果は届きません。[セサミを Hub 3 に追加する](./bizapi.md#add-to-hub3) を参照してください。
 :::
 
-### &lt;cmdCode number> (Touch Pro) {#biz3operateiot-cmdcode-number-touch-pro}
+### コマンド番号 (Sesame Touch) <Badge type="tip" text="アカウント / API キー" /> {#biz3operateiot-cmdcode-number-touch-pro}
 
-Sesame Touch Pro（認証機器）へカード・パスコード関連のバイナリコマンドを送る（取得、モード切替、追加、削除、名称変更、一括アップロード/削除）。
+Sesame Touch などの認証機器にカード・暗証番号のコマンドを送信する。`op` にはコマンド番号を指定する。
 
 **リクエスト**
 
@@ -90,28 +96,31 @@ Sesame Touch Pro（認証機器）へカード・パスコード関連のバイ�
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `action` | `string` | 'biz3OperateIoT' |
-| `op` | `number \| string` | リクエストと同じコマンドコード。クライアントは op ごとに登録されたコールバック（registerIotCallback）へ振り分ける |
+| `op` | `number \| string` | デバイスが報告したコマンド番号 |
 | `UUID` | `string (optional)` | 報告元デバイスの UUID。touch_id より優先 |
 | `touch_id` | `string (optional)` | UUID が無い場合のデバイス識別子 |
-| `data` | `object (optional)` | デバイスからの報告データ。存在すればコールバック第 2 引数、無ければメッセージ全体を渡す |
-| `data.status` | `string (182/184) \| any (114)` | 一括アップロード：'Ok' 完了、'Pending' 待機、それ以外の 'N/...' は N-1 バイト目から再送。114 では data.op と共にカード登録 UI に渡す |
-| `data.c` | `string (hex, 107)` | カード情報 16 進文字列。parseHexStrToCardInfo で cardID などを解析 |
-| `data.p` | `string (hex, 123)` | パスコード情報 16 進文字列。parseHexStrToPasscodeInfo で解析 |
-| `data.stpUUID` | `string (110/126 notify)` | カード/パスコード変更通知のデバイス UUID。再取得をトリガー |
-| `data.reqContext` | `object {topic, payload} (183/185)` | 元リクエストの文脈。topic からデバイス ID、payload から削除 ID 一覧を取り出す |
-| `data.wifi_state / cards_num / fingerprints_num / keyboards_num` | `any / number (op 81 push)` | 機械状態プッシュ（SSM2_ITEM_CODE_MECH_STATUS）：WiFi 状態とカード/指紋/パスコード数。数が変わると再取得 |
+| `data` | `object (optional)` | デバイスが報告したデータ |
+| `data.status` | `string (182/184) \| any (114)` | 一括追加の進み具合：`Ok` 完了、`Pending` 待機、`N/...` は N-1 バイト目から再送。コマンド 114 ではカード登録の状態 |
+| `data.c` | `string (hex, 107)` | カード情報（16 進）。`cardID` などを含む |
+| `data.p` | `string (hex, 123)` | 暗証番号の情報（16 進） |
+| `data.stpUUID` | `string (110/126 notify)` | カードまたは暗証番号が変わった機器の UUID。受け取ったら一覧を再取得する |
+| `data.reqContext` | `object {topic, payload} (183/185)` | 元のリクエストの `topic` と `payload`。機器と削除した ID を確認できる |
+| `data.wifi_state / cards_num / fingerprints_num / keyboards_num` | `any / number (op 81 push)` | 機器の状態の通知：WiFi の状態と、カード・指紋・暗証番号の数 |
 
 ::: info 補足
-cmdCode 137 は HUB3_MATTER_PAIRING_CODE と STP_ITEM_CODE_PASSCODE_CHANGE_VALUE が共用し、コールバックは数値 op でグローバル登録されるため衝突しうる。140/138 の nameUUID はクライアントでランダム生成。109/125 の結果はこのハンドラでは読まない（一覧は別 action で取得）。名称変更（107/123）は 15 秒以内に報告が無いとエラー表示。
+- 140 / 138 の `nameUUID` は呼び出し側でランダムに生成します（UUID v4）。
+- 109 / 125 は機器にデータを報告させるだけです。カードと暗証番号の一覧は [`biz3ManageAccessCtlAuthData`](./bizapi_members.md#biz3manageaccessctlauthdata) で取得してください。
+- 137 は Hub 3 では Matter ペアリングコードの取得、認証機器では暗証番号の変更を意味します。
+- 名前の変更（107 / 123）で約 15 秒応答がない場合は、機器と Hub 3 の接続を確認してください。
 :::
 
 ## biz3TriggerLocker {#biz3triggerlocker}
 
-Sesame 錠/Bot に施錠・解錠・トグル・Bot 動作を実行（時刻署名と履歴タグ付き）。デバイス状態の変化は同じ action でプッシュされる。
+遠隔で解錠・施錠・切り替え、または Bot の動作を実行する。
 
-### `biz3TriggerLocker` {#biz3triggerlocker-request}
+### `biz3TriggerLocker` <Badge type="tip" text="アカウント / API キー" /> {#biz3triggerlocker-request}
 
-クラウド経由で Sesame デバイスへ施解錠/Bot コマンドを送る。
+解錠・施錠・切り替え、または Bot の動作を実行する。`op` はなく、`cmd` で動作を指定する。
 
 **リクエスト**
 
@@ -120,7 +129,7 @@ Sesame 錠/Bot に施錠・解錠・トグル・Bot 動作を実行（時刻署�
 | `action` | `string` | はい | 固定値 'biz3TriggerLocker' |
 | `cmd` | `number` | いいえ | コマンドコード、既定 88。82 = 施錠、83 = 解錠、88 = トグル、89 = Bot クリック、170 + n = Bot スクリプト n 実行 |
 | `sign` | `string (8 hex chars)` | はい | 小文字 16 進 8 文字。アルゴリズム Cmac.cmacTime(secretKey)：現在の Unix 秒を uint32 リトルエンディアン 4 バイトにし、0 バイト目（最下位）を捨てて 1〜3 バイト目の 3 バイトをメッセージとする。デバイス secretKey（16 進文字列→16 バイト、AES-128）で AES-CMAC（RFC 4493 のサブキー/パディング）を計算し、先頭 4 バイトを 16 進化。 |
-| `history` | `string (base64)` | はい | base64( hex(prefix + ハイフン除去 uuid) )。prefix：PC ブラウザは '000c'（BIZ 種別）、アプリ埋め込み時は Android '0010'・iOS '0011'（WiFi アイコン種別）。uuid の優先順：envId（バックエンド生成、localStorage 'web_env_id' にキャッシュ）→ subUUID → 'ffffffff-ffff-ffff-ffff-ffffffffffff'。 |
+| `history` | `string (base64)` | はい | base64(hex('000c' + ハイフンを除いた uuid))。uuid には操作者の `subUUID` を指定すると履歴にそのユーザーが表示される。ない場合は `ffffffff-ffff-ffff-ffff-ffffffffffff` |
 | `device_id` | `string (UUID)` | はい | 対象 Sesame デバイス UUID |
 
 ```json
@@ -135,63 +144,38 @@ Sesame 錠/Bot に施錠・解錠・トグル・Bot 動作を実行（時刻署�
 
 **レスポンス**
 
-クライアントはレスポンスの特定フィールドを参照せず、`success` のみで結果を判定します。
+成功したかどうかは `success` で確認します。
 
 ::: info 補足
-コメント：envId/subUUID が取得できない（ゲスト）場合はプロトコル上オール ff を使い、クラウドでは未ログインユーザーとして表示される。このリクエストへの直接応答は読まず、状態更新は pubDeviceStateChange / pubUserDeviceChange のプッシュで届く。アプリ埋め込み（isAppHome）時は切断中の再送キューに入れない。呼び出し元：デバイススイッチ（VIotSwitch）、一括解錠/施錠（83/82）、Bot スクリプト（170+n）、アプリホスト要求（operation lock/unlock/toggle → 82/83/88、Bot 89、スクリプト Bot は 170+既定スクリプト actionIndex）。注意：クライアント引数名は sescretKey と綴られている。
+- ユーザー ID がない場合は `history` の uuid 部分をすべて `f` にします。履歴では未ログインユーザーとして表示されます。
+- 実行後の状態（[`pubDeviceStateChange`](#biz3triggerlocker-pubdevicestatechange-server-push)）を受け取るには、先に同じ接続で [`getCompanyDevice`](./bizapi_devices.md#biz3managedevice-getcompanydevice) を呼び出してください。
 :::
 
-### pubDeviceStateChange (server push) {#biz3triggerlocker-pubdevicestatechange-server-push}
+### pubDeviceStateChange <Badge type="tip" text="アカウント / API キー" /> {#biz3triggerlocker-pubdevicestatechange-server-push}
 
-サーバープッシュ：デバイス状態の変化。
+クラウドからの通知：デバイスの状態が変わった。
 
-**リクエスト**
-
-追加パラメータはありません。
-
-**レスポンス**
+**通知の内容**
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `op` | `string` | 'pubDeviceStateChange' |
-| `data` | `object {deviceUUID, stateInfo?, ...}` | deviceUUID でローカルのデバイス一覧にマージ。stateInfo は浅いマージ、その他は上書き |
-
-::: info 補足
-stateInfo の具体的なフィールドはサーバー定義で、ハンドラは個別に読まない。
-:::
-
-### pubUserDeviceChange (server push) {#biz3triggerlocker-pubuserdevicechange-server-push}
-
-サーバープッシュ：ユーザーのデバイス一覧が変化。クライアントは会社デバイスを再取得。
-
-**リクエスト**
-
-追加パラメータはありません。
-
-**レスポンス**
-
-| フィールド | 型 | 説明 |
-| --- | --- | --- |
-| `op` | `string` | 'pubUserDeviceChange' |
-
-::: info 補足
-data は読まない。
-:::
+| `data` | `object {deviceUUID, stateInfo?, ...}` | `deviceUUID` は変化したデバイス、`stateInfo` は変化した状態だけを含む |
 
 ## biz3InvokeWebAPIs {#biz3invokewebapis}
 
-開発者ページ：会社の API キーで Sesame Web API を代理呼び出し（状態取得・履歴取得・コマンド送信）。
+WebSocket から [RESTful API](./webapi.md) の状態取得・履歴取得・施解錠を呼び出す。
 
-### webapi_ssm_shadow_get {#biz3invokewebapis-webapi-ssm-shadow-get}
+### webapi_ssm_shadow_get <Badge type="tip" text="アカウント / API キー" /> {#biz3invokewebapis-webapi-ssm-shadow-get}
 
-デバイスの現在状態（shadow）を取得。
+デバイスの現在の状態を取得する。結果は RESTful API と同じ。
 
 **リクエスト**
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3InvokeWebAPIs' |
-| `apiKeyId` | `string` | はい | 会社の開発者 API キー ID |
+| `apiKeyId` | `string` | アカウント接続時は必須 | 開発者 API キーの ID。API キーで接続する場合は省略可（クラウドが自動で補う） |
 | `op` | `string` | はい | 'webapi_ssm_shadow_get' |
 | `query` | `object {device_id: string}` | はい | 対象デバイス UUID |
 | `body` | `object` | はい | 常に {} |
@@ -212,29 +196,25 @@ data は読まない。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `op` | `string` | リクエストと同じ。コールバック照合に使用 |
-| `data` | `any` | Web API の生結果。開発者ページで JSON のまま表示 |
+| `op` | `string` | リクエストと同じ |
+| `data` | `any` | RESTful API の返却内容 |
 | `code` | `number` | Web API の HTTP ステータス。[RESTful API](./webapi.md) を参照 |
 | `success` | `boolean` | `code` が 200 のとき true |
 | `reason` | `string` | 失敗時の理由コード（例：`QUOTA_EXCEEDED`、`NO_GATEWAY`）。ない場合は空文字列 |
 | `message` | `string` | 失敗時の原文 |
 
-::: info 補足
-biz3InvokeWebAPIs の応答を受けるたびに gStripe.
-:::
+### webapi_history_get <Badge type="tip" text="アカウント / API キー" /> {#biz3invokewebapis-webapi-history-get}
 
-### webapi_history_get {#biz3invokewebapis-webapi-history-get}
-
-デバイス履歴を取得（0 ページ目、5 件）。
+デバイスの操作履歴をページ単位で取得する。結果は RESTful API と同じ。
 
 **リクエスト**
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3InvokeWebAPIs' |
-| `apiKeyId` | `string` | はい | 会社の開発者 API キー ID |
+| `apiKeyId` | `string` | アカウント接続時は必須 | 開発者 API キーの ID。API キーで接続する場合は省略可（クラウドが自動で補う） |
 | `op` | `string` | はい | 'webapi_history_get' |
-| `query` | `object {device_id: string, page: number, lg: number, isBiz: boolean}` | はい | device_id デバイス UUID；page ページ番号（常に 0）；lg 件数（常に 5）；isBiz 常に true |
+| `query` | `object {device_id: string, page: number, lg: number, isBiz: boolean}` | はい | `device_id` デバイス UUID；`page` ページ番号（0 から）；`lg` 1 ページの件数；`isBiz` は常に `true` |
 | `body` | `object` | はい | 常に {} |
 
 ```json
@@ -256,30 +236,26 @@ biz3InvokeWebAPIs の応答を受けるたびに gStripe.
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `op` | `string` | リクエストと同じ。コールバック照合に使用 |
-| `data` | `any` | Web API の生結果。開発者ページで JSON のまま表示 |
+| `op` | `string` | リクエストと同じ |
+| `data` | `any` | RESTful API の返却内容 |
 | `code` | `number` | Web API の HTTP ステータス。[RESTful API](./webapi.md) を参照 |
 | `success` | `boolean` | `code` が 200 のとき true |
 | `reason` | `string` | 失敗時の理由コード（例：`QUOTA_EXCEEDED`、`NO_GATEWAY`）。ない場合は空文字列 |
 | `message` | `string` | 失敗時の原文 |
 
-::: info 補足
-biz3InvokeWebAPIs の応答を受けるたびに gStripe.
-:::
+### webapi_cmd_send <Badge type="tip" text="アカウント / API キー" /> {#biz3invokewebapis-webapi-cmd-send}
 
-### webapi_cmd_send {#biz3invokewebapis-webapi-cmd-send}
-
-Web API 経由でデバイスへ施解錠/Bot コマンドを送信。
+解錠・施錠・切り替え、または Bot の動作を実行する。結果は RESTful API と同じ。
 
 **リクエスト**
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3InvokeWebAPIs' |
-| `apiKeyId` | `string` | はい | 会社の開発者 API キー ID |
+| `apiKeyId` | `string` | アカウント接続時は必須 | 開発者 API キーの ID。API キーで接続する場合は省略可（クラウドが自動で補う） |
 | `op` | `string` | はい | 'webapi_cmd_send' |
 | `query` | `undefined` | いいえ | 送信しない |
-| `body` | `object {cmd: number, history: string, sign: string, device_id: string}` | はい | cmd：開発者ページで機種別に 88（トグル、既定）、89（bot_2）、83（ssm_bike2 解錠）；sign は biz3TriggerLocker と同じ AES-CMAC 時刻署名；history = base64(hex('000c' + ハイフン除去 subUUID))；device_id デバイス UUID |
+| `body` | `object {cmd: number, history: string, sign: string, device_id: string}` | はい | `cmd`・`sign`・`device_id` は [`biz3TriggerLocker`](#biz3triggerlocker-request) と同じ；`history` = base64(hex('000c' + ハイフンを除いた `subUUID`)) |
 
 ```json
 {
@@ -299,22 +275,18 @@ Web API 経由でデバイスへ施解錠/Bot コマンドを送信。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `op` | `string` | リクエストと同じ。コールバック照合に使用 |
-| `data` | `any` | Web API の生結果。開発者ページで JSON のまま表示 |
+| `op` | `string` | リクエストと同じ |
+| `data` | `any` | RESTful API の返却内容 |
 | `code` | `number` | Web API の HTTP ステータス。[RESTful API](./webapi.md) を参照 |
 | `success` | `boolean` | `code` が 200 のとき true |
 | `reason` | `string` | 失敗時の理由コード（例：`QUOTA_EXCEEDED`、`NO_GATEWAY`）。ない場合は空文字列 |
 | `message` | `string` | 失敗時の原文 |
 
-::: info 補足
-biz3InvokeWebAPIs の応答を受けるたびに gStripe.biz3TriggerLocker と異なり、ここでの history は subUUID のみで envId やオール ff へのフォールバックは無い。
-:::
-
 ## biz3Schedule {#biz3schedule}
 
 現在のユーザーの予約操作（時刻指定の施錠・解錠・ファーム更新など）の一覧取得と取消。
 
-### getScheduleList {#biz3schedule-getschedulelist}
+### getScheduleList <Badge type="warning" text="アカウントのみ" /> {#biz3schedule-getschedulelist}
 
 現在のユーザーの予約一覧を取得。
 
@@ -340,11 +312,7 @@ biz3InvokeWebAPIs の応答を受けるたびに gStripe.biz3TriggerLocker と�
 | --- | --- | --- |
 | `data` | `array of {scheduleId, deviceName, action, displayTime}` | 予約の配列。scheduleId、deviceName、action（lock・unlock・upgrade_firmware など。その他はキャメルケース/アンダースコアで分割表示）、displayTime（'YYYY-MM-DD HH:mm'・'HH:mm' または任意の文字列） |
 
-::: info 補足
-data.length を count として保存。
-:::
-
-### cancelSchedule {#biz3schedule-cancelschedule}
+### cancelSchedule <Badge type="warning" text="アカウントのみ" /> {#biz3schedule-cancelschedule}
 
 予約を 1 件取り消す。
 
@@ -368,17 +336,13 @@ data.length を count として保存。
 
 **レスポンス**
 
-クライアントはレスポンスの特定フィールドを参照せず、`success` のみで結果を判定します。
-
-::: info 補足
-ハンドラは cancelSchedule 応答のフィールドを読まない。ページは該当項目を取消中（スピナー）にするが、その後の一覧からの削除方法はコードから不明（サーバーが getScheduleList を再プッシュする可能性）。
-:::
+成功したかどうかは `success` で確認します。
 
 ## biz3IRRemote {#biz3irremote}
 
-Hub3 赤外線リモコン：コードライブラリ検索、赤外線発射、リモコン・学習キーの CRUD、学習モードとデータ購読、Matter ブリッジ。
+Hub 3 赤外線リモコン：コードライブラリ検索、赤外線発射、リモコン・学習キーの CRUD、学習モードとデータ購読、Matter ブリッジ。
 
-### getRemoteList {#biz3irremote-getremotelist}
+### getRemoteList <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-getremotelist}
 
 赤外線種別ごとのリモコン機種一覧をページ単位で取得。
 
@@ -409,20 +373,16 @@ Hub3 赤外線リモコン：コードライブラリ検索、赤外線発射、
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 | `data.data` | `array` | リモコン機種の配列（currentPage=1 なら置換、それ以外は追加） |
 | `data.pagination` | `object {currentPage, pageSize, totalCount, hasMore}` | ページ情報。hasMore で追加読み込みを判定 |
 | `data.dataVersion` | `string` | ローカルキャッシュ検証用のデータバージョン。ページ送り中に変われば全体を再読込 |
 
-::: info 補足
-配列要素は一覧ページで direction のみ参照、他は個別に読まない。
-:::
+### getRemoteListVersion <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-getremotelistversion}
 
-### getRemoteListVersion {#biz3irremote-getremotelistversion}
-
-ローカルキャッシュが古いか判定するため、リモコン一覧のデータバージョンを静かに問い合わせる。
+リモコン機種一覧のデータバージョンを取得する。ローカルキャッシュが古いかどうかの判定に使う。
 
 **リクエスト**
 
@@ -432,7 +392,7 @@ Hub3 赤外線リモコン：コードライブラリ検索、赤外線発射、
 | `op` | `string` | はい | 'getRemoteListVersion' |
 | `type` | `string \| number` | はい | 赤外線種別：0x2000 テレビ、0x8000 扇風機、0xC000 エアコン、0xE000 照明、0xFE00 自己学習 |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
-| `silent` | `boolean` | はい | 常に true。reqContext.silent として返り、クライアントは一覧を変更せずエラーも出さない |
+| `silent` | `boolean` | はい | 常に `true`。`reqContext.silent` でそのまま返る |
 
 ```json
 {
@@ -448,13 +408,13 @@ Hub3 赤外線リモコン：コードライブラリ検索、赤外線発射、
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 | `data.dataVersion` | `string` | 最新データバージョン |
 | `reqContext.silent` | `boolean` | silent フラグの返送 |
 
-### searchRemoteList {#biz3irremote-searchremotelist}
+### searchRemoteList <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-searchremotelist}
 
 キーワードで赤外線種別のリモコン機種を検索。
 
@@ -466,7 +426,7 @@ Hub3 赤外線リモコン：コードライブラリ検索、赤外線発射、
 | `op` | `string` | はい | 'searchRemoteList' |
 | `type` | `string \| number` | はい | 赤外線種別：0x2000 テレビ、0x8000 扇風機、0xC000 エアコン、0xE000 照明、0xFE00 自己学習 |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
-| `searchTerm` | `string` | はい | 前後空白を除いたキーワード。空なら送信しない |
+| `searchTerm` | `string` | はい | 検索キーワード。空にはできない |
 | `pagination` | `object {page: 1, pageSize: 1000}` | はい | 常に 1 ページ目、最大 1000 件 |
 
 ```json
@@ -487,14 +447,14 @@ Hub3 赤外線リモコン：コードライブラリ検索、赤外線発射、
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 | `data.data` | `array` | 検索結果の配列 |
 
-### sendIR {#biz3irremote-sendir}
+### sendIR <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-sendir}
 
-Hub3 に赤外線コードを発射させる。
+Hub 3 に赤外線コードを発射させる。
 
 **リクエスト**
 
@@ -502,8 +462,8 @@ Hub3 に赤外線コードを発射させる。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'sendIR' |
-| `deviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
-| `command` | `string` | はい | remoteEmit：キーから組み立てた 16 進コマンド文字列；learnEmit：学習キーの keyUUID |
+| `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
+| `command` | `string` | はい | `remoteEmit`：16 進のコマンド文字列；`learnEmit`：学習キーの `keyUUID` |
 | `operation` | `string` | はい | 'remoteEmit'（コードライブラリ）または 'learnEmit'（自己学習） |
 | `irType` | `string \| number` | はい | リモコン type（getRemoteList.type 参照） |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
@@ -526,16 +486,16 @@ Hub3 に赤外線コードを発射させる。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 | `data` | `any` | ログのみ |
 
 ::: info 補足
-成功時は送信成功を表示。code 406 はコード表にそのキーが無いこと（全体では無通知、エアコン以外のページは個別に通知）。成功後、保存済みリモコンは updateRemoteState を呼ぶ。
+`code` が 406 の場合、コード表にそのキーがありません。
 :::
 
-### updateRemoteState {#biz3irremote-updateremotestate}
+### updateRemoteState <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-updateremotestate}
 
 リモコンの最後に送った状態（コマンド文字列）を保存。
 
@@ -545,7 +505,7 @@ Hub3 に赤外線コードを発射させる。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'updateRemoteState' |
-| `deviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `uuid` | `string (UUID)` | はい | リモコン UUID |
 | `state` | `string` | はい | 最後に送ったコマンド文字列 |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
@@ -565,17 +525,13 @@ Hub3 に赤外線コードを発射させる。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 
-::: info 補足
-ハンドラはログのみ。コールバックはメッセージ全体を受け取る。
-:::
+### addIRRemote <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-addirremote}
 
-### addIRRemote {#biz3irremote-addirremote}
-
-リモコンを Hub3 に保存。
+リモコンを Hub 3 に保存。
 
 **リクエスト**
 
@@ -583,7 +539,7 @@ Hub3 に赤外線コードを発射させる。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'addIRRemote' |
-| `remote` | `object {uuid, model, state, alias, code, type, deviceUUID, keys: []}` | はい | uuid はクライアント生成；model/alias/code/type は選択機種から；state は現在のコマンド文字列（自己学習は空）；deviceUUID は Hub3 UUID；keys は常に [] |
+| `remote` | `object {uuid, model, state, alias, code, type, deviceUUID, keys: []}` | はい | `uuid` は呼び出し側で生成；`model` / `alias` / `code` / `type` は選んだ機種の値；`state` は現在のコマンド文字列（自己学習リモコンは空文字列）；`deviceUUID` は Hub 3 の UUID；`keys` は常に `[]` |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
 
 ```json
@@ -608,17 +564,17 @@ Hub3 に赤外線コードを発射させる。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 
 ::: info 補足
-クライアント制限：自己学習以外（type≠0xFE00）は Hub3 あたり最大 3 個。超えると送信せず即失敗コールバック。コードライブラリのリモコン保存成功後は addRemoteToMatter も呼ぶ。
+Biz では、自己学習リモコン（`type` が 0xFE00）を除き、Hub 3 1 台につき 3 個までに制限しています。同じ上限にすることをおすすめします。
 :::
 
-### deleteIRRemote {#biz3irremote-deleteirremote}
+### deleteIRRemote <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-deleteirremote}
 
-Hub3 からリモコンを削除。
+Hub 3 からリモコンを削除。
 
 **リクエスト**
 
@@ -626,7 +582,7 @@ Hub3 からリモコンを削除。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'deleteIRRemote' |
-| `hub3DeviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `hub3DeviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `uuid` | `string (UUID)` | はい | リモコン UUID |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
 
@@ -644,15 +600,11 @@ Hub3 からリモコンを削除。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 
-::: info 補足
-ハンドラはログのみ。コールバックはメッセージ全体を受け取る。
-:::
-
-### duplicateIRRemote {#biz3irremote-duplicateirremote}
+### duplicateIRRemote <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-duplicateirremote}
 
 リモコンを複製（サーバーが新 UUID を生成。自己学習はキーと赤外線データも複製）。
 
@@ -662,9 +614,9 @@ Hub3 からリモコンを削除。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'duplicateIRRemote' |
-| `hub3DeviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `hub3DeviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `uuid` | `string (UUID)` | はい | 複製元リモコン UUID |
-| `alias` | `string` | はい | 新リモコンの別名。クライアントは元の別名を渡し、空ならサーバーが元を流用 |
+| `alias` | `string` | はい | 新しいリモコンの名前。空の場合は元の名前を使う |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
 
 ```json
@@ -682,18 +634,17 @@ Hub3 からリモコンを削除。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 | `data` | `object (new remote: uuid, alias, type, code, ... + duplicatedKeys, skippedKeys)` | 新しいリモコンオブジェクト。data.uuid が無ければ失敗扱い |
 | `data.skippedKeys` | `number` | 複製できなかったキー数。>0 で警告 |
-| `data.duplicatedKeys` | `any` | 保存前にクライアントが削除 |
 
 ::: info 補足
-成功後、新リモコンに対して addRemoteToMatter を呼ぶ。
+新しいリモコンを Matter で使う場合は、続けて `addRemoteToMatter` を呼び出してください。
 :::
 
-### updateRemoteAlias {#biz3irremote-updateremotealias}
+### updateRemoteAlias <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-updateremotealias}
 
 リモコンの別名を変更。
 
@@ -703,7 +654,7 @@ Hub3 からリモコンを削除。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'updateRemoteAlias' |
-| `deviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `uuid` | `string (UUID)` | はい | リモコン UUID |
 | `alias` | `string` | はい | 新しい別名 |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
@@ -723,15 +674,11 @@ Hub3 からリモコンを削除。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 
-::: info 補足
-クライアント関数名は modifyIRRemote。
-:::
-
-### setRemoteKeyOrder {#biz3irremote-setremotekeyorder}
+### setRemoteKeyOrder <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-setremotekeyorder}
 
 リモコンのキー順を保存。
 
@@ -741,7 +688,7 @@ Hub3 からリモコンを削除。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'setRemoteKeyOrder' |
-| `deviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `uuid` | `string (UUID)` | はい | リモコン UUID（保存済みであること） |
 | `keyOrder` | `array of string` | はい | キー ID の順序。空配列で既定順に戻す |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
@@ -764,15 +711,11 @@ Hub3 からリモコンを削除。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 
-::: info 補足
-ハンドラはログのみ。コールバックはメッセージ全体を受け取る。
-:::
-
-### getRemoteKeyOrder {#biz3irremote-getremotekeyorder}
+### getRemoteKeyOrder <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-getremotekeyorder}
 
 リモコンのキー順を取得。
 
@@ -782,7 +725,7 @@ Hub3 からリモコンを削除。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'getRemoteKeyOrder' |
-| `deviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `uuid` | `string (UUID)` | はい | リモコン UUID |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
 
@@ -800,14 +743,14 @@ Hub3 からリモコンを削除。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 | `data` | `object {uuid, keyOrder: array of string}` | 記録が無ければ keyOrder は [] |
 
-### getIRMode {#biz3irremote-getirmode}
+### getIRMode <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-getirmode}
 
-Hub3 の現在の赤外線モードを取得。
+Hub 3 の現在の赤外線モードを取得。
 
 **リクエスト**
 
@@ -815,7 +758,7 @@ Hub3 の現在の赤外線モードを取得。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'getIRMode' |
-| `deviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
 
 ```json
@@ -831,14 +774,14 @@ Hub3 の現在の赤外線モードを取得。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
-| `data` | `object {ir_mode \| mode} \| number` | モード：0 = CONTROL、1 = LEARN/REGISTER。クライアントは data.ir_mode、data.mode、数値そのものの順に試す |
+| `data` | `object {ir_mode \| mode} \| number` | 0 = 制御、1 = 学習。`data.ir_mode`、`data.mode`、または `data` 自体が数値の場合がある |
 
-### setIRMode {#biz3irremote-setirmode}
+### setIRMode <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-setirmode}
 
-Hub3 の赤外線モード（学習/制御）を設定。
+Hub 3 の赤外線モード（学習/制御）を設定。
 
 **リクエスト**
 
@@ -846,7 +789,7 @@ Hub3 の赤外線モード（学習/制御）を設定。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'setIRMode' |
-| `deviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `mode` | `number` | はい | 0 = CONTROL、1 = REGISTER/LEARN（赤外線信号の学習） |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
 
@@ -864,17 +807,17 @@ Hub3 の赤外線モード（学習/制御）を設定。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 
 ::: info 補足
-学習ページを離れるとクライアントが 0 に戻す。
+学習が終わったら 0 に戻してください。
 :::
 
-### subscribeIRMode {#biz3irremote-subscribeirmode}
+### subscribeIRMode <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-subscribeirmode}
 
-Hub3 の赤外線モード変化通知を購読。
+Hub 3 の赤外線モード変化通知を購読。
 
 **リクエスト**
 
@@ -883,7 +826,7 @@ Hub3 の赤外線モード変化通知を購読。
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'subscribeIRMode' |
 | `topic` | `string` | はい | 'hub3/{deviceId}/ir/mode' |
-| `deviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
 
 ```json
@@ -900,38 +843,30 @@ Hub3 の赤外線モード変化通知を購読。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 
 ::: info 補足
-購読確認はログのみ。実際の通知は op 'subscribeIRModeRsp' でプッシュ。
+変化は `subscribeIRModeRsp` で届きます。
 :::
 
-### subscribeIRModeRsp (server push) {#biz3irremote-subscribeirmodersp-server-push}
+### subscribeIRModeRsp <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-subscribeirmodersp-server-push}
 
-サーバープッシュ：赤外線モード変化。
+クラウドからの通知：Hub 3 の赤外線モードが変わった。
 
-**リクエスト**
-
-追加パラメータはありません。
-
-**レスポンス**
+**通知の内容**
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 | `data.data.ir_mode` | `number` | 新モード（0 = CONTROL、1 = LEARN/REGISTER） |
 
-::: info 補足
-購読中の全デバイスのコールバックに配信（デバイスで絞り込まない）。
-:::
+### subscribeIRData <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-subscribeirdata}
 
-### subscribeIRData {#biz3irremote-subscribeirdata}
-
-Hub3 が学習した赤外線データを購読。
+Hub 3 が学習した赤外線データを購読。
 
 **リクエスト**
 
@@ -940,7 +875,7 @@ Hub3 が学習した赤外線データを購読。
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'subscribeIRData' |
 | `topic` | `string` | はい | 'hub3/{deviceId}/ir/learned/data' |
-| `deviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
 
 ```json
@@ -957,36 +892,28 @@ Hub3 が学習した赤外線データを購読。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 
 ::: info 補足
-データは op 'subscribeIRDataRsp' でプッシュ。
+データは `subscribeIRDataRsp` で届きます。
 :::
 
-### subscribeIRDataRsp (server push) {#biz3irremote-subscribeirdatarsp-server-push}
+### subscribeIRDataRsp <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-subscribeirdatarsp-server-push}
 
-サーバープッシュ：学習した赤外線波形データ。
+クラウドからの通知：Hub 3 が赤外線データを学習した。
 
-**リクエスト**
-
-追加パラメータはありません。
-
-**レスポンス**
+**通知の内容**
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 | `data.data` | `string (hex)` | 学習した赤外線データ。学習ページはこれでキーを作成（addIRCode）、照合ページは長さ ≤50 を空とみなして待機継続、それ以外は matchRemote に渡す |
 
-::: info 補足
-購読中の全デバイスのコールバックに配信。
-:::
-
-### unsubscribeIRMode {#biz3irremote-unsubscribeirmode}
+### unsubscribeIRMode <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-unsubscribeirmode}
 
 赤外線モード通知の購読解除。
 
@@ -996,7 +923,7 @@ Hub3 が学習した赤外線データを購読。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'unsubscribeIRMode' |
-| `deviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `topic` | `string` | はい | 'hub3/{deviceId}/ir/mode' |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
 
@@ -1014,15 +941,11 @@ Hub3 が学習した赤外線データを購読。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 
-::: info 補足
-ハンドラはログのみ。コールバックはメッセージ全体を受け取る。
-:::
-
-### unsubscribeIRData {#biz3irremote-unsubscribeirdata}
+### unsubscribeIRData <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-unsubscribeirdata}
 
 学習データの購読解除。
 
@@ -1032,7 +955,7 @@ Hub3 が学習した赤外線データを購読。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'unsubscribeIRData' |
-| `deviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `deviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `topic` | `string` | はい | 'hub3/{deviceId}/ir/learned/data' |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
 
@@ -1050,15 +973,11 @@ Hub3 が学習した赤外線データを購読。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 
-::: info 補足
-ハンドラはログのみ。コールバックはメッセージ全体を受け取る。
-:::
-
-### matchRemote {#biz3irremote-matchremote}
+### matchRemote <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-matchremote}
 
 学習した赤外線波形をコードライブラリと照合。
 
@@ -1090,12 +1009,12 @@ Hub3 が学習した赤外線データを購読。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 | `data.matches` | `array of {controlType: {model, alias, direction}, companyCode: number, bestMatchPercentage: number}` | 照合結果。companyCode をリモコン code に、bestMatchPercentage を小数 2 桁の % で表示 |
 
-### getIRCodes {#biz3irremote-getircodes}
+### getIRCodes <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-getircodes}
 
 自己学習リモコンのキー一覧を取得。
 
@@ -1105,7 +1024,7 @@ Hub3 が学習した赤外線データを購読。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'getIRCodes' |
-| `hub3DeviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `hub3DeviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `remoteId` | `string (UUID)` | はい | リモコン UUID |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
 
@@ -1123,12 +1042,12 @@ Hub3 が学習した赤外線データを購読。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 | `data` | `array of {keyUUID, name, uuid, ...}` | キー配列。keyUUID キー ID、name 名称、uuid 所属リモコン UUID |
 
-### addIRCode {#biz3irremote-addircode}
+### addIRCode <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-addircode}
 
 自己学習リモコンにキー（学習した赤外線データ付き）を追加。
 
@@ -1138,7 +1057,7 @@ Hub3 が学習した赤外線データを購読。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'addIRCode' |
-| `irCode` | `object {keyUUID, name, uuid, deviceId, data}` | はい | keyUUID はクライアント生成；name 初期値は空；uuid リモコン UUID；deviceId Hub3 UUID；data 学習した赤外線データ（16 進） |
+| `irCode` | `object {keyUUID, name, uuid, deviceId, data}` | はい | `keyUUID` は呼び出し側で生成；`name` キー名；`uuid` リモコンの UUID；`deviceId` は Hub 3 の UUID；`data` 学習した赤外線データ（16 進） |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
 
 ```json
@@ -1160,15 +1079,15 @@ Hub3 が学習した赤外線データを購読。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 
 ::: info 補足
-結果に関わらず学習モードを終了（setIRMode 0）。
+追加後は `setIRMode` で学習モードを終了してください。
 :::
 
-### updateIRCode {#biz3irremote-updateircode}
+### updateIRCode <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-updateircode}
 
 学習キーの名称を変更。
 
@@ -1178,7 +1097,7 @@ Hub3 が学習した赤外線データを購読。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'updateIRCode' |
-| `hub3DeviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `hub3DeviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `remoteId` | `string (UUID)` | はい | リモコン UUID |
 | `keyUUID` | `string (UUID)` | はい | キー ID |
 | `name` | `string` | はい | 新しい名称（前後空白除去、空不可） |
@@ -1200,11 +1119,11 @@ Hub3 が学習した赤外線データを購読。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 
-### deleteIRCode {#biz3irremote-deleteircode}
+### deleteIRCode <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-deleteircode}
 
 学習キーを削除。
 
@@ -1214,7 +1133,7 @@ Hub3 が学習した赤外線データを購読。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'deleteIRCode' |
-| `hub3DeviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `hub3DeviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `remoteId` | `string (UUID)` | はい | リモコン UUID |
 | `keyUUID` | `string (UUID)` | はい | キー ID |
 | `companyID` | `string` | はい | 現在の会社 ID（customerInfo.companyID） |
@@ -1234,11 +1153,11 @@ Hub3 が学習した赤外線データを購読。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 
-### addRemoteToMatter {#biz3irremote-addremotetomatter}
+### addRemoteToMatter <Badge type="tip" text="アカウント / API キー" /> {#biz3irremote-addremotetomatter}
 
 赤外線リモコンを ON/OFF の 2 動作で Matter デバイスとしてブリッジ。
 
@@ -1248,7 +1167,7 @@ Hub3 が学習した赤外線データを購読。
 | --- | --- | --- | --- |
 | `action` | `string` | はい | 固定値 'biz3IRRemote' |
 | `op` | `string` | はい | 'addRemoteToMatter' |
-| `hub3DeviceId` | `string (UUID)` | はい | Hub3 デバイス UUID |
+| `hub3DeviceId` | `string (UUID)` | はい | Hub 3 デバイス UUID |
 | `irDeviceType` | `string \| number` | はい | リモコン type |
 | `cmdOn` | `string (hex)` | はい | 電源 ON コマンド文字列（コード源で最もカバー率の高い電源キーから生成） |
 | `cmdOff` | `string (hex)` | はい | 電源 OFF コマンド文字列 |
@@ -1274,21 +1193,17 @@ Hub3 が学習した赤外線データを購読。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `success` | `boolean` | 成否。失敗かつ code≠406 ならエラー表示 |
+| `success` | `boolean` | 成功したかどうか |
 | `code` | `number` | エラーコード。406 は無通知（データ無し、例：コード表にキーが無い） |
 | `message` | `string` | エラーメッセージ |
 
-::: info 補足
-ハンドラはログのみ。コールバックはメッセージ全体を受け取る。
-:::
-
 ## biz3Face3Qr {#biz3face3qr}
 
-Face3 ドアホン/顔認証デバイス：バインド済み一覧、コマンド送信（起動）、KVS 視聴資格情報または LiveKit ルームトークンの取得。
+Face3 デバイス：紐付け済みデバイスの一覧、起動、映像視聴用の資格情報の取得。
 
-### command {#biz3face3qr-command}
+### command <Badge type="warning" text="アカウントのみ" /> {#biz3face3qr-command}
 
-Face3 デバイスへコマンドを送る（汎用入口。クラウドが署名してプッシュ）。
+Face3 デバイスにコマンドを送信する。現在はデバイスの起動に使う。
 
 **リクエスト**
 
@@ -1297,7 +1212,7 @@ Face3 デバイスへコマンドを送る（汎用入口。クラウドが署�
 | `action` | `string` | はい | 固定値 'biz3Face3Qr' |
 | `op` | `string` | はい | 'command' |
 | `deviceId` | `string` | はい | デバイス UUID |
-| `cmd` | `string` | はい | 下りコマンド名（デバイス側 action）。コード中で使われる値は 'face3Wake'（デバイスを起こして WebRTC 配信開始）のみ |
+| `cmd` | `string` | はい | コマンド名。現在は `face3Wake`（デバイスを起動して映像配信を開始）のみ |
 
 ```json
 {
@@ -1313,16 +1228,16 @@ Face3 デバイスへコマンドを送る（汎用入口。クラウドが署�
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `success` | `boolean` | 成否 |
-| `code` | `any` | 結果コード（コールバックが受け取るが分岐しない） |
+| `code` | `any` | 結果コード |
 | `message` | `string` | 失敗理由の文字列 |
-| `data.deviceId` | `string` | 応答を 'op:deviceId' コールバックへ振り分けるのに使用 |
+| `data.deviceId` | `string` | デバイス UUID（リクエストと同じ） |
 | `message (failure)` | `string` | device_offline、not_bound、device_identity_rejected、device_not_signable |
 
 ::: info 補足
-本文には意図的に subUUID を含めない。クラウドは認証済み接続（face3_ws_connections[connectionId]）からユーザーを取得し、デバイスにバインド済みの人だけが操作できる。接続中のみ送信しキューに入れない。切断時は即座に {success:false, message:'ws_disconnected'} をコールバック。 コメント：デバイスは通常電源オフで休眠し、WiFi モジュールが face3Wake を受けてメイン MCU に給電後に転送するため、成功はモジュール到達のみを意味する。その後デバイスは op 'streamState' で {deviceId, state, reason} をプッシュ（例：stopped・reason 'doorbell' はドアホン切断）。
+このデバイスに紐付けられた人だけが操作できます。デバイスは普段スリープしており、成功はコマンドが届いたことだけを意味します。その後デバイスから op `streamState` で `{deviceId, state, reason}` が届きます。例えば `stopped` / `doorbell` は呼び出しの終了を表します。
 :::
 
-### list {#biz3face3qr-list}
+### list <Badge type="warning" text="アカウントのみ" /> {#biz3face3qr-list}
 
 現在のユーザーにバインドされた Face3 デバイスを一覧。
 
@@ -1347,13 +1262,9 @@ Face3 デバイスへコマンドを送る（汎用入口。クラウドが署�
 | `success` | `boolean` | 失敗時は既存一覧を保持 |
 | `data.devices` | `array of {deviceUUID, deviceName, stateInfo, ...}` | バインド済みデバイスの配列 |
 
-::: info 補足
-subUUID は送らず、クラウドが接続記録からユーザーを特定。このリクエストは切断中キューに入りうる。
-:::
+### live <Badge type="warning" text="アカウントのみ" /> {#biz3face3qr-live}
 
-### live {#biz3face3qr-live}
-
-LiveKit ルームトークンを取得（複数視聴/多者通話）。
+複数人での視聴 / 通話に使うルームの資格情報（LiveKit）を取得する。
 
 **リクエスト**
 
@@ -1376,19 +1287,19 @@ LiveKit ルームトークンを取得（複数視聴/多者通話）。
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `success` | `boolean` | 成否 |
-| `code` | `any` | 結果コード（コールバックが受け取るが分岐しない） |
+| `code` | `any` | 結果コード |
 | `message` | `string` | 失敗理由の文字列 |
-| `data.deviceId` | `string` | 応答を 'op:deviceId' コールバックへ振り分けるのに使用 |
+| `data.deviceId` | `string` | デバイス UUID（リクエストと同じ） |
 | `data.url` | `string` | LiveKit サーバー URL |
 | `data.token` | `string` | LiveKit アクセストークン。存在しなければ不可扱い |
 
 ::: info 補足
-本文には意図的に subUUID を含めない。クラウドは認証済み接続（face3_ws_connections[connectionId]）からユーザーを取得し、デバイスにバインド済みの人だけが操作できる。接続中のみ送信しキューに入れない。切断時は即座に {success:false, message:'ws_disconnected'} をコールバック。 段階的機能：not_bound / not_authenticated は即エラー、その他の失敗やタイムアウトは op 'viewer'（KVS 直結）にフォールバック。
+このデバイスに紐付けられた人だけが使用できます。取得に失敗した場合は `viewer` を使用できます。
 :::
 
-### viewer {#biz3face3qr-viewer}
+### viewer <Badge type="warning" text="アカウントのみ" /> {#biz3face3qr-viewer}
 
-視聴用一時資格情報を取得（KVS WebRTC、このデバイスのチャネル限定、15 分）。
+映像を個別に視聴するための一時的な資格情報（KVS WebRTC）を取得する。有効期間は 15 分。
 
 **リクエスト**
 
@@ -1411,16 +1322,16 @@ LiveKit ルームトークンを取得（複数視聴/多者通話）。
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `success` | `boolean` | 成否 |
-| `code` | `any` | 結果コード（コールバックが受け取るが分岐しない） |
+| `code` | `any` | 結果コード |
 | `message` | `string` | 失敗理由の文字列 |
-| `data.deviceId` | `string` | 応答を 'op:deviceId' コールバックへ振り分けるのに使用 |
+| `data.deviceId` | `string` | デバイス UUID（リクエストと同じ） |
 | `data.channelArn` | `string` | KVS シグナリングチャネル ARN |
 | `data.region` | `string` | AWS リージョン |
 | `data.clientId` | `string` | 視聴側 clientId |
 | `data.credentials` | `object {accessKeyId, secretAccessKey, sessionToken}` | AssumeRole で発行された一時資格情報 |
 | `data.iceServers` | `array` | ICE サーバー一覧 |
-| `message (failure)` | `string` | channel_not_ready（チャネル未作成、クライアントが再試行）、not_bound、invalid_device_id、not_authenticated、device_offline、device_identity_rejected、device_not_signable |
+| `message (failure)` | `string` | `channel_not_ready`（映像チャネルの準備中。しばらくして再試行）、`not_bound`、`invalid_device_id`、`not_authenticated`、`device_offline`、`device_identity_rejected`、`device_not_signable` |
 
 ::: info 補足
-本文には意図的に subUUID を含めない。クラウドは認証済み接続（face3_ws_connections[connectionId]）からユーザーを取得し、デバイスにバインド済みの人だけが操作できる。接続中のみ送信しキューに入れない。切断時は即座に {success:false, message:'ws_disconnected'} をコールバック。 前提：先にデバイスを起動して配信させる必要がある。ブラウザには長期資格情報を置かない。
+このデバイスに紐付けられた人だけが使用できます。先に `command` でデバイスを起動してください。
 :::

@@ -3,34 +3,23 @@ title: Members and Permissions
 ---
 # Members and Permissions
 
-See [WebSocket API](./bizapi.md) for the connection, message format and common response fields.
+See [WebSocket API](./bizapi.md) for how to connect and the message format. The [method list](./bizapi.md#methods) shows what every method does.
 
-**API index**
-
-| action | Operations |
-| --- | --- |
-| [`biz3GetLoginUser`](#biz3getloginuser) | - |
-| [`biz3ManageCompany`](#biz3managecompany) | [get](#biz3managecompany-get), [add](#biz3managecompany-add), [delete](#biz3managecompany-delete), [updateName](#biz3managecompany-updatename) |
-| [`biz3ManageEmployee`](#biz3manageemployee) | [get](#biz3manageemployee-get), [add](#biz3manageemployee-add), [update](#biz3manageemployee-update), [delete](#biz3manageemployee-delete), [order](#biz3manageemployee-order), [currentInfo](#biz3manageemployee-currentinfo) |
-| [`biz3ManageEmployeeGroup`](#biz3manageemployeegroup) | [getGroups](#biz3manageemployeegroup-getgroups), [add](#biz3manageemployeegroup-add), [update](#biz3manageemployeegroup-update), [deleteGroups](#biz3manageemployeegroup-deletegroups), [addBindUser](#biz3manageemployeegroup-addbinduser), [removeBindUser](#biz3manageemployeegroup-removebinduser), [getBindDeviceGroup](#biz3manageemployeegroup-getbinddevicegroup), [removeBindDeviceGroup](#biz3manageemployeegroup-removebinddevicegroup) |
-| [`biz3ManageDeviceGroup`](#biz3managedevicegroup) | [getGroups](#biz3managedevicegroup-getgroups), [add](#biz3managedevicegroup-add), [update](#biz3managedevicegroup-update), [deleteGroups](#biz3managedevicegroup-deletegroups), [addBindDevice](#biz3managedevicegroup-addbinddevice), [removeBindDevice](#biz3managedevicegroup-removebinddevice), [getBindUserGroup](#biz3managedevicegroup-getbindusergroup), [removeBindUserGroup](#biz3managedevicegroup-removebindusergroup) |
-| [`biz3ManageEmployeeDevice`](#biz3manageemployeedevice) | [add](#biz3manageemployeedevice-add), [del](#biz3manageemployeedevice-del), [get](#biz3manageemployeedevice-get), [group](#biz3manageemployeedevice-group), [updateGuestTag](#biz3manageemployeedevice-updateguesttag), [generateQRToken](#biz3manageemployeedevice-generateqrtoken), [redeemQRToken](#biz3manageemployeedevice-redeemqrtoken) |
-| [`biz3ManageRole`](#biz3managerole) | [get](#biz3managerole-get), [post](#biz3managerole-post), [delete](#biz3managerole-delete) |
-| [`biz3ManageAccessCtlAuthData`](#biz3manageaccessctlauthdata) | [getCards](#biz3manageaccessctlauthdata-getcards), [getPasscodes](#biz3manageaccessctlauthdata-getpasscodes), [getCardsByStpDevice](#biz3manageaccessctlauthdata-getcardsbystpdevice), [updateCardName](#biz3manageaccessctlauthdata-updatecardname), [updatePasscodeName](#biz3manageaccessctlauthdata-updatepasscodename), [updateCardOwner](#biz3manageaccessctlauthdata-updatecardowner), [postCards](#biz3manageaccessctlauthdata-postcards), [postPasscodes](#biz3manageaccessctlauthdata-postpasscodes), [delCards](#biz3manageaccessctlauthdata-delcards), [delPasscodes](#biz3manageaccessctlauthdata-delpasscodes), [clearCards](#biz3manageaccessctlauthdata-clearcards), [clearPasscodes](#biz3manageaccessctlauthdata-clearpasscodes) |
+Labels after a method name: <Badge type="tip" text="Account / API key" /> works with both ways of connecting; <Badge type="warning" text="Account only" /> works only when connected with an account.
 
 ## biz3GetLoginUser {#biz3getloginuser}
 
 Fetch the signed-in user's profile within a space (company) plus quotas.
 
-### `biz3GetLoginUser` {#biz3getloginuser-request}
+### `biz3GetLoginUser` <Badge type="warning" text="Account only" /> {#biz3getloginuser-request}
 
-Load the current user's customerInfo (company ID, role, accessible pages, etc.) and quotas when entering or switching a space.
+Get the current user's role, accessible pages and quotas in a space (company). There is no `op`.
 
 **Request**
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `email` | `string` | Yes | Named 'email', but callers pass either the login email, a space ID (companyID / spaceID from the URL / 'curLogin' from localStorage), or the fixed value 'ch_CandyhouseMobile' inside the app. |
+| `email` | `string` | Yes | Space (company) ID, or the login email. For the personal space, use `ch_CandyhouseMobile`. |
 
 ```json
 {
@@ -43,31 +32,27 @@ Load the current user's customerInfo (company ID, role, accessible pages, etc.) 
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `data.customerInfo` | `object` | The user's info in this space; fields read by the client are listed below. |
-| `data.customerInfo.companyID` | `string` | Space (company) ID used by almost all later requests; also saved to localStorage 'curLogin'. |
+| `data.customerInfo` | `object` | The current user's information in this space; see below. |
+| `data.customerInfo.companyID` | `string` | Space (company) ID, used by other methods. |
 | `data.customerInfo.subUUID` | `string` | Current user's UUID. |
 | `data.customerInfo.name` | `string` | Space name. |
 | `data.customerInfo.employeeEmail` | `string` | Current user's email. |
 | `data.customerInfo.employeeName` | `string` | Current user's display name. |
 | `data.customerInfo.mainEmail` | `string` | Main email (used to prevent adding yourself as a member). |
-| `data.customerInfo.tag` | `string[]` | Role names; if tag[0] is 'オーナー' (owner) or 'マネージャー' (manager) the client grants access to all pages. |
+| `data.customerInfo.tag` | `string[]` | Role names. If the first is `オーナー` (owner) or `マネージャー` (manager), all pages are accessible. |
 | `data.customerInfo.access` | `string[]` | Accessible page names (e.g. 'ユーザー', 'デバイス（ドア・認証機器）', 'カード管理', '全体履歴', '開発者向け'). |
-| `data.customerInfo.isSesameApp` | `boolean` | Whether this is a personal (Sesame App) space; if true the client adds the '開発者向け' page. |
+| `data.customerInfo.isSesameApp` | `boolean` | Whether this is a personal space. |
 | `data.customerInfo.isAnonymous` | `boolean` | Whether this is an anonymous/guest session (used in the app). |
 | `data.customerInfo.isRootUser` | `boolean` | Whether the user is the root user (used on the home page). |
 | `data.customerInfo.envId` | `string` | Environment ID (used as historyTag inside the app). |
 | `data.customerInfo.isCS` | `boolean` | Whether this is a customer-support account (controls menu items). |
-| `data.quotas` | `object` | Quotas; the client reads quotas.memberCount (member limit) and quotas.lockCount. |
-
-::: info Note
-This action has no 'op' field. After the response the client automatically sends biz3ManageCompany/get.
-:::
+| `data.quotas` | `object` | Quotas: `memberCount` for members and `lockCount` for devices. |
 
 ## biz3ManageCompany {#biz3managecompany}
 
 List, create, delete and rename spaces (companies).
 
-### get {#biz3managecompany-get}
+### get <Badge type="warning" text="Account only" /> {#biz3managecompany-get}
 
 List all spaces the current user belongs to.
 
@@ -91,15 +76,11 @@ No additional parameters.
 | `data[].companyID` | `string` | Space ID. |
 | `data[].name` | `string` | Space name. |
 | `data[].isSesameApp` | `boolean` | Whether it is a personal (Sesame App) space; decides navigation to '/' or '/biz' on switch. |
-| `data[].feeLevel` | `object` | Plan info; the client reads feeLevel.level, feeLevel.isRootUser and feeLevel.subscriptionId. |
+| `data[].feeLevel` | `object` | Plan information, including `level`, `isRootUser` and `subscriptionId`. |
 | `data[].tag` | `string[]` | User's roles in that space (in personal-space mode used to check tag[0]==='オーナー'). |
 | `data[].employeeEmail` | `string` | User's email in that space. |
 
-::: info Note
-Only sent outside the app. Whether tag/employeeEmail are always present cannot be confirmed from the code.
-:::
-
-### add {#biz3managecompany-add}
+### add <Badge type="warning" text="Account only" /> {#biz3managecompany-add}
 
 Create a new space (company).
 
@@ -128,7 +109,7 @@ Create a new space (company).
 | `success` | `boolean` | Whether the operation succeeded. |
 | `data` | `object` | The created space, appended to the space list (same shape as get's data[]). |
 
-### delete {#biz3managecompany-delete}
+### delete <Badge type="warning" text="Account only" /> {#biz3managecompany-delete}
 
 Delete the current space.
 
@@ -151,15 +132,11 @@ Delete the current space.
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
-| `message` | `string` | Error message on failure (shown to the user as-is). |
+| `message` | `string` | Error message on failure. |
 | `data.deletedCompanyId` | `string` | ID of the deleted space; removed from the list. |
-| `data.curCompanyID` | `string` | Space to switch to after deletion; the client stores it as curLogin and calls biz3GetLoginUser again. |
+| `data.curCompanyID` | `string` | ID of the space to switch to after deletion. |
 
-::: info Note
-The UI only shows the delete button to the owner (tag[0]==='オーナー').
-:::
-
-### updateName {#biz3managecompany-updatename}
+### updateName <Badge type="warning" text="Account only" /> {#biz3managecompany-updatename}
 
 Rename a space.
 
@@ -190,17 +167,13 @@ Rename a space.
 | `data.companyID` | `string` | ID of the renamed space. |
 | `data.name` | `string` | New name. |
 
-::: info Note
-Only editable by the owner in the UI.
-:::
-
 ## biz3ManageEmployee {#biz3manageemployee}
 
 Space members (contacts): list, add, update, delete, reorder, and current-user info.
 
-### get {#biz3manageemployee-get}
+### get <Badge type="tip" text="Account / API key" /> {#biz3manageemployee-get}
 
-Request the member list; members arrive in paged server-pushed 'pubEmployees' messages.
+Get the member list of the space. Data arrives page by page as `pubEmployees`.
 
 **Request**
 
@@ -220,16 +193,12 @@ Request the member list; members arrive in paged server-pushed 'pubEmployees' me
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `(op 'get' reply)` | `-` | The client reads nothing from the direct 'get' reply. |
+| `(op 'get' reply)` | `-` | The direct reply has no member data; it arrives in `pubEmployees` below. |
 | `pubEmployees: data.totalCount` | `number` | Total member count in the pushed message (op='pubEmployees'). |
-| `pubEmployees: data.data.page` | `number` | Page number; page 1 replaces the list, later pages are appended. |
+| `pubEmployees: data.data.page` | `number` | Page number, from 1. |
 | `pubEmployees: data.data.list` | `array<object>` | Member object: subUUID, employeeName, employeeEmail, tag (role names), department, phone, etc. |
 
-::: info Note
-Paged push; the client filters out members deleted within the last 10 seconds.
-:::
-
-### add {#biz3manageemployee-add}
+### add <Badge type="warning" text="Account only" /> {#biz3manageemployee-add}
 
 Add members to the space: by email/name (CSV bulk supported) or via a friend QR code.
 
@@ -268,13 +237,13 @@ Add members to the space: by email/name (CSV bulk supported) or via a friend QR 
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
-| `message` | `string` | Error message on failure (shown to the user as-is). |
+| `message` | `string` | Error message on failure. |
 
 ::: info Note
-message 'Limit Exceeded' means the member limit was reached; 'ユーザーは存在しません' (user not found) and the 'must include email and user name' message are localized. On success the client re-sends get.
+`message` is `Limit Exceeded` when the member limit is reached, and `ユーザーは存在しません` when the user does not exist.
 :::
 
-### update {#biz3manageemployee-update}
+### update <Badge type="warning" text="Account only" /> {#biz3manageemployee-update}
 
 Update a member's profile (name/department/phone), or change the current user's own nickname.
 
@@ -309,11 +278,7 @@ Update a member's profile (name/department/phone), or change the current user's 
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
 
-::: info Note
-On success the client re-sends get.
-:::
-
-### delete {#biz3manageemployee-delete}
+### delete <Badge type="warning" text="Account only" /> {#biz3manageemployee-delete}
 
 Remove members from the space.
 
@@ -343,15 +308,11 @@ Remove members from the space.
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
-| `message` | `string` | Error message on failure (shown to the user as-is). |
+| `message` | `string` | Error message on failure. |
 
-::: info Note
-The list UI does not allow selecting members whose tag[0] is 'オーナー', nor deleting yourself.
-:::
+### order <Badge type="warning" text="Account only" /> {#biz3manageemployee-order}
 
-### order {#biz3manageemployee-order}
-
-Persist the drag-and-drop order of the contact list.
+Save the order of the member list.
 
 **Request**
 
@@ -384,11 +345,7 @@ Persist the drag-and-drop order of the contact list.
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
 
-::: info Note
-On failure the client re-sends get.
-:::
-
-### currentInfo {#biz3manageemployee-currentinfo}
+### currentInfo <Badge type="warning" text="Account only" /> {#biz3manageemployee-currentinfo}
 
 Get the signed-in user's own profile (nickname, email, recent logins).
 
@@ -414,17 +371,13 @@ Get the signed-in user's own profile (nickname, email, recent logins).
 | `data.name` | `string` | Nickname. |
 | `data.email` | `string` | Email. |
 | `data.sub` | `string` | User ID (shown on the profile page). |
-| `data.recentLogins` | `string[]` | Recent logins; each entry is a JSON string that parses to an array of single-key objects, from which the client reads 'model' and 'collectedAt'. |
-
-::: info Note
-The request carries no companyID.
-:::
+| `data.recentLogins` | `string[]` | Recent logins. Each entry is a JSON string that parses to an array of single-key objects, including `model` and `collectedAt` (time). |
 
 ## biz3ManageEmployeeGroup {#biz3manageemployeegroup}
 
 Manage user groups and their bindings to device groups (group keys).
 
-### getGroups {#biz3manageemployeegroup-getgroups}
+### getGroups <Badge type="tip" text="Account / API key" /> {#biz3manageemployeegroup-getgroups}
 
 List all user groups in the space.
 
@@ -452,7 +405,7 @@ List all user groups in the space.
 | `data[].uuids` | `string[]` | subUUIDs of the group's members. |
 | `data[].deviceGroups` | `string[]` | gids of the bound device groups. |
 
-### add {#biz3manageemployeegroup-add}
+### add <Badge type="tip" text="Account / API key" /> {#biz3manageemployeegroup-add}
 
 Create a user group.
 
@@ -486,7 +439,7 @@ Create a user group.
 | --- | --- | --- |
 | `data` | `object` | The created group, appended to the group list (same shape as getGroups data[]). |
 
-### update {#biz3manageemployeegroup-update}
+### update <Badge type="tip" text="Account / API key" /> {#biz3manageemployeegroup-update}
 
 Rename a user group.
 
@@ -517,7 +470,7 @@ Rename a user group.
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
 
-### deleteGroups {#biz3manageemployeegroup-deletegroups}
+### deleteGroups <Badge type="tip" text="Account / API key" /> {#biz3manageemployeegroup-deletegroups}
 
 Delete user groups in bulk.
 
@@ -543,13 +496,13 @@ Delete user groups in bulk.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `(none)` | `-` | No fields read; the client re-sends getGroups. |
+| `success` | `boolean` | Whether it succeeded. |
 
 ::: info Note
-Note: unlike biz3ManageDeviceGroup/deleteGroups, objs here is a string array and cid is top-level.
+`objs` is an array of strings and `cid` is at the top level. The device-group `deleteGroups` uses a different format.
 :::
 
-### addBindUser {#biz3manageemployeegroup-addbinduser}
+### addBindUser <Badge type="tip" text="Account / API key" /> {#biz3manageemployeegroup-addbinduser}
 
 Add members to a user group.
 
@@ -587,11 +540,7 @@ Add members to a user group.
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
 
-::: info Note
-On success the client re-sends getGroups. How the server uses 'uuids' is not visible in the client code.
-:::
-
-### removeBindUser {#biz3manageemployeegroup-removebinduser}
+### removeBindUser <Badge type="tip" text="Account / API key" /> {#biz3manageemployeegroup-removebinduser}
 
 Remove members from a user group.
 
@@ -628,11 +577,7 @@ Remove members from a user group.
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
 
-::: info Note
-On success the client re-sends getGroups.
-:::
-
-### getBindDeviceGroup {#biz3manageemployeegroup-getbinddevicegroup}
+### getBindDeviceGroup <Badge type="tip" text="Account / API key" /> {#biz3manageemployeegroup-getbinddevicegroup}
 
 Get the device-group keys (group keys) granted to a user group.
 
@@ -661,11 +606,7 @@ Get the device-group keys (group keys) granted to a user group.
 | `data[].startTime` | `number` | Validity start (Unix seconds); empty means always available. |
 | `data[].endTime` | `number` | Validity end (Unix seconds). |
 
-::: info Note
-The request carries no cid.
-:::
-
-### removeBindDeviceGroup {#biz3manageemployeegroup-removebinddevicegroup}
+### removeBindDeviceGroup <Badge type="tip" text="Account / API key" /> {#biz3manageemployeegroup-removebinddevicegroup}
 
 Revoke a group key between a user group and a device group.
 
@@ -699,7 +640,7 @@ Revoke a group key between a user group and a device group.
 
 Manage device (door) groups and their bindings to user groups (group keys).
 
-### getGroups {#biz3managedevicegroup-getgroups}
+### getGroups <Badge type="tip" text="Account / API key" /> {#biz3managedevicegroup-getgroups}
 
 List all device groups in the space.
 
@@ -727,7 +668,7 @@ List all device groups in the space.
 | `data[].uuids` | `string[]` | deviceUUIDs in the group. |
 | `data[].employeeGroups` | `string[]` | gids of bound user groups. |
 
-### add {#biz3managedevicegroup-add}
+### add <Badge type="tip" text="Account / API key" /> {#biz3managedevicegroup-add}
 
 Create a device group.
 
@@ -759,9 +700,9 @@ Create a device group.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `(none)` | `-` | No fields read; the client re-sends getGroups. |
+| `success` | `boolean` | Whether it succeeded. |
 
-### update {#biz3managedevicegroup-update}
+### update <Badge type="tip" text="Account / API key" /> {#biz3managedevicegroup-update}
 
 Rename a device group.
 
@@ -792,7 +733,7 @@ Rename a device group.
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
 
-### deleteGroups {#biz3managedevicegroup-deletegroups}
+### deleteGroups <Badge type="tip" text="Account / API key" /> {#biz3managedevicegroup-deletegroups}
 
 Delete device groups in bulk.
 
@@ -819,13 +760,13 @@ Delete device groups in bulk.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `(none)` | `-` | No fields read; the client re-sends getGroups. |
+| `success` | `boolean` | Whether it succeeded. |
 
 ::: info Note
-Note: unlike the user-group deleteGroups, objs here are objects and cid is inside each object.
+`objs` is an array of objects and `cid` is inside each object. The user-group `deleteGroups` uses a different format.
 :::
 
-### addBindDevice {#biz3managedevicegroup-addbinddevice}
+### addBindDevice <Badge type="tip" text="Account / API key" /> {#biz3managedevicegroup-addbinddevice}
 
 Add devices to a device group.
 
@@ -863,13 +804,13 @@ Add devices to a device group.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `(none)` | `-` | No fields read; the callback re-sends getGroups. |
+| `success` | `boolean` | Whether it succeeded. |
 
 ::: info Note
-Device-object fields in items come from biz3ManageDevice and are outside this document's scope.
+Take the device objects in `items` from the response of [`biz3ManageDevice`](./bizapi_devices.md#biz3managedevice).
 :::
 
-### removeBindDevice {#biz3managedevicegroup-removebinddevice}
+### removeBindDevice <Badge type="tip" text="Account / API key" /> {#biz3managedevicegroup-removebinddevice}
 
 Remove devices from a device group.
 
@@ -905,9 +846,9 @@ Remove devices from a device group.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `(none)` | `-` | No fields read; the callback re-sends getGroups. |
+| `success` | `boolean` | Whether it succeeded. |
 
-### getBindUserGroup {#biz3managedevicegroup-getbindusergroup}
+### getBindUserGroup <Badge type="tip" text="Account / API key" /> {#biz3managedevicegroup-getbindusergroup}
 
 Get the user groups that hold group keys for a device group.
 
@@ -935,11 +876,7 @@ Get the user groups that hold group keys for a device group.
 | `data[].startTime` | `number` | Validity start (Unix seconds); empty means always available. |
 | `data[].endTime` | `number` | Validity end (Unix seconds). |
 
-::: info Note
-The request carries no cid.
-:::
-
-### removeBindUserGroup {#biz3managedevicegroup-removebindusergroup}
+### removeBindUserGroup <Badge type="tip" text="Account / API key" /> {#biz3managedevicegroup-removebindusergroup}
 
 Revoke a group key between a device group and a user group.
 
@@ -967,13 +904,13 @@ Revoke a group key between a device group and a user group.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `(none)` | `-` | No fields read; the callback re-fetches the bindings. |
+| `success` | `boolean` | Whether it succeeded. |
 
 ## biz3ManageEmployeeDevice {#biz3manageemployeedevice}
 
 Member device keys: share, revoke, list, share by group, guest-key labels and share QR codes.
 
-### add {#biz3manageemployeedevice-add}
+### add <Badge type="tip" text="Account / API key" /> {#biz3manageemployeedevice-add}
 
 Share device keys with one or more members (one item per member x device pair).
 
@@ -1023,10 +960,10 @@ Share device keys with one or more members (one item per member x device pair).
 | `success` | `boolean` | Whether the operation succeeded. |
 
 ::: info Note
-The UI only offers keyLevel=0 when the current user holds an owner key; devices held with a guest key cannot be shared. The order in the member's device list is assigned by the server; no ordering field is needed.
+Only someone who holds an owner key can share an owner key (`keyLevel` 0). Guest keys cannot be shared further.
 :::
 
-### del {#biz3manageemployeedevice-del}
+### del <Badge type="tip" text="Account / API key" /> {#biz3manageemployeedevice-del}
 
 Revoke a member's device key, or delete a guest key.
 
@@ -1054,7 +991,7 @@ Revoke a member's device key, or delete a guest key.
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
 
-### get {#biz3manageemployeedevice-get}
+### get <Badge type="tip" text="Account / API key" /> {#biz3manageemployeedevice-get}
 
 List all device keys held by a member.
 
@@ -1084,7 +1021,7 @@ List all device keys held by a member.
 | `data[].startAt` | `number` | Validity start (Unix seconds); temporary key when both startAt and endAt are set. |
 | `data[].endAt` | `number` | Validity end (Unix seconds). |
 
-### group {#biz3manageemployeedevice-group}
+### group <Badge type="tip" text="Account / API key" /> {#biz3manageemployeedevice-group}
 
 Share the keys of one or more device groups with a user group (group key).
 
@@ -1128,9 +1065,9 @@ Share the keys of one or more device groups with a user group (group key).
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `(none)` | `-` | No fields read; the callback only ends the loading state. |
+| `success` | `boolean` | Whether it succeeded. |
 
-### updateGuestTag {#biz3manageemployeedevice-updateguesttag}
+### updateGuestTag <Badge type="tip" text="Account / API key" /> {#biz3manageemployeedevice-updateguesttag}
 
 Rename (relabel) a guest key.
 
@@ -1158,7 +1095,7 @@ Rename (relabel) a guest key.
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
 
-### generateQRToken {#biz3manageemployeedevice-generateqrtoken}
+### generateQRToken <Badge type="tip" text="Account / API key" /> {#biz3manageemployeedevice-generateqrtoken}
 
 Generate a QR-code token for sharing a device key.
 
@@ -1167,7 +1104,7 @@ Generate a QR-code token for sharing a device key.
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `deviceUUID` | `string` | Yes | Device UUID. |
-| `keyLevel` | `number` | Yes | Key level: 0=owner, 1=manager, 2=guest. The UI only allows levels >= the user's own. |
+| `keyLevel` | `number` | Yes | Key level: 0=owner, 1=manager, 2=guest. It cannot be higher than your own. |
 | `guestKeyId` | `string` | No | Guest key ID when sharing an existing guest key. |
 | `name` | `string` | No | Key name when sharing an existing guest key. |
 | `isSecure` | `boolean` | No | Sent as false only when secure mode is turned off; omitted means secure. |
@@ -1186,9 +1123,9 @@ Generate a QR-code token for sharing a device key.
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
-| `data.qrToken` | `string` | QR content (a URL) rendered directly as a QR code. |
+| `data.qrToken` | `string` | Content of the QR code (a URL). |
 
-### redeemQRToken {#biz3manageemployeedevice-redeemqrtoken}
+### redeemQRToken <Badge type="warning" text="Account only" /> {#biz3manageemployeedevice-redeemqrtoken}
 
 Redeem a scanned QR-code URL on the server for the actual device-key content.
 
@@ -1211,18 +1148,18 @@ Redeem a scanned QR-code URL on the server for the actual device-key content.
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
-| `message` | `string` | Error message on failure (shown to the user as-is). |
+| `message` | `string` | Error message on failure. |
 | `data` | `string` | Redeemed URL whose 'sk' parameter is base64 device-key data (first byte = product type, followed by secretKey, public key, keyIndex, etc.). |
 
 ::: info Note
-An app-side code comment states the server now binds the device during redemption; the client only parses the model for navigation.
+The cloud adds the device to the account when the token is redeemed; you do not need to add it again.
 :::
 
 ## biz3ManageRole {#biz3managerole}
 
 Manage space roles and the pages each role may access.
 
-### get {#biz3managerole-get}
+### get <Badge type="tip" text="Account / API key" /> {#biz3managerole-get}
 
 List all roles in the space.
 
@@ -1245,17 +1182,17 @@ List all roles in the space.
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
-| `message` | `string` | Error message on failure (shown to the user as-is). |
+| `message` | `string` | Error message on failure. |
 | `data` | `array<object>` | Role list. |
 | `data[].tag` | `string` | Role name; built-in roles are 'オーナー', 'マネージャー', 'ゲスト'. |
 | `data[].access` | `string[]` | Accessible page names. |
 | `data[].companyID` | `string` | Space ID. |
 
 ::: info Note
-Built-in roles are not editable in the UI: owner and manager always get all pages, guest shows as '権限なし'.
+Owners and managers can always access all pages.
 :::
 
-### post {#biz3managerole-post}
+### post <Badge type="warning" text="Account only" /> {#biz3managerole-post}
 
 Create a role or overwrite an existing role's accessible pages.
 
@@ -1285,13 +1222,13 @@ Create a role or overwrite an existing role's accessible pages.
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
-| `message` | `string` | Error message on failure (shown to the user as-is). |
+| `message` | `string` | Error message on failure. |
 
 ::: info Note
-When editing an existing role the client sends the whole role object (tag, access, companyID) as an overwrite. On success it re-sends get.
+An existing role is overwritten entirely, so send the complete role object.
 :::
 
-### delete {#biz3managerole-delete}
+### delete <Badge type="warning" text="Account only" /> {#biz3managerole-delete}
 
 Delete a role.
 
@@ -1301,7 +1238,6 @@ Delete a role.
 | --- | --- | --- | --- |
 | `companyID` | `string` | Yes | Space ID. |
 | `tag` | `string` | Yes | Role name to delete. |
-| `access` | `string[]` | No | The rest of the role object is sent too (access, plus the client-internal isShowAdd: true). |
 
 ```json
 {
@@ -1320,19 +1256,15 @@ Delete a role.
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
-| `message` | `string` | Error message on failure (shown to the user as-is). |
-
-::: info Note
-Built-in roles cannot be deleted in the UI. On success the client re-sends get.
-:::
+| `message` | `string` | Error message on failure. |
 
 ## biz3ManageAccessCtlAuthData {#biz3manageaccessctlauthdata}
 
-Server-side data for NFC cards and passcodes on access-control devices (e.g. Sesame Touch).
+Manage card and passcode data stored in the cloud (auth devices such as Sesame Touch). To read or write the device itself, use [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro).
 
-### getCards {#biz3manageaccessctlauthdata-getcards}
+### getCards <Badge type="tip" text="Account / API key" /> {#biz3manageaccessctlauthdata-getcards}
 
-Request the NFC cards currently linked to one or more auth devices; data arrives per device in paged 'pubCardLinkedIDs' pushes.
+Get the cards currently on auth devices. Data arrives per device, page by page, as `pubCardLinkedIDs`.
 
 **Request**
 
@@ -1358,15 +1290,15 @@ Request the NFC cards currently linked to one or more auth devices; data arrives
 | `(op 'getCards' reply)` | `-` | The direct reply only marks loading as done; no fields read. |
 | `pubCardLinkedIDs: data.deviceUUID` | `string` | Auth-device UUID of the push (op='pubCardLinkedIDs'). |
 | `pubCardLinkedIDs: data.page` | `number` | Page number; 1 replaces that device's list, others append. |
-| `pubCardLinkedIDs: data.list` | `array<object>` | Card records; the client reads cardID, name, nameUUID, cardType, deviceID (auth-device UUID), subUUID (owning member). |
+| `pubCardLinkedIDs: data.list` | `array<object>` | Cards: `cardID`, `name`, `nameUUID`, `cardType`, `deviceID` (auth-device UUID), `subUUID` (owning member). |
 
 ::: info Note
-op comes from the constant AuthDataOpType.getCards = 'getCards'. The data comes from a table that clearCards/delCards wipe, so it reflects only the device's current cards.
+Deleted cards are not included; use `getCardsByStpDevice` for those.
 :::
 
-### getPasscodes {#biz3manageaccessctlauthdata-getpasscodes}
+### getPasscodes <Badge type="tip" text="Account / API key" /> {#biz3manageaccessctlauthdata-getpasscodes}
 
-Request the passcodes currently linked to auth devices; data arrives per device in paged 'pubPasscodeLinkedIDs' pushes.
+Get the passcodes currently on auth devices. Data arrives per device, page by page, as `pubPasscodeLinkedIDs`.
 
 **Request**
 
@@ -1392,15 +1324,11 @@ Request the passcodes currently linked to auth devices; data arrives per device 
 | `(op 'getPasscodes' reply)` | `-` | The direct reply only marks loading as done. |
 | `pubPasscodeLinkedIDs: data.deviceUUID` | `string` | Auth-device UUID of the push. |
 | `pubPasscodeLinkedIDs: data.page` | `number` | Page number; 1 replaces, others append. |
-| `pubPasscodeLinkedIDs: data.list` | `array<object>` | Passcode records; the client reads passwordID, name, nameUUID, passwordType, deviceID (auth-device UUID). |
+| `pubPasscodeLinkedIDs: data.list` | `array<object>` | Passcodes: `passwordID`, `name`, `nameUUID`, `passwordType`, `deviceID` (auth-device UUID). |
 
-::: info Note
-op comes from the constant AuthDataOpType.getPasscodes = 'getPasscodes'.
-:::
+### getCardsByStpDevice <Badge type="tip" text="Account / API key" /> {#biz3manageaccessctlauthdata-getcardsbystpdevice}
 
-### getCardsByStpDevice {#biz3manageaccessctlauthdata-getcardsbystpdevice}
-
-Page through every card ever registered on an auth device (including deleted history), used for export.
+Get every card ever registered on an auth device, including deleted ones, page by page.
 
 **Request**
 
@@ -1428,18 +1356,18 @@ Page through every card ever registered on an auth device (including deleted his
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
-| `message` | `string` | Error message on failure (shown to the user as-is). |
+| `message` | `string` | Error message on failure. |
 | `data.list` | `array<object>` | Card records; the export reads cardID, cardNameUUID, name and timestamp. |
 | `data.lastKey` | `string\|null` | Opaque cursor; empty means no more pages. |
-| `data.total` | `number` | Total (documented in a code comment; not read by the client). |
+| `data.total` | `number` | Total number. |
 
 ::: info Note
-op comes from AuthDataOpType.getCardsByStpDevice. Data comes from an append-only history table, deduplicated by cardID on the server; the client pages at most 100 times with a 30 s timeout per page.
+Each card is returned once (deduplicated by `cardID`).
 :::
 
-### updateCardName {#biz3manageaccessctlauthdata-updatecardname}
+### updateCardName <Badge type="warning" text="Account only" /> {#biz3manageaccessctlauthdata-updatecardname}
 
-Register or update a card's name (also used to save a newly read card to the server).
+Set a card's name.
 
 **Request**
 
@@ -1449,7 +1377,7 @@ Register or update a card's name (also used to save a newly read card to the ser
 | `obj.cardID` | `string` | Yes | Card ID (hex string). |
 | `obj.name` | `string` | Yes | Card name. |
 | `obj.cardNameUUID` | `string` | Yes | Card name UUID (UUID v4). |
-| `obj.timestamp` | `number` | Yes | Client timestamp (milliseconds). |
+| `obj.timestamp` | `number` | Yes | Current time in milliseconds. |
 | `obj.cardType` | `string` | Yes | Card type (may be an empty string). |
 | `obj.stpDeviceUUID` | `string` | Yes | Auth-device UUID. |
 | `obj.ownerSubUUID` | `string` | No | Owning member UUID (included in the new-card flow). |
@@ -1474,15 +1402,15 @@ Register or update a card's name (also used to save a newly read card to the ser
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
-| `reqContext` | `object` | Echo of the request obj; the client uses reqContext.stpDeviceUUID, cardID, name and cardNameUUID to update its local list. |
+| `reqContext` | `object` | The `obj` of the request, returned as is. |
 
 ::: info Note
-If the existing nameUUID is not a UUID v4, the client first sends an IoT command to the auth device (topic 'stp&lt;deviceUUID>cmd') to write a new UUID, and sends this request only after the device confirms (15 s timeout).
+If the existing `nameUUID` is not a UUID v4, first write a new UUID to the device with command 107 of [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro).
 :::
 
-### updatePasscodeName {#biz3manageaccessctlauthdata-updatepasscodename}
+### updatePasscodeName <Badge type="warning" text="Account only" /> {#biz3manageaccessctlauthdata-updatepasscodename}
 
-Register or update a passcode's name.
+Set a passcode's name.
 
 **Request**
 
@@ -1492,7 +1420,7 @@ Register or update a passcode's name.
 | `obj.keyBoardPassCode` | `string` | Yes | Passcode ID (each digit encoded as two hex chars, e.g. 123 -> '010203'). |
 | `obj.name` | `string` | Yes | Passcode name. |
 | `obj.keyBoardPassCodeNameUUID` | `string` | Yes | Passcode name UUID (UUID v4). |
-| `obj.timestamp` | `number` | Yes | Client timestamp (milliseconds). |
+| `obj.timestamp` | `number` | Yes | Current time in milliseconds. |
 | `obj.type` | `string` | Yes | Passcode type (may be empty). |
 | `obj.stpDeviceUUID` | `string` | Yes | Auth-device UUID. |
 
@@ -1516,13 +1444,13 @@ Register or update a passcode's name.
 | Field | Type | Description |
 | --- | --- | --- |
 | `success` | `boolean` | Whether the operation succeeded. |
-| `reqContext` | `object` | Echo of the request obj; the client uses reqContext.stpDeviceUUID, keyBoardPassCode, name and keyBoardPassCodeNameUUID to update its list. |
+| `reqContext` | `object` | The `obj` of the request, returned as is. |
 
 ::: info Note
-If the existing nameUUID is not a UUID v4, the client first sends an IoT command to the auth device (topic 'stp&lt;deviceUUID>cmd') to write a new UUID, and sends this request only after the device confirms (15 s timeout).
+If the existing `nameUUID` is not a UUID v4, first write a new UUID to the device with command 123 of [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro).
 :::
 
-### updateCardOwner {#biz3manageaccessctlauthdata-updatecardowner}
+### updateCardOwner <Badge type="warning" text="Account only" /> {#biz3manageaccessctlauthdata-updatecardowner}
 
 Set or clear the member who owns a card.
 
@@ -1532,7 +1460,7 @@ Set or clear the member who owns a card.
 | --- | --- | --- | --- |
 | `obj` | `object` | Yes | Parameters (the new-card flow sends the same full object as updateCardName). |
 | `obj.cardID` | `string` | Yes | Card ID. |
-| `obj.ownerSubUUID` | `string` | Yes | Owning member UUID; empty string clears it. The key must be present or the client sends nothing. |
+| `obj.ownerSubUUID` | `string` | Yes | `subUUID` of the owning member; an empty string clears it. |
 
 ```json
 {
@@ -1550,11 +1478,11 @@ Set or clear the member who owns a card.
 | Field | Type | Description |
 | --- | --- | --- |
 | `reqContext.cardID` | `string` | Echoed card ID. |
-| `reqContext.ownerSubUUID` | `string` | Echoed owner UUID; the client updates the card's subUUID on every device. |
+| `reqContext.ownerSubUUID` | `string` | `subUUID` of the owning member, same as in the request. |
 
-### postCards {#biz3manageaccessctlauthdata-postcards}
+### postCards <Badge type="tip" text="Account / API key" /> {#biz3manageaccessctlauthdata-postcards}
 
-After a bulk (CSV) card import, save the list of cards written to the device to the server.
+Save cards already written to the device to the cloud.
 
 **Request**
 
@@ -1564,7 +1492,7 @@ After a bulk (CSV) card import, save the list of cards written to the device to 
 | `list` | `array<object>` | Yes | Card list (must not be empty). |
 | `list[].cardID` | `string` | Yes | Card ID (hex). |
 | `list[].name` | `string` | Yes | Card name (CSV 'カード名'/name column). |
-| `list[].nameUUID` | `string` | Yes | Name UUID freshly generated by the client (lowercase, hyphenated). |
+| `list[].nameUUID` | `string` | Yes | UUID of the name, generated by the caller (lowercase, hyphenated). |
 | `list[].cardType` | `string` | Yes | Card type, default '02'. |
 | `list[].memberID` | `string` | No | Member subUUID matched from the CSV 'ユーザー' column. |
 
@@ -1588,15 +1516,15 @@ After a bulk (CSV) card import, save the list of cards written to the device to 
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `(none)` | `-` | Triggers the callback; the client only logs it. |
+| `success` | `boolean` | Whether it succeeded. |
 
 ::: info Note
-The client first writes the cards to the device via IoT and sends this request only after that succeeds.
+First write to the device with command 140 / 182 of [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro), then call this once it succeeds.
 :::
 
-### postPasscodes {#biz3manageaccessctlauthdata-postpasscodes}
+### postPasscodes <Badge type="tip" text="Account / API key" /> {#biz3manageaccessctlauthdata-postpasscodes}
 
-After a bulk (CSV) passcode import, save the passcodes written to the device to the server.
+Save passcodes already written to the device to the cloud.
 
 **Request**
 
@@ -1606,7 +1534,7 @@ After a bulk (CSV) passcode import, save the passcodes written to the device to 
 | `list` | `array<object>` | Yes | Passcode list (must not be empty). |
 | `list[].passwordID` | `string` | Yes | Passcode ID (each digit as two hex chars, uppercase). |
 | `list[].name` | `string` | Yes | Passcode name (CSV '暗証番号名' column). |
-| `list[].nameUUID` | `string` | Yes | Name UUID freshly generated by the client (lowercase, hyphenated). |
+| `list[].nameUUID` | `string` | Yes | UUID of the name, generated by the caller (lowercase, hyphenated). |
 
 ```json
 {
@@ -1627,15 +1555,15 @@ After a bulk (CSV) passcode import, save the passcodes written to the device to 
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `(none)` | `-` | Triggers the callback; the client only logs it. |
+| `success` | `boolean` | Whether it succeeded. |
 
 ::: info Note
-The client first writes the passcodes to the device via IoT and sends this request only after that.
+First write to the device with command 138 / 184 of [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro), then call this once it succeeds.
 :::
 
-### delCards {#biz3manageaccessctlauthdata-delcards}
+### delCards <Badge type="tip" text="Account / API key" /> {#biz3manageaccessctlauthdata-delcards}
 
-After the device confirms card deletion, delete the card links on the server.
+Delete the cloud data for cards already deleted on the device.
 
 **Request**
 
@@ -1660,11 +1588,11 @@ After the device confirms card deletion, delete the card links on the server.
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `(none)` | `-` | The client does not handle the response. |
+| `success` | `boolean` | Whether it succeeded. |
 
-### delPasscodes {#biz3manageaccessctlauthdata-delpasscodes}
+### delPasscodes <Badge type="tip" text="Account / API key" /> {#biz3manageaccessctlauthdata-delpasscodes}
 
-After the device confirms passcode deletion, delete the passcode links on the server.
+Delete the cloud data for passcodes already deleted on the device.
 
 **Request**
 
@@ -1689,11 +1617,11 @@ After the device confirms passcode deletion, delete the passcode links on the se
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `(none)` | `-` | The client has no handler branch for this op. |
+| `success` | `boolean` | Whether it succeeded. |
 
-### clearCards {#biz3manageaccessctlauthdata-clearcards}
+### clearCards <Badge type="tip" text="Account / API key" /> {#biz3manageaccessctlauthdata-clearcards}
 
-Clear an auth device's card links on the server (the client then re-reads the cards from the device via IoT).
+Clear an auth device's card data in the cloud, before reading it from the device again.
 
 **Request**
 
@@ -1716,15 +1644,15 @@ Clear an auth device's card links on the server (the client then re-reads the ca
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `(none)` | `-` | Triggers the callback; no fields read. |
+| `success` | `boolean` | Whether it succeeded. |
 
 ::: info Note
-Only called when the device is online over Wi-Fi.
+Only the cloud data is cleared; the device keeps its own. Then use command 109 of [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) to make the device report again. The device must be online.
 :::
 
-### clearPasscodes {#biz3manageaccessctlauthdata-clearpasscodes}
+### clearPasscodes <Badge type="tip" text="Account / API key" /> {#biz3manageaccessctlauthdata-clearpasscodes}
 
-Clear an auth device's passcode links on the server (the client then re-reads via IoT).
+Clear an auth device's passcode data in the cloud, before reading it from the device again.
 
 **Request**
 
@@ -1747,8 +1675,8 @@ Clear an auth device's passcode links on the server (the client then re-reads vi
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `(none)` | `-` | Triggers the callback; no fields read. |
+| `success` | `boolean` | Whether it succeeded. |
 
 ::: info Note
-Only called when the device is online over Wi-Fi.
+Only the cloud data is cleared; the device keeps its own. Then use command 125 of [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) to make the device report again. The device must be online.
 :::

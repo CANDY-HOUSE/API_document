@@ -3,34 +3,23 @@ title: メンバーと権限
 ---
 # メンバーと権限
 
-接続方法、メッセージ形式、共通のレスポンスフィールドは [WebSocket API](./bizapi.md) を参照してください。
+接続方法とメッセージ形式は [WebSocket API](./bizapi.md) を参照してください。すべてのメソッドの内容は[メソッド一覧](./bizapi.md#methods)にあります。
 
-**API 目次**
-
-| action | 操作 |
-| --- | --- |
-| [`biz3GetLoginUser`](#biz3getloginuser) | - |
-| [`biz3ManageCompany`](#biz3managecompany) | [get](#biz3managecompany-get)、[add](#biz3managecompany-add)、[delete](#biz3managecompany-delete)、[updateName](#biz3managecompany-updatename) |
-| [`biz3ManageEmployee`](#biz3manageemployee) | [get](#biz3manageemployee-get)、[add](#biz3manageemployee-add)、[update](#biz3manageemployee-update)、[delete](#biz3manageemployee-delete)、[order](#biz3manageemployee-order)、[currentInfo](#biz3manageemployee-currentinfo) |
-| [`biz3ManageEmployeeGroup`](#biz3manageemployeegroup) | [getGroups](#biz3manageemployeegroup-getgroups)、[add](#biz3manageemployeegroup-add)、[update](#biz3manageemployeegroup-update)、[deleteGroups](#biz3manageemployeegroup-deletegroups)、[addBindUser](#biz3manageemployeegroup-addbinduser)、[removeBindUser](#biz3manageemployeegroup-removebinduser)、[getBindDeviceGroup](#biz3manageemployeegroup-getbinddevicegroup)、[removeBindDeviceGroup](#biz3manageemployeegroup-removebinddevicegroup) |
-| [`biz3ManageDeviceGroup`](#biz3managedevicegroup) | [getGroups](#biz3managedevicegroup-getgroups)、[add](#biz3managedevicegroup-add)、[update](#biz3managedevicegroup-update)、[deleteGroups](#biz3managedevicegroup-deletegroups)、[addBindDevice](#biz3managedevicegroup-addbinddevice)、[removeBindDevice](#biz3managedevicegroup-removebinddevice)、[getBindUserGroup](#biz3managedevicegroup-getbindusergroup)、[removeBindUserGroup](#biz3managedevicegroup-removebindusergroup) |
-| [`biz3ManageEmployeeDevice`](#biz3manageemployeedevice) | [add](#biz3manageemployeedevice-add)、[del](#biz3manageemployeedevice-del)、[get](#biz3manageemployeedevice-get)、[group](#biz3manageemployeedevice-group)、[updateGuestTag](#biz3manageemployeedevice-updateguesttag)、[generateQRToken](#biz3manageemployeedevice-generateqrtoken)、[redeemQRToken](#biz3manageemployeedevice-redeemqrtoken) |
-| [`biz3ManageRole`](#biz3managerole) | [get](#biz3managerole-get)、[post](#biz3managerole-post)、[delete](#biz3managerole-delete) |
-| [`biz3ManageAccessCtlAuthData`](#biz3manageaccessctlauthdata) | [getCards](#biz3manageaccessctlauthdata-getcards)、[getPasscodes](#biz3manageaccessctlauthdata-getpasscodes)、[getCardsByStpDevice](#biz3manageaccessctlauthdata-getcardsbystpdevice)、[updateCardName](#biz3manageaccessctlauthdata-updatecardname)、[updatePasscodeName](#biz3manageaccessctlauthdata-updatepasscodename)、[updateCardOwner](#biz3manageaccessctlauthdata-updatecardowner)、[postCards](#biz3manageaccessctlauthdata-postcards)、[postPasscodes](#biz3manageaccessctlauthdata-postpasscodes)、[delCards](#biz3manageaccessctlauthdata-delcards)、[delPasscodes](#biz3manageaccessctlauthdata-delpasscodes)、[clearCards](#biz3manageaccessctlauthdata-clearcards)、[clearPasscodes](#biz3manageaccessctlauthdata-clearpasscodes) |
+メソッド名の後の表示：<Badge type="tip" text="アカウント / API キー" /> はどちらの接続方法でも使えます。<Badge type="warning" text="アカウントのみ" /> はアカウントでの接続でのみ使えます。
 
 ## biz3GetLoginUser {#biz3getloginuser}
 
 ログインユーザーの指定スペース（会社）における情報とクォータを取得する。
 
-### `biz3GetLoginUser` {#biz3getloginuser-request}
+### `biz3GetLoginUser` <Badge type="warning" text="アカウントのみ" /> {#biz3getloginuser-request}
 
-スペースへの入室・切替時に、現在ユーザーの customerInfo（会社 ID・ロール・閲覧可能ページ等）とクォータを取得する。
+あるスペース（会社）における現在のユーザーのロール、閲覧可能ページ、上限を取得する。`op` はない。
 
 **リクエスト**
 
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
-| `email` | `string` | はい | 名前は email だが、実際にはログインメール、スペース ID（companyID / URL の spaceID / localStorage の curLogin）、またはアプリ内固定値 'ch_CandyhouseMobile' のいずれかが渡される。 |
+| `email` | `string` | はい | スペース（会社）ID、またはサインインに使うメールアドレス。個人スペースでは `ch_CandyhouseMobile`。 |
 
 ```json
 {
@@ -43,31 +32,27 @@ title: メンバーと権限
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `data.customerInfo` | `object` | このスペースでのユーザー情報。クライアントが読むフィールドは以下。 |
-| `data.customerInfo.companyID` | `string` | スペース（会社）ID。以降ほぼ全リクエストで使用し、localStorage 'curLogin' にも保存される。 |
+| `data.customerInfo` | `object` | このスペースでの現在のユーザーの情報。以下を参照。 |
+| `data.customerInfo.companyID` | `string` | スペース（会社）ID。ほかのメソッドで使う。 |
 | `data.customerInfo.subUUID` | `string` | 現在ユーザーの UUID。 |
 | `data.customerInfo.name` | `string` | スペース名。 |
 | `data.customerInfo.employeeEmail` | `string` | 現在ユーザーのメールアドレス。 |
 | `data.customerInfo.employeeName` | `string` | 現在ユーザーの表示名。 |
 | `data.customerInfo.mainEmail` | `string` | メインメール（自分自身をメンバー追加しないためのチェックに使用）。 |
-| `data.customerInfo.tag` | `string[]` | ロール名の配列。tag[0] が 'オーナー' または 'マネージャー' の場合、クライアントは全ページの閲覧権限を付与する。 |
+| `data.customerInfo.tag` | `string[]` | ロール名。最初の要素が `オーナー` または `マネージャー` の場合は全ページを閲覧できる。 |
 | `data.customerInfo.access` | `string[]` | 閲覧可能ページ名の一覧（例: 'ユーザー'、'デバイス（ドア・認証機器）'、'カード管理'、'全体履歴'、'開発者向け'）。 |
-| `data.customerInfo.isSesameApp` | `boolean` | 個人（Sesame App）スペースかどうか。true の場合 '開発者向け' ページが追加される。 |
+| `data.customerInfo.isSesameApp` | `boolean` | 個人スペースかどうか。 |
 | `data.customerInfo.isAnonymous` | `boolean` | 匿名／ゲストセッションかどうか（アプリ内で使用）。 |
 | `data.customerInfo.isRootUser` | `boolean` | ルートユーザーかどうか（ホーム画面で使用）。 |
 | `data.customerInfo.envId` | `string` | 環境 ID（アプリ内で historyTag として使用）。 |
 | `data.customerInfo.isCS` | `boolean` | カスタマーサポート用アカウントかどうか（メニュー表示制御）。 |
-| `data.quotas` | `object` | クォータ。クライアントは quotas.memberCount（メンバー上限）と quotas.lockCount を読む。 |
-
-::: info 補足
-この action には op フィールドがない。応答受信後、クライアントは自動で biz3ManageCompany/get を送信する。
-:::
+| `data.quotas` | `object` | 上限。`memberCount` はメンバー数、`lockCount` はデバイス数。 |
 
 ## biz3ManageCompany {#biz3managecompany}
 
 スペース（会社）の一覧取得・作成・削除・名称変更。
 
-### get {#biz3managecompany-get}
+### get <Badge type="warning" text="アカウントのみ" /> {#biz3managecompany-get}
 
 現在ユーザーが所属する全スペースを取得する。
 
@@ -91,15 +76,11 @@ title: メンバーと権限
 | `data[].companyID` | `string` | スペース ID。 |
 | `data[].name` | `string` | スペース名。 |
 | `data[].isSesameApp` | `boolean` | 個人（Sesame App）スペースか。切替時の遷移先（'/' か '/biz'）を決める。 |
-| `data[].feeLevel` | `object` | プラン情報。feeLevel.level・feeLevel.isRootUser・feeLevel.subscriptionId を読む。 |
+| `data[].feeLevel` | `object` | プラン情報。`level`、`isRootUser`、`subscriptionId` を含む。 |
 | `data[].tag` | `string[]` | そのスペースでのロール（個人スペースモードで tag[0]==='オーナー' 判定に使用）。 |
 | `data[].employeeEmail` | `string` | そのスペースでのユーザーメール。 |
 
-::: info 補足
-アプリ外でのみ送信。tag / employeeEmail が常に存在するかはコードから確認できない。
-:::
-
-### add {#biz3managecompany-add}
+### add <Badge type="warning" text="アカウントのみ" /> {#biz3managecompany-add}
 
 新しいスペース（会社）を作成する。
 
@@ -128,7 +109,7 @@ title: メンバーと権限
 | `success` | `boolean` | 処理が成功したかどうか。 |
 | `data` | `object` | 作成されたスペース。一覧に追加される（get の data[] と同形）。 |
 
-### delete {#biz3managecompany-delete}
+### delete <Badge type="warning" text="アカウントのみ" /> {#biz3managecompany-delete}
 
 現在のスペースを削除する。
 
@@ -151,15 +132,11 @@ title: メンバーと権限
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
-| `message` | `string` | 失敗時のエラーメッセージ（そのまま表示される）。 |
+| `message` | `string` | 失敗時のエラーメッセージ。 |
 | `data.deletedCompanyId` | `string` | 削除されたスペース ID。一覧から除去される。 |
-| `data.curCompanyID` | `string` | 削除後に切り替えるスペース ID。curLogin に保存し biz3GetLoginUser を再実行する。 |
+| `data.curCompanyID` | `string` | 削除後に切り替えるスペースの ID。 |
 
-::: info 補足
-UI では削除ボタンはオーナー（tag[0]==='オーナー'）のみに表示。
-:::
-
-### updateName {#biz3managecompany-updatename}
+### updateName <Badge type="warning" text="アカウントのみ" /> {#biz3managecompany-updatename}
 
 スペース名を変更する。
 
@@ -190,17 +167,13 @@ UI では削除ボタンはオーナー（tag[0]==='オーナー'）のみに表
 | `data.companyID` | `string` | 名称変更されたスペース ID。 |
 | `data.name` | `string` | 新しい名称。 |
 
-::: info 補足
-UI ではオーナーのみ編集可能。
-:::
-
 ## biz3ManageEmployee {#biz3manageemployee}
 
 スペースメンバー（連絡先）の取得・追加・更新・削除・並べ替えと現在ユーザー情報。
 
-### get {#biz3manageemployee-get}
+### get <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployee-get}
 
-メンバー一覧を要求する。一覧はサーバープッシュの 'pubEmployees' メッセージでページ単位に届く。
+スペースのメンバー一覧を取得する。データは `pubEmployees` でページ単位に届く。
 
 **リクエスト**
 
@@ -220,16 +193,12 @@ UI ではオーナーのみ編集可能。
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `(op 'get' reply)` | `-` | op 'get' の直接応答からクライアントは何も読まない。 |
+| `(op 'get' reply)` | `-` | 直接の応答にメンバーのデータはなく、以下の `pubEmployees` で届く。 |
 | `pubEmployees: data.totalCount` | `number` | プッシュメッセージ（op='pubEmployees'）内のメンバー総数。 |
-| `pubEmployees: data.data.page` | `number` | ページ番号。1 の場合は一覧を置き換え、それ以外は追加。 |
+| `pubEmployees: data.data.page` | `number` | ページ番号（1 から）。 |
 | `pubEmployees: data.data.list` | `array<object>` | メンバーオブジェクト: subUUID、employeeName、employeeEmail、tag（ロール名配列）、department、phone など。 |
 
-::: info 補足
-ページ単位のプッシュ。直近 10 秒以内に削除したメンバーはクライアント側で除外される。
-:::
-
-### add {#biz3manageemployee-add}
+### add <Badge type="warning" text="アカウントのみ" /> {#biz3manageemployee-add}
 
 スペースにメンバーを追加する。メール／名前指定（CSV 一括可）またはフレンド QR コード経由。
 
@@ -268,13 +237,13 @@ UI ではオーナーのみ編集可能。
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
-| `message` | `string` | 失敗時のエラーメッセージ（そのまま表示される）。 |
+| `message` | `string` | 失敗時のエラーメッセージ。 |
 
 ::: info 補足
-message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザーは存在しません' と「メールアドレスとユーザー名必須」のメッセージはローカライズされる。成功後 get を再送する。
+`message` が `Limit Exceeded` の場合はメンバー数の上限超過、`ユーザーは存在しません` の場合はユーザーが存在しないことを表します。
 :::
 
-### update {#biz3manageemployee-update}
+### update <Badge type="warning" text="アカウントのみ" /> {#biz3manageemployee-update}
 
 メンバー情報（名前／所属／電話）を更新、または自分のニックネームを変更する。
 
@@ -309,11 +278,7 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
 
-::: info 補足
-成功後 get を再送する。
-:::
-
-### delete {#biz3manageemployee-delete}
+### delete <Badge type="warning" text="アカウントのみ" /> {#biz3manageemployee-delete}
 
 スペースからメンバーを削除する。
 
@@ -343,15 +308,11 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
-| `message` | `string` | 失敗時のエラーメッセージ（そのまま表示される）。 |
+| `message` | `string` | 失敗時のエラーメッセージ。 |
 
-::: info 補足
-一覧 UI では tag[0]==='オーナー' のメンバーは選択不可、自分自身も削除不可。
-:::
+### order <Badge type="warning" text="アカウントのみ" /> {#biz3manageemployee-order}
 
-### order {#biz3manageemployee-order}
-
-連絡先一覧のドラッグ並べ替え順を保存する。
+メンバー一覧の並び順を保存する。
 
 **リクエスト**
 
@@ -384,11 +345,7 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
 
-::: info 補足
-失敗時は get を再送する。
-:::
-
-### currentInfo {#biz3manageemployee-currentinfo}
+### currentInfo <Badge type="warning" text="アカウントのみ" /> {#biz3manageemployee-currentinfo}
 
 ログインユーザー自身のプロフィール（ニックネーム・メール・最近のログイン）を取得する。
 
@@ -414,17 +371,13 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 | `data.name` | `string` | ニックネーム。 |
 | `data.email` | `string` | メールアドレス。 |
 | `data.sub` | `string` | ユーザー ID（プロフィール画面に表示）。 |
-| `data.recentLogins` | `string[]` | 最近のログイン記録。各要素は JSON 文字列で、単一キーオブジェクトの配列にパースされ、'model' と 'collectedAt' を読む。 |
-
-::: info 補足
-リクエストに companyID は含まれない。
-:::
+| `data.recentLogins` | `string[]` | 最近のログイン記録。各要素は JSON 文字列で、解析すると単一キーのオブジェクトの配列になり、`model`（機種）と `collectedAt`（日時）を含む。 |
 
 ## biz3ManageEmployeeGroup {#biz3manageemployeegroup}
 
 ユーザーグループの管理と、デバイスグループ（グループ鍵）との紐付け。
 
-### getGroups {#biz3manageemployeegroup-getgroups}
+### getGroups <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployeegroup-getgroups}
 
 スペース内の全ユーザーグループを取得する。
 
@@ -452,7 +405,7 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 | `data[].uuids` | `string[]` | グループメンバーの subUUID 一覧。 |
 | `data[].deviceGroups` | `string[]` | 紐付いたデバイスグループの gid 一覧。 |
 
-### add {#biz3manageemployeegroup-add}
+### add <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployeegroup-add}
 
 ユーザーグループを作成する。
 
@@ -486,7 +439,7 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 | --- | --- | --- |
 | `data` | `object` | 作成されたグループ。一覧に追加される（getGroups の data[] と同形）。 |
 
-### update {#biz3manageemployeegroup-update}
+### update <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployeegroup-update}
 
 ユーザーグループ名を変更する。
 
@@ -517,7 +470,7 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
 
-### deleteGroups {#biz3manageemployeegroup-deletegroups}
+### deleteGroups <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployeegroup-deletegroups}
 
 ユーザーグループを一括削除する。
 
@@ -543,13 +496,13 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `(none)` | `-` | フィールドは読まず、getGroups を再送する。 |
+| `success` | `boolean` | 成功したかどうか。 |
 
 ::: info 補足
-注意: biz3ManageDeviceGroup/deleteGroups と異なり、objs は文字列配列で cid はトップレベル。
+`objs` は文字列の配列で、`cid` は最上位に置きます。デバイスグループの `deleteGroups` とは形式が異なります。
 :::
 
-### addBindUser {#biz3manageemployeegroup-addbinduser}
+### addBindUser <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployeegroup-addbinduser}
 
 ユーザーグループにメンバーを追加する。
 
@@ -587,11 +540,7 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
 
-::: info 補足
-成功後 getGroups を再送する。サーバーが uuids をどう使うかはクライアントコードからは不明。
-:::
-
-### removeBindUser {#biz3manageemployeegroup-removebinduser}
+### removeBindUser <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployeegroup-removebinduser}
 
 ユーザーグループからメンバーを外す。
 
@@ -628,11 +577,7 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
 
-::: info 補足
-成功後 getGroups を再送する。
-:::
-
-### getBindDeviceGroup {#biz3manageemployeegroup-getbinddevicegroup}
+### getBindDeviceGroup <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployeegroup-getbinddevicegroup}
 
 ユーザーグループに付与されたデバイスグループ鍵（グループ鍵）を取得する。
 
@@ -661,11 +606,7 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 | `data[].startTime` | `number` | 有効期間開始（Unix 秒）。空なら常時利用。 |
 | `data[].endTime` | `number` | 有効期間終了（Unix 秒）。 |
 
-::: info 補足
-リクエストに cid は含まれない。
-:::
-
-### removeBindDeviceGroup {#biz3manageemployeegroup-removebinddevicegroup}
+### removeBindDeviceGroup <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployeegroup-removebinddevicegroup}
 
 ユーザーグループとデバイスグループ間のグループ鍵を解除する。
 
@@ -699,7 +640,7 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 
 デバイス（ドア）グループの管理と、ユーザーグループ（グループ鍵）との紐付け。
 
-### getGroups {#biz3managedevicegroup-getgroups}
+### getGroups <Badge type="tip" text="アカウント / API キー" /> {#biz3managedevicegroup-getgroups}
 
 スペース内の全デバイスグループを取得する。
 
@@ -727,7 +668,7 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 | `data[].uuids` | `string[]` | グループ内デバイスの deviceUUID 一覧。 |
 | `data[].employeeGroups` | `string[]` | 紐付いたユーザーグループの gid 一覧。 |
 
-### add {#biz3managedevicegroup-add}
+### add <Badge type="tip" text="アカウント / API キー" /> {#biz3managedevicegroup-add}
 
 デバイスグループを作成する。
 
@@ -759,9 +700,9 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `(none)` | `-` | フィールドは読まず、getGroups を再送する。 |
+| `success` | `boolean` | 成功したかどうか。 |
 
-### update {#biz3managedevicegroup-update}
+### update <Badge type="tip" text="アカウント / API キー" /> {#biz3managedevicegroup-update}
 
 デバイスグループ名を変更する。
 
@@ -792,7 +733,7 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
 
-### deleteGroups {#biz3managedevicegroup-deletegroups}
+### deleteGroups <Badge type="tip" text="アカウント / API キー" /> {#biz3managedevicegroup-deletegroups}
 
 デバイスグループを一括削除する。
 
@@ -819,13 +760,13 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `(none)` | `-` | フィールドは読まず、getGroups を再送する。 |
+| `success` | `boolean` | 成功したかどうか。 |
 
 ::: info 補足
-注意: ユーザーグループの deleteGroups と異なり、objs はオブジェクト配列で cid は各要素内。
+`objs` はオブジェクトの配列で、`cid` は各オブジェクトの中に置きます。ユーザーグループの `deleteGroups` とは形式が異なります。
 :::
 
-### addBindDevice {#biz3managedevicegroup-addbinddevice}
+### addBindDevice <Badge type="tip" text="アカウント / API キー" /> {#biz3managedevicegroup-addbinddevice}
 
 デバイスグループにデバイスを追加する。
 
@@ -863,13 +804,13 @@ message が 'Limit Exceeded' の場合はメンバー上限超過。'ユーザ�
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `(none)` | `-` | フィールドは読まず、コールバックで getGroups を再送する。 |
+| `success` | `boolean` | 成功したかどうか。 |
 
 ::: info 補足
-items のデバイスオブジェクトのフィールドは biz3ManageDevice の応答に由来し、本書の範囲外。
+`items` のデバイスオブジェクトには [`biz3ManageDevice`](./bizapi_devices.md#biz3managedevice) の返却値を使います。
 :::
 
-### removeBindDevice {#biz3managedevicegroup-removebinddevice}
+### removeBindDevice <Badge type="tip" text="アカウント / API キー" /> {#biz3managedevicegroup-removebinddevice}
 
 デバイスグループからデバイスを外す。
 
@@ -905,9 +846,9 @@ items のデバイスオブジェクトのフィールドは biz3ManageDevice �
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `(none)` | `-` | フィールドは読まず、コールバックで getGroups を再送する。 |
+| `success` | `boolean` | 成功したかどうか。 |
 
-### getBindUserGroup {#biz3managedevicegroup-getbindusergroup}
+### getBindUserGroup <Badge type="tip" text="アカウント / API キー" /> {#biz3managedevicegroup-getbindusergroup}
 
 デバイスグループのグループ鍵を持つユーザーグループを取得する。
 
@@ -935,11 +876,7 @@ items のデバイスオブジェクトのフィールドは biz3ManageDevice �
 | `data[].startTime` | `number` | 有効期間開始（Unix 秒）。空なら常時利用。 |
 | `data[].endTime` | `number` | 有効期間終了（Unix 秒）。 |
 
-::: info 補足
-リクエストに cid は含まれない。
-:::
-
-### removeBindUserGroup {#biz3managedevicegroup-removebindusergroup}
+### removeBindUserGroup <Badge type="tip" text="アカウント / API キー" /> {#biz3managedevicegroup-removebindusergroup}
 
 デバイスグループとユーザーグループ間のグループ鍵を解除する。
 
@@ -967,13 +904,13 @@ items のデバイスオブジェクトのフィールドは biz3ManageDevice �
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `(none)` | `-` | フィールドは読まず、コールバックで紐付け一覧を再取得する。 |
+| `success` | `boolean` | 成功したかどうか。 |
 
 ## biz3ManageEmployeeDevice {#biz3manageemployeedevice}
 
 メンバーのデバイス鍵: 共有・取消・取得・グループ単位共有・ゲスト鍵ラベル・共有 QR コード。
 
-### add {#biz3manageemployeedevice-add}
+### add <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployeedevice-add}
 
 デバイス鍵を 1 人以上のメンバーに共有する（メンバー×デバイスの組ごとに 1 要素）。
 
@@ -1023,10 +960,10 @@ items のデバイスオブジェクトのフィールドは biz3ManageDevice �
 | `success` | `boolean` | 処理が成功したかどうか。 |
 
 ::: info 補足
-UI では自分がオーナー鍵を持つ場合のみ keyLevel=0 を選択可能。ゲスト鍵のデバイスは共有不可。デバイス一覧での並び順はサーバーが割り当てるため、並び順のフィールドは不要です。
+オーナー鍵（`keyLevel` が 0）を共有できるのは、オーナー鍵を持つ人だけです。ゲスト鍵は共有できません。
 :::
 
-### del {#biz3manageemployeedevice-del}
+### del <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployeedevice-del}
 
 メンバーのデバイス鍵を取り消す、またはゲスト鍵を削除する。
 
@@ -1054,7 +991,7 @@ UI では自分がオーナー鍵を持つ場合のみ keyLevel=0 を選択可�
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
 
-### get {#biz3manageemployeedevice-get}
+### get <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployeedevice-get}
 
 メンバーが持つ全デバイス鍵を取得する。
 
@@ -1084,7 +1021,7 @@ UI では自分がオーナー鍵を持つ場合のみ keyLevel=0 を選択可�
 | `data[].startAt` | `number` | 有効期間開始（Unix 秒）。endAt と共に値があれば一時鍵。 |
 | `data[].endAt` | `number` | 有効期間終了（Unix 秒）。 |
 
-### group {#biz3manageemployeedevice-group}
+### group <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployeedevice-group}
 
 1 つ以上のデバイスグループの鍵をユーザーグループに共有する（グループ鍵）。
 
@@ -1128,9 +1065,9 @@ UI では自分がオーナー鍵を持つ場合のみ keyLevel=0 を選択可�
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `(none)` | `-` | フィールドは読まず、コールバックでローディングを終了するのみ。 |
+| `success` | `boolean` | 成功したかどうか。 |
 
-### updateGuestTag {#biz3manageemployeedevice-updateguesttag}
+### updateGuestTag <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployeedevice-updateguesttag}
 
 ゲスト鍵の表示名（タグ）を変更する。
 
@@ -1158,7 +1095,7 @@ UI では自分がオーナー鍵を持つ場合のみ keyLevel=0 を選択可�
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
 
-### generateQRToken {#biz3manageemployeedevice-generateqrtoken}
+### generateQRToken <Badge type="tip" text="アカウント / API キー" /> {#biz3manageemployeedevice-generateqrtoken}
 
 デバイス鍵共有用の QR コードトークンを生成する。
 
@@ -1167,7 +1104,7 @@ UI では自分がオーナー鍵を持つ場合のみ keyLevel=0 を選択可�
 | フィールド | 型 | 必須 | 説明 |
 | --- | --- | --- | --- |
 | `deviceUUID` | `string` | はい | デバイス UUID。 |
-| `keyLevel` | `number` | はい | 鍵レベル: 0=オーナー、1=マネージャー、2=ゲスト。UI では自分のレベル以上のみ選択可。 |
+| `keyLevel` | `number` | はい | 鍵レベル：0=オーナー、1=マネージャー、2=ゲスト。自分より上のレベルは指定できない。 |
 | `guestKeyId` | `string` | いいえ | 既存ゲスト鍵を共有する場合のゲスト鍵 ID。 |
 | `name` | `string` | いいえ | 既存ゲスト鍵を共有する場合の鍵名。 |
 | `isSecure` | `boolean` | いいえ | セキュアモードを無効にする場合のみ false を送る。省略時はセキュア。 |
@@ -1186,9 +1123,9 @@ UI では自分がオーナー鍵を持つ場合のみ keyLevel=0 を選択可�
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
-| `data.qrToken` | `string` | QR コードの内容（URL）。そのまま QR コードとして描画される。 |
+| `data.qrToken` | `string` | QR コードの内容（URL）。 |
 
-### redeemQRToken {#biz3manageemployeedevice-redeemqrtoken}
+### redeemQRToken <Badge type="warning" text="アカウントのみ" /> {#biz3manageemployeedevice-redeemqrtoken}
 
 読み取った QR コード URL をサーバーで引き換え、実際のデバイス鍵情報を得る。
 
@@ -1211,18 +1148,18 @@ UI では自分がオーナー鍵を持つ場合のみ keyLevel=0 を選択可�
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
-| `message` | `string` | 失敗時のエラーメッセージ（そのまま表示される）。 |
+| `message` | `string` | 失敗時のエラーメッセージ。 |
 | `data` | `string` | 引き換え後の URL。'sk' パラメータは base64 のデバイス鍵データ（先頭バイトが製品種別、続いて secretKey・公開鍵・keyIndex など）。 |
 
 ::: info 補足
-アプリ側コードのコメントによると、引き換え時にサーバーがデバイスを紐付け、クライアントは遷移用に機種を解析するのみ。
+引き換え時にクラウドがデバイスをアカウントに追加するため、改めて追加する必要はありません。
 :::
 
 ## biz3ManageRole {#biz3managerole}
 
 スペースのロールと、ロールごとの閲覧可能ページの管理。
 
-### get {#biz3managerole-get}
+### get <Badge type="tip" text="アカウント / API キー" /> {#biz3managerole-get}
 
 スペース内の全ロールを取得する。
 
@@ -1245,17 +1182,17 @@ UI では自分がオーナー鍵を持つ場合のみ keyLevel=0 を選択可�
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
-| `message` | `string` | 失敗時のエラーメッセージ（そのまま表示される）。 |
+| `message` | `string` | 失敗時のエラーメッセージ。 |
 | `data` | `array<object>` | ロール一覧。 |
 | `data[].tag` | `string` | ロール名。組込みロールは 'オーナー'・'マネージャー'・'ゲスト'。 |
 | `data[].access` | `string[]` | 閲覧可能ページ名の一覧。 |
 | `data[].companyID` | `string` | スペース ID。 |
 
 ::: info 補足
-組込みロールは UI で編集不可。オーナーとマネージャーは全ページ、ゲストは '権限なし'。
+オーナーとマネージャーは常にすべてのページを閲覧できます。
 :::
 
-### post {#biz3managerole-post}
+### post <Badge type="warning" text="アカウントのみ" /> {#biz3managerole-post}
 
 ロールを作成、または既存ロールの閲覧可能ページを上書きする。
 
@@ -1285,13 +1222,13 @@ UI では自分がオーナー鍵を持つ場合のみ keyLevel=0 を選択可�
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
-| `message` | `string` | 失敗時のエラーメッセージ（そのまま表示される）。 |
+| `message` | `string` | 失敗時のエラーメッセージ。 |
 
 ::: info 補足
-既存ロール編集時はロールオブジェクト全体（tag・access・companyID）を上書きとして送る。成功後 get を再送する。
+既存のロールは丸ごと上書きされるため、ロールオブジェクト全体を送信してください。
 :::
 
-### delete {#biz3managerole-delete}
+### delete <Badge type="warning" text="アカウントのみ" /> {#biz3managerole-delete}
 
 ロールを削除する。
 
@@ -1301,7 +1238,6 @@ UI では自分がオーナー鍵を持つ場合のみ keyLevel=0 を選択可�
 | --- | --- | --- | --- |
 | `companyID` | `string` | はい | スペース ID。 |
 | `tag` | `string` | はい | 削除するロール名。 |
-| `access` | `string[]` | いいえ | ロールオブジェクトの他フィールドも送られる（access と、クライアント内部用の isShowAdd: true）。 |
 
 ```json
 {
@@ -1320,19 +1256,15 @@ UI では自分がオーナー鍵を持つ場合のみ keyLevel=0 を選択可�
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
-| `message` | `string` | 失敗時のエラーメッセージ（そのまま表示される）。 |
-
-::: info 補足
-組込みロールは UI で削除不可。成功後 get を再送する。
-:::
+| `message` | `string` | 失敗時のエラーメッセージ。 |
 
 ## biz3ManageAccessCtlAuthData {#biz3manageaccessctlauthdata}
 
-認証機器（Sesame Touch など）の NFC カードと暗証番号のサーバー側データ管理。
+クラウドに保存されたカードと暗証番号のデータを管理する（Sesame Touch などの認証機器）。機器本体の読み書きには [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) を使う。
 
-### getCards {#biz3manageaccessctlauthdata-getcards}
+### getCards <Badge type="tip" text="アカウント / API キー" /> {#biz3manageaccessctlauthdata-getcards}
 
-1 台以上の認証機器に現在紐付く NFC カードを要求する。データは機器ごとにページ単位の 'pubCardLinkedIDs' プッシュで届く。
+認証機器の現在のカードを取得する。データは `pubCardLinkedIDs` で機器ごとにページ単位で届く。
 
 **リクエスト**
 
@@ -1358,15 +1290,15 @@ UI では自分がオーナー鍵を持つ場合のみ keyLevel=0 を選択可�
 | `(op 'getCards' reply)` | `-` | 直接応答はロード完了の目印のみで、フィールドは読まない。 |
 | `pubCardLinkedIDs: data.deviceUUID` | `string` | プッシュ（op='pubCardLinkedIDs'）の認証機器 UUID。 |
 | `pubCardLinkedIDs: data.page` | `number` | ページ番号。1 はその機器の一覧を置換、それ以外は追加。 |
-| `pubCardLinkedIDs: data.list` | `array<object>` | カードレコード。cardID・name・nameUUID・cardType・deviceID（認証機器 UUID）・subUUID（所有メンバー）を読む。 |
+| `pubCardLinkedIDs: data.list` | `array<object>` | カード：`cardID`、`name` 名前、`nameUUID`、`cardType` 種類、`deviceID` 認証機器の UUID、`subUUID` 所有メンバー。 |
 
 ::: info 補足
-op は定数 AuthDataOpType.getCards = 'getCards'。データは clearCards / delCards で消えるテーブル由来で、機器の現在のカードのみを示す。
+削除済みのカードは含まれません。必要な場合は `getCardsByStpDevice` を使ってください。
 :::
 
-### getPasscodes {#biz3manageaccessctlauthdata-getpasscodes}
+### getPasscodes <Badge type="tip" text="アカウント / API キー" /> {#biz3manageaccessctlauthdata-getpasscodes}
 
-認証機器に現在紐付く暗証番号を要求する。データは機器ごとにページ単位の 'pubPasscodeLinkedIDs' プッシュで届く。
+認証機器の現在の暗証番号を取得する。データは `pubPasscodeLinkedIDs` で機器ごとにページ単位で届く。
 
 **リクエスト**
 
@@ -1392,15 +1324,11 @@ op は定数 AuthDataOpType.getCards = 'getCards'。データは clearCards / de
 | `(op 'getPasscodes' reply)` | `-` | 直接応答はロード完了の目印のみ。 |
 | `pubPasscodeLinkedIDs: data.deviceUUID` | `string` | プッシュの認証機器 UUID。 |
 | `pubPasscodeLinkedIDs: data.page` | `number` | ページ番号。1 は置換、それ以外は追加。 |
-| `pubPasscodeLinkedIDs: data.list` | `array<object>` | 暗証番号レコード。passwordID・name・nameUUID・passwordType・deviceID（認証機器 UUID）を読む。 |
+| `pubPasscodeLinkedIDs: data.list` | `array<object>` | 暗証番号：`passwordID`、`name` 名前、`nameUUID`、`passwordType` 種類、`deviceID` 認証機器の UUID。 |
 
-::: info 補足
-op は定数 AuthDataOpType.getPasscodes = 'getPasscodes'。
-:::
+### getCardsByStpDevice <Badge type="tip" text="アカウント / API キー" /> {#biz3manageaccessctlauthdata-getcardsbystpdevice}
 
-### getCardsByStpDevice {#biz3manageaccessctlauthdata-getcardsbystpdevice}
-
-認証機器にこれまで登録された全カード（削除済み履歴を含む）をページ単位で取得する。エクスポート用。
+認証機器に登録されたことのあるすべてのカードを、削除済みも含めてページ単位で取得する。
 
 **リクエスト**
 
@@ -1428,18 +1356,18 @@ op は定数 AuthDataOpType.getPasscodes = 'getPasscodes'。
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
-| `message` | `string` | 失敗時のエラーメッセージ（そのまま表示される）。 |
+| `message` | `string` | 失敗時のエラーメッセージ。 |
 | `data.list` | `array<object>` | カードレコード。エクスポートで cardID・cardNameUUID・name・timestamp を読む。 |
 | `data.lastKey` | `string\|null` | 不透明カーソル。空なら取得完了。 |
-| `data.total` | `number` | 総数（コードコメントに記載、クライアントは読まない）。 |
+| `data.total` | `number` | 総数。 |
 
 ::: info 補足
-op は定数 AuthDataOpType.getCardsByStpDevice。データは追記のみの履歴テーブル由来で、サーバーが cardID で重複除去済み。クライアントは最大 100 ページ、1 ページ 30 秒タイムアウト。
+同じカードは 1 回だけ返されます（`cardID` で重複を除去）。
 :::
 
-### updateCardName {#biz3manageaccessctlauthdata-updatecardname}
+### updateCardName <Badge type="warning" text="アカウントのみ" /> {#biz3manageaccessctlauthdata-updatecardname}
 
-カード名を登録・更新する（新たに読み取ったカードのサーバー保存にも使用）。
+カードの名前を設定する。
 
 **リクエスト**
 
@@ -1449,7 +1377,7 @@ op は定数 AuthDataOpType.getCardsByStpDevice。データは追記のみの履
 | `obj.cardID` | `string` | はい | カード ID（16 進文字列）。 |
 | `obj.name` | `string` | はい | カード名。 |
 | `obj.cardNameUUID` | `string` | はい | カード名 UUID（UUID v4）。 |
-| `obj.timestamp` | `number` | はい | クライアントのタイムスタンプ（ミリ秒）。 |
+| `obj.timestamp` | `number` | はい | 現在時刻（ミリ秒）。 |
 | `obj.cardType` | `string` | はい | カード種別（空文字の場合あり）。 |
 | `obj.stpDeviceUUID` | `string` | はい | 認証機器 UUID。 |
 | `obj.ownerSubUUID` | `string` | いいえ | 所有メンバー UUID（新規カード登録フローで付与）。 |
@@ -1474,15 +1402,15 @@ op は定数 AuthDataOpType.getCardsByStpDevice。データは追記のみの履
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
-| `reqContext` | `object` | リクエスト obj のエコー。reqContext.stpDeviceUUID・cardID・name・cardNameUUID でローカル一覧を更新する。 |
+| `reqContext` | `object` | リクエストの `obj` がそのまま返る。 |
 
 ::: info 補足
-既存の nameUUID が UUID v4 でない場合、クライアントはまず IoT（topic 'stp&lt;deviceUUID>cmd'）で認証機器に新しい UUID を書き込み、機器の確認後に本リクエストを送る（15 秒タイムアウト）。
+既存の `nameUUID` が UUID v4 でない場合は、先に [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) のコマンド 107 で新しい UUID を機器に書き込んでから呼び出してください。
 :::
 
-### updatePasscodeName {#biz3manageaccessctlauthdata-updatepasscodename}
+### updatePasscodeName <Badge type="warning" text="アカウントのみ" /> {#biz3manageaccessctlauthdata-updatepasscodename}
 
-暗証番号名を登録・更新する。
+暗証番号の名前を設定する。
 
 **リクエスト**
 
@@ -1492,7 +1420,7 @@ op は定数 AuthDataOpType.getCardsByStpDevice。データは追記のみの履
 | `obj.keyBoardPassCode` | `string` | はい | 暗証番号 ID（各桁を 2 桁の 16 進に変換。例 123 -> '010203'）。 |
 | `obj.name` | `string` | はい | 暗証番号名。 |
 | `obj.keyBoardPassCodeNameUUID` | `string` | はい | 暗証番号名 UUID（UUID v4）。 |
-| `obj.timestamp` | `number` | はい | クライアントのタイムスタンプ（ミリ秒）。 |
+| `obj.timestamp` | `number` | はい | 現在時刻（ミリ秒）。 |
 | `obj.type` | `string` | はい | 暗証番号種別（空文字の場合あり）。 |
 | `obj.stpDeviceUUID` | `string` | はい | 認証機器 UUID。 |
 
@@ -1516,13 +1444,13 @@ op は定数 AuthDataOpType.getCardsByStpDevice。データは追記のみの履
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `success` | `boolean` | 処理が成功したかどうか。 |
-| `reqContext` | `object` | リクエスト obj のエコー。reqContext.stpDeviceUUID・keyBoardPassCode・name・keyBoardPassCodeNameUUID で一覧を更新する。 |
+| `reqContext` | `object` | リクエストの `obj` がそのまま返る。 |
 
 ::: info 補足
-既存の nameUUID が UUID v4 でない場合、クライアントはまず IoT（topic 'stp&lt;deviceUUID>cmd'）で認証機器に新しい UUID を書き込み、機器の確認後に本リクエストを送る（15 秒タイムアウト）。
+既存の `nameUUID` が UUID v4 でない場合は、先に [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) のコマンド 123 で新しい UUID を機器に書き込んでから呼び出してください。
 :::
 
-### updateCardOwner {#biz3manageaccessctlauthdata-updatecardowner}
+### updateCardOwner <Badge type="warning" text="アカウントのみ" /> {#biz3manageaccessctlauthdata-updatecardowner}
 
 カードの所有メンバーを設定・解除する。
 
@@ -1532,7 +1460,7 @@ op は定数 AuthDataOpType.getCardsByStpDevice。データは追記のみの履
 | --- | --- | --- | --- |
 | `obj` | `object` | はい | パラメータ（新規カード登録フローでは updateCardName と同じ完全なオブジェクトを送る）。 |
 | `obj.cardID` | `string` | はい | カード ID。 |
-| `obj.ownerSubUUID` | `string` | はい | 所有メンバー UUID。空文字で解除。このキーがないとクライアントは送信しない。 |
+| `obj.ownerSubUUID` | `string` | はい | 所有メンバーの `subUUID`。空文字列は解除を表す。 |
 
 ```json
 {
@@ -1550,11 +1478,11 @@ op は定数 AuthDataOpType.getCardsByStpDevice。データは追記のみの履
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
 | `reqContext.cardID` | `string` | エコーされたカード ID。 |
-| `reqContext.ownerSubUUID` | `string` | エコーされた所有者 UUID。全機器上の該当カードの subUUID を更新する。 |
+| `reqContext.ownerSubUUID` | `string` | 所有メンバーの `subUUID`（リクエストと同じ）。 |
 
-### postCards {#biz3manageaccessctlauthdata-postcards}
+### postCards <Badge type="tip" text="アカウント / API キー" /> {#biz3manageaccessctlauthdata-postcards}
 
-CSV 一括取込後、機器に書き込んだカード一覧をサーバーに保存する。
+機器に書き込み済みのカードをクラウドに保存する。
 
 **リクエスト**
 
@@ -1564,7 +1492,7 @@ CSV 一括取込後、機器に書き込んだカード一覧をサーバーに�
 | `list` | `array<object>` | はい | カード一覧（空不可）。 |
 | `list[].cardID` | `string` | はい | カード ID（16 進）。 |
 | `list[].name` | `string` | はい | カード名（CSV の 'カード名' / name 列）。 |
-| `list[].nameUUID` | `string` | はい | クライアントが新規生成した名前 UUID（小文字・ハイフン付き）。 |
+| `list[].nameUUID` | `string` | はい | 名前の UUID。呼び出し側で生成する（小文字、ハイフン付き）。 |
 | `list[].cardType` | `string` | はい | カード種別。既定 '02'。 |
 | `list[].memberID` | `string` | いいえ | CSV の 'ユーザー' 列に一致したメンバー subUUID。 |
 
@@ -1588,15 +1516,15 @@ CSV 一括取込後、機器に書き込んだカード一覧をサーバーに�
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `(none)` | `-` | コールバックが呼ばれるが、ログ出力のみでフィールドは読まない。 |
+| `success` | `boolean` | 成功したかどうか。 |
 
 ::: info 補足
-クライアントはまず IoT で機器にカードを書き込み、成功後に本リクエストを送る。
+先に [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) のコマンド 140 / 182 で機器に書き込み、成功してから呼び出してください。
 :::
 
-### postPasscodes {#biz3manageaccessctlauthdata-postpasscodes}
+### postPasscodes <Badge type="tip" text="アカウント / API キー" /> {#biz3manageaccessctlauthdata-postpasscodes}
 
-CSV 一括取込後、機器に書き込んだ暗証番号一覧をサーバーに保存する。
+機器に書き込み済みの暗証番号をクラウドに保存する。
 
 **リクエスト**
 
@@ -1606,7 +1534,7 @@ CSV 一括取込後、機器に書き込んだ暗証番号一覧をサーバー�
 | `list` | `array<object>` | はい | 暗証番号一覧（空不可）。 |
 | `list[].passwordID` | `string` | はい | 暗証番号 ID（各桁を 2 桁 16 進、大文字）。 |
 | `list[].name` | `string` | はい | 暗証番号名（CSV の '暗証番号名' 列）。 |
-| `list[].nameUUID` | `string` | はい | クライアントが新規生成した名前 UUID（小文字・ハイフン付き）。 |
+| `list[].nameUUID` | `string` | はい | 名前の UUID。呼び出し側で生成する（小文字、ハイフン付き）。 |
 
 ```json
 {
@@ -1627,15 +1555,15 @@ CSV 一括取込後、機器に書き込んだ暗証番号一覧をサーバー�
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `(none)` | `-` | コールバックが呼ばれるが、ログ出力のみ。 |
+| `success` | `boolean` | 成功したかどうか。 |
 
 ::: info 補足
-クライアントはまず IoT で機器に暗証番号を書き込み、その後に本リクエストを送る。
+先に [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) のコマンド 138 / 184 で機器に書き込み、成功してから呼び出してください。
 :::
 
-### delCards {#biz3manageaccessctlauthdata-delcards}
+### delCards <Badge type="tip" text="アカウント / API キー" /> {#biz3manageaccessctlauthdata-delcards}
 
-機器がカード削除を確認した後、サーバー側のカード紐付けを削除する。
+機器でカードを削除した後、クラウド側の対応するデータを削除する。
 
 **リクエスト**
 
@@ -1660,11 +1588,11 @@ CSV 一括取込後、機器に書き込んだ暗証番号一覧をサーバー�
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `(none)` | `-` | クライアントは応答を処理しない。 |
+| `success` | `boolean` | 成功したかどうか。 |
 
-### delPasscodes {#biz3manageaccessctlauthdata-delpasscodes}
+### delPasscodes <Badge type="tip" text="アカウント / API キー" /> {#biz3manageaccessctlauthdata-delpasscodes}
 
-機器が暗証番号削除を確認した後、サーバー側の紐付けを削除する。
+機器で暗証番号を削除した後、クラウド側の対応するデータを削除する。
 
 **リクエスト**
 
@@ -1689,11 +1617,11 @@ CSV 一括取込後、機器に書き込んだ暗証番号一覧をサーバー�
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `(none)` | `-` | クライアントにこの op の応答処理はない。 |
+| `success` | `boolean` | 成功したかどうか。 |
 
-### clearCards {#biz3manageaccessctlauthdata-clearcards}
+### clearCards <Badge type="tip" text="アカウント / API キー" /> {#biz3manageaccessctlauthdata-clearcards}
 
-認証機器のカード紐付けをサーバー側で全消去する（その後 IoT で機器から再取得）。
+クラウドに保存された認証機器のカードデータをすべて消去する。機器から読み直すときに使う。
 
 **リクエスト**
 
@@ -1716,15 +1644,15 @@ CSV 一括取込後、機器に書き込んだ暗証番号一覧をサーバー�
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `(none)` | `-` | コールバックが呼ばれるが、フィールドは読まない。 |
+| `success` | `boolean` | 成功したかどうか。 |
 
 ::: info 補足
-機器が Wi-Fi オンラインの場合のみ呼ばれる。
+消去されるのはクラウドのデータだけで、機器のデータは変わりません。その後 [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) のコマンド 109 で機器に再報告させます。機器がオンラインである必要があります。
 :::
 
-### clearPasscodes {#biz3manageaccessctlauthdata-clearpasscodes}
+### clearPasscodes <Badge type="tip" text="アカウント / API キー" /> {#biz3manageaccessctlauthdata-clearpasscodes}
 
-認証機器の暗証番号紐付けをサーバー側で全消去する（その後 IoT で再取得）。
+クラウドに保存された認証機器の暗証番号データをすべて消去する。機器から読み直すときに使う。
 
 **リクエスト**
 
@@ -1747,8 +1675,8 @@ CSV 一括取込後、機器に書き込んだ暗証番号一覧をサーバー�
 
 | フィールド | 型 | 説明 |
 | --- | --- | --- |
-| `(none)` | `-` | コールバックが呼ばれるが、フィールドは読まない。 |
+| `success` | `boolean` | 成功したかどうか。 |
 
 ::: info 補足
-機器が Wi-Fi オンラインの場合のみ呼ばれる。
+消去されるのはクラウドのデータだけで、機器のデータは変わりません。その後 [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) のコマンド 125 で機器に再報告させます。機器がオンラインである必要があります。
 :::

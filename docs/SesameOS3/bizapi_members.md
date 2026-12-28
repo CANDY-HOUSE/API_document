@@ -3,34 +3,23 @@ title: 成员与权限
 ---
 # 成员与权限
 
-连接方式、消息格式与通用响应字段见 [WebSocket API](./bizapi.md)。
+先看 [WebSocket API](./bizapi.md) 了解连接方式和消息格式。全部方法的用途见[方法一览](./bizapi.md#methods)。
 
-**接口目录**
-
-| action | 操作 |
-| --- | --- |
-| [`biz3GetLoginUser`](#biz3getloginuser) | - |
-| [`biz3ManageCompany`](#biz3managecompany) | [get](#biz3managecompany-get)、[add](#biz3managecompany-add)、[delete](#biz3managecompany-delete)、[updateName](#biz3managecompany-updatename) |
-| [`biz3ManageEmployee`](#biz3manageemployee) | [get](#biz3manageemployee-get)、[add](#biz3manageemployee-add)、[update](#biz3manageemployee-update)、[delete](#biz3manageemployee-delete)、[order](#biz3manageemployee-order)、[currentInfo](#biz3manageemployee-currentinfo) |
-| [`biz3ManageEmployeeGroup`](#biz3manageemployeegroup) | [getGroups](#biz3manageemployeegroup-getgroups)、[add](#biz3manageemployeegroup-add)、[update](#biz3manageemployeegroup-update)、[deleteGroups](#biz3manageemployeegroup-deletegroups)、[addBindUser](#biz3manageemployeegroup-addbinduser)、[removeBindUser](#biz3manageemployeegroup-removebinduser)、[getBindDeviceGroup](#biz3manageemployeegroup-getbinddevicegroup)、[removeBindDeviceGroup](#biz3manageemployeegroup-removebinddevicegroup) |
-| [`biz3ManageDeviceGroup`](#biz3managedevicegroup) | [getGroups](#biz3managedevicegroup-getgroups)、[add](#biz3managedevicegroup-add)、[update](#biz3managedevicegroup-update)、[deleteGroups](#biz3managedevicegroup-deletegroups)、[addBindDevice](#biz3managedevicegroup-addbinddevice)、[removeBindDevice](#biz3managedevicegroup-removebinddevice)、[getBindUserGroup](#biz3managedevicegroup-getbindusergroup)、[removeBindUserGroup](#biz3managedevicegroup-removebindusergroup) |
-| [`biz3ManageEmployeeDevice`](#biz3manageemployeedevice) | [add](#biz3manageemployeedevice-add)、[del](#biz3manageemployeedevice-del)、[get](#biz3manageemployeedevice-get)、[group](#biz3manageemployeedevice-group)、[updateGuestTag](#biz3manageemployeedevice-updateguesttag)、[generateQRToken](#biz3manageemployeedevice-generateqrtoken)、[redeemQRToken](#biz3manageemployeedevice-redeemqrtoken) |
-| [`biz3ManageRole`](#biz3managerole) | [get](#biz3managerole-get)、[post](#biz3managerole-post)、[delete](#biz3managerole-delete) |
-| [`biz3ManageAccessCtlAuthData`](#biz3manageaccessctlauthdata) | [getCards](#biz3manageaccessctlauthdata-getcards)、[getPasscodes](#biz3manageaccessctlauthdata-getpasscodes)、[getCardsByStpDevice](#biz3manageaccessctlauthdata-getcardsbystpdevice)、[updateCardName](#biz3manageaccessctlauthdata-updatecardname)、[updatePasscodeName](#biz3manageaccessctlauthdata-updatepasscodename)、[updateCardOwner](#biz3manageaccessctlauthdata-updatecardowner)、[postCards](#biz3manageaccessctlauthdata-postcards)、[postPasscodes](#biz3manageaccessctlauthdata-postpasscodes)、[delCards](#biz3manageaccessctlauthdata-delcards)、[delPasscodes](#biz3manageaccessctlauthdata-delpasscodes)、[clearCards](#biz3manageaccessctlauthdata-clearcards)、[clearPasscodes](#biz3manageaccessctlauthdata-clearpasscodes) |
+方法名后的标记：<Badge type="tip" text="账号 / API Key" /> 两种连接方式都能用，<Badge type="warning" text="仅账号" /> 只能用账号登录的连接。
 
 ## biz3GetLoginUser {#biz3getloginuser}
 
 获取当前登录用户在指定空间（公司）中的身份信息与配额。
 
-### `biz3GetLoginUser` {#biz3getloginuser-request}
+### `biz3GetLoginUser` <Badge type="warning" text="仅账号" /> {#biz3getloginuser-request}
 
-切换/进入空间时获取当前用户的 customerInfo（公司 ID、角色、可访问页面等）和配额。
+获取当前用户在某个空间（公司）中的角色、可访问页面和配额。没有 `op`。
 
 **请求**
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `email` | `string` | 是 | 名称为 email，但实际传入的值可能是：登录邮箱、空间 ID（companyID / URL 中的 spaceID / localStorage 的 curLogin）或 App 内固定值 'ch_CandyhouseMobile'。 |
+| `email` | `string` | 是 | 空间（公司）ID，或登录邮箱。个人空间填 `ch_CandyhouseMobile`。 |
 
 ```json
 {
@@ -43,31 +32,27 @@ title: 成员与权限
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `data.customerInfo` | `object` | 当前用户在该空间的信息，前端读取的字段见下。 |
-| `data.customerInfo.companyID` | `string` | 空间（公司）ID，之后几乎所有请求都会带上它；同时写入 localStorage 'curLogin'。 |
+| `data.customerInfo` | `object` | 当前用户在该空间的信息，见下。 |
+| `data.customerInfo.companyID` | `string` | 空间（公司）ID，其他方法会用到。 |
 | `data.customerInfo.subUUID` | `string` | 当前用户的用户 UUID。 |
 | `data.customerInfo.name` | `string` | 空间名称。 |
 | `data.customerInfo.employeeEmail` | `string` | 当前用户邮箱。 |
 | `data.customerInfo.employeeName` | `string` | 当前用户名称。 |
 | `data.customerInfo.mainEmail` | `string` | 主邮箱（添加成员时用于防止添加自己）。 |
-| `data.customerInfo.tag` | `string[]` | 角色名数组；tag[0] 为 'オーナー'（所有者）或 'マネージャー'（管理者）时前端授予全部页面权限。 |
+| `data.customerInfo.tag` | `string[]` | 角色名。第一项为 `オーナー`（所有者）或 `マネージャー`（管理者）时可以访问全部页面。 |
 | `data.customerInfo.access` | `string[]` | 可访问页面名列表（如 'ユーザー'、'デバイス（ドア・認証機器）'、'カード管理'、'全体履歴'、'開発者向け'）。 |
-| `data.customerInfo.isSesameApp` | `boolean` | 是否为个人（Sesame App）空间；为 true 时前端追加 '開発者向け' 页面权限。 |
+| `data.customerInfo.isSesameApp` | `boolean` | 是否为个人空间。 |
 | `data.customerInfo.isAnonymous` | `boolean` | 是否为匿名/访客会话（App 内使用）。 |
 | `data.customerInfo.isRootUser` | `boolean` | 是否为根用户（首页显示用）。 |
 | `data.customerInfo.envId` | `string` | 环境 ID（App 内作为 historyTag 使用）。 |
 | `data.customerInfo.isCS` | `boolean` | 是否为客服账号（控制菜单显示）。 |
-| `data.quotas` | `object` | 配额；前端读取 quotas.memberCount（成员上限）和 quotas.lockCount。 |
-
-::: info 说明
-此 action 没有 op 字段。收到响应后前端会自动发送 biz3ManageCompany/get。
-:::
+| `data.quotas` | `object` | 配额。`memberCount` 为成员上限，`lockCount` 为设备上限。 |
 
 ## biz3ManageCompany {#biz3managecompany}
 
 空间（公司）的列表、创建、删除与改名。
 
-### get {#biz3managecompany-get}
+### get <Badge type="warning" text="仅账号" /> {#biz3managecompany-get}
 
 获取当前用户所属的全部空间列表。
 
@@ -91,15 +76,11 @@ title: 成员与权限
 | `data[].companyID` | `string` | 空间 ID。 |
 | `data[].name` | `string` | 空间名称。 |
 | `data[].isSesameApp` | `boolean` | 是否为个人（Sesame App）空间；切换时决定跳转到 '/' 还是 '/biz'。 |
-| `data[].feeLevel` | `object` | 套餐信息；前端读取 feeLevel.level、feeLevel.isRootUser、feeLevel.subscriptionId。 |
+| `data[].feeLevel` | `object` | 套餐信息，包含 `level`、`isRootUser`、`subscriptionId`。 |
 | `data[].tag` | `string[]` | 该空间中的角色（个人空间模式下用于判断 tag[0]==='オーナー'）。 |
 | `data[].employeeEmail` | `string` | 该空间中的用户邮箱。 |
 
-::: info 说明
-前端仅在非 App 环境下发送。tag/employeeEmail 是否总是存在，代码无法确认。
-:::
-
-### add {#biz3managecompany-add}
+### add <Badge type="warning" text="仅账号" /> {#biz3managecompany-add}
 
 新建一个空间（公司）。
 
@@ -128,7 +109,7 @@ title: 成员与权限
 | `success` | `boolean` | 操作是否成功。 |
 | `data` | `object` | 新建的空间对象，直接追加到空间列表（结构同 get 的 data[]）。 |
 
-### delete {#biz3managecompany-delete}
+### delete <Badge type="warning" text="仅账号" /> {#biz3managecompany-delete}
 
 删除当前空间。
 
@@ -151,15 +132,11 @@ title: 成员与权限
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
-| `message` | `string` | 失败时的错误信息（前端直接显示）。 |
+| `message` | `string` | 失败时的错误信息。 |
 | `data.deletedCompanyId` | `string` | 已删除的空间 ID，从列表移除。 |
-| `data.curCompanyID` | `string` | 删除后应切换到的空间 ID；前端写入 curLogin 并重新调用 biz3GetLoginUser。 |
+| `data.curCompanyID` | `string` | 删除后应切换到的空间 ID。 |
 
-::: info 说明
-UI 仅对所有者（tag[0]==='オーナー'）显示删除按钮。
-:::
-
-### updateName {#biz3managecompany-updatename}
+### updateName <Badge type="warning" text="仅账号" /> {#biz3managecompany-updatename}
 
 修改空间名称。
 
@@ -190,17 +167,13 @@ UI 仅对所有者（tag[0]==='オーナー'）显示删除按钮。
 | `data.companyID` | `string` | 被改名的空间 ID。 |
 | `data.name` | `string` | 新名称。 |
 
-::: info 说明
-UI 仅允许所有者编辑。
-:::
-
 ## biz3ManageEmployee {#biz3manageemployee}
 
 空间成员（联系人）的增删改查、排序与当前用户信息。
 
-### get {#biz3manageemployee-get}
+### get <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployee-get}
 
-请求空间成员列表；列表通过服务器推送的 pubEmployees 消息分页返回。
+获取空间的成员列表。数据通过 `pubEmployees` 分页返回。
 
 **请求**
 
@@ -220,16 +193,12 @@ UI 仅允许所有者编辑。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `(op 'get' reply)` | `-` | 对 op 'get' 的直接回复前端不读取任何字段。 |
+| `(op 'get' reply)` | `-` | 直接回复里没有成员数据，成员数据在下面的 `pubEmployees` 里。 |
 | `pubEmployees: data.totalCount` | `number` | 推送消息（op='pubEmployees'）中的成员总数。 |
-| `pubEmployees: data.data.page` | `number` | 页码；为 1 时前端重置列表，否则追加。 |
+| `pubEmployees: data.data.page` | `number` | 页码，从 1 开始。 |
 | `pubEmployees: data.data.list` | `array<object>` | 成员对象：subUUID、employeeName、employeeEmail、tag（角色名数组）、department、phone 等。 |
 
-::: info 说明
-分页推送；前端会把最近 10 秒内删除的成员从推送结果中过滤掉。
-:::
-
-### add {#biz3manageemployee-add}
+### add <Badge type="warning" text="仅账号" /> {#biz3manageemployee-add}
 
 向空间添加成员：按邮箱/姓名添加（可 CSV 批量），或通过好友 QR 码添加。
 
@@ -268,13 +237,13 @@ UI 仅允许所有者编辑。
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
-| `message` | `string` | 失败时的错误信息（前端直接显示）。 |
+| `message` | `string` | 失败时的错误信息。 |
 
 ::: info 说明
-message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在しません'（用户不存在）与 '必ず【メールアドレス】と【ユーザー名】を含めてください。'（缺少邮箱/姓名）会被本地化。成功后前端重新发送 get。
+`message` 为 `Limit Exceeded` 表示超过成员上限，为 `ユーザーは存在しません` 表示用户不存在。
 :::
 
-### update {#biz3manageemployee-update}
+### update <Badge type="warning" text="仅账号" /> {#biz3manageemployee-update}
 
 更新成员资料（名称/部门/电话），或修改当前用户自己的昵称。
 
@@ -309,11 +278,7 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
 
-::: info 说明
-成功后前端重新发送 get。
-:::
-
-### delete {#biz3manageemployee-delete}
+### delete <Badge type="warning" text="仅账号" /> {#biz3manageemployee-delete}
 
 从空间删除成员。
 
@@ -343,15 +308,11 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
-| `message` | `string` | 失败时的错误信息（前端直接显示）。 |
+| `message` | `string` | 失败时的错误信息。 |
 
-::: info 说明
-列表 UI 不允许选择 tag[0]==='オーナー' 的成员；不能删除自己。
-:::
+### order <Badge type="warning" text="仅账号" /> {#biz3manageemployee-order}
 
-### order {#biz3manageemployee-order}
-
-保存联系人列表的拖拽排序。
+保存成员列表的排列顺序。
 
 **请求**
 
@@ -384,11 +345,7 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
 
-::: info 说明
-失败时前端重新发送 get。
-:::
-
-### currentInfo {#biz3manageemployee-currentinfo}
+### currentInfo <Badge type="warning" text="仅账号" /> {#biz3manageemployee-currentinfo}
 
 获取当前登录用户自己的资料（昵称、邮箱、最近登录记录）。
 
@@ -414,17 +371,13 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 | `data.name` | `string` | 昵称。 |
 | `data.email` | `string` | 邮箱。 |
 | `data.sub` | `string` | 用户 ID（个人页显示）。 |
-| `data.recentLogins` | `string[]` | 最近登录记录；每项是 JSON 字符串，解析后为单键对象数组，前端读取其中的 'model' 与 'collectedAt'。 |
-
-::: info 说明
-请求不带 companyID。
-:::
+| `data.recentLogins` | `string[]` | 最近的登录记录。每项是 JSON 字符串，解析后为单键对象的数组，包含 `model`（机型）和 `collectedAt`（时间）。 |
 
 ## biz3ManageEmployeeGroup {#biz3manageemployeegroup}
 
 用户组的管理，以及用户组与设备组（组钥匙）的绑定关系。
 
-### getGroups {#biz3manageemployeegroup-getgroups}
+### getGroups <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployeegroup-getgroups}
 
 获取空间内的全部用户组。
 
@@ -452,7 +405,7 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 | `data[].uuids` | `string[]` | 组内成员的 subUUID 列表。 |
 | `data[].deviceGroups` | `string[]` | 已绑定的设备组 gid 列表。 |
 
-### add {#biz3manageemployeegroup-add}
+### add <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployeegroup-add}
 
 新建用户组。
 
@@ -486,7 +439,7 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 | --- | --- | --- |
 | `data` | `object` | 新建的用户组对象，直接追加到用户组列表（结构同 getGroups 的 data[]）。 |
 
-### update {#biz3manageemployeegroup-update}
+### update <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployeegroup-update}
 
 修改用户组名称。
 
@@ -517,7 +470,7 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
 
-### deleteGroups {#biz3manageemployeegroup-deletegroups}
+### deleteGroups <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployeegroup-deletegroups}
 
 批量删除用户组。
 
@@ -543,13 +496,13 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `(none)` | `-` | 前端不读取字段，收到后重新发送 getGroups。 |
+| `success` | `boolean` | 是否成功。 |
 
 ::: info 说明
-注意：与 biz3ManageDeviceGroup/deleteGroups 不同，这里 objs 是字符串数组且 cid 在顶层。
+`objs` 是字符串数组，`cid` 在最外层。设备组的 `deleteGroups` 格式不同，请注意区分。
 :::
 
-### addBindUser {#biz3manageemployeegroup-addbinduser}
+### addBindUser <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployeegroup-addbinduser}
 
 向用户组添加成员。
 
@@ -587,11 +540,7 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
 
-::: info 说明
-成功后前端重新发送 getGroups。服务器如何使用 uuids 代码中不可见。
-:::
-
-### removeBindUser {#biz3manageemployeegroup-removebinduser}
+### removeBindUser <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployeegroup-removebinduser}
 
 从用户组移除成员。
 
@@ -628,11 +577,7 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
 
-::: info 说明
-成功后前端重新发送 getGroups。
-:::
-
-### getBindDeviceGroup {#biz3manageemployeegroup-getbinddevicegroup}
+### getBindDeviceGroup <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployeegroup-getbinddevicegroup}
 
 获取某用户组被授予的设备组钥匙（组钥匙）。
 
@@ -661,11 +606,7 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 | `data[].startTime` | `number` | 有效期开始（Unix 秒）；为空表示常时可用。 |
 | `data[].endTime` | `number` | 有效期结束（Unix 秒）。 |
 
-::: info 说明
-请求不带 cid。
-:::
-
-### removeBindDeviceGroup {#biz3manageemployeegroup-removebinddevicegroup}
+### removeBindDeviceGroup <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployeegroup-removebinddevicegroup}
 
 解除用户组与某设备组之间的组钥匙。
 
@@ -699,7 +640,7 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 
 设备组（门组）的管理，以及设备组与用户组（组钥匙）的绑定关系。
 
-### getGroups {#biz3managedevicegroup-getgroups}
+### getGroups <Badge type="tip" text="账号 / API Key" /> {#biz3managedevicegroup-getgroups}
 
 获取空间内的全部设备组。
 
@@ -727,7 +668,7 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 | `data[].uuids` | `string[]` | 组内设备的 deviceUUID 列表。 |
 | `data[].employeeGroups` | `string[]` | 已绑定的用户组 gid 列表。 |
 
-### add {#biz3managedevicegroup-add}
+### add <Badge type="tip" text="账号 / API Key" /> {#biz3managedevicegroup-add}
 
 新建设备组。
 
@@ -759,9 +700,9 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `(none)` | `-` | 前端不读取字段，收到后重新发送 getGroups。 |
+| `success` | `boolean` | 是否成功。 |
 
-### update {#biz3managedevicegroup-update}
+### update <Badge type="tip" text="账号 / API Key" /> {#biz3managedevicegroup-update}
 
 修改设备组名称。
 
@@ -792,7 +733,7 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
 
-### deleteGroups {#biz3managedevicegroup-deletegroups}
+### deleteGroups <Badge type="tip" text="账号 / API Key" /> {#biz3managedevicegroup-deletegroups}
 
 批量删除设备组。
 
@@ -819,13 +760,13 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `(none)` | `-` | 前端不读取字段，收到后重新发送 getGroups。 |
+| `success` | `boolean` | 是否成功。 |
 
 ::: info 说明
-注意：与用户组的 deleteGroups 不同，这里 objs 是对象数组，cid 在每个对象中。
+`objs` 是对象数组，`cid` 在每个对象里。用户组的 `deleteGroups` 格式不同，请注意区分。
 :::
 
-### addBindDevice {#biz3managedevicegroup-addbinddevice}
+### addBindDevice <Badge type="tip" text="账号 / API Key" /> {#biz3managedevicegroup-addbinddevice}
 
 向设备组添加设备。
 
@@ -863,13 +804,13 @@ message 为 'Limit Exceeded' 表示超过成员上限；'ユーザーは存在�
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `(none)` | `-` | 前端不读取字段，回调中重新发送 getGroups。 |
+| `success` | `boolean` | 是否成功。 |
 
 ::: info 说明
-items 中设备对象的字段由 biz3ManageDevice 返回，不属于本文档范围。
+`items` 里的设备对象取自 [`biz3ManageDevice`](./bizapi_devices.md#biz3managedevice) 的返回。
 :::
 
-### removeBindDevice {#biz3managedevicegroup-removebinddevice}
+### removeBindDevice <Badge type="tip" text="账号 / API Key" /> {#biz3managedevicegroup-removebinddevice}
 
 从设备组移除设备。
 
@@ -905,9 +846,9 @@ items 中设备对象的字段由 biz3ManageDevice 返回，不属于本文档�
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `(none)` | `-` | 前端不读取字段，回调中重新发送 getGroups。 |
+| `success` | `boolean` | 是否成功。 |
 
-### getBindUserGroup {#biz3managedevicegroup-getbindusergroup}
+### getBindUserGroup <Badge type="tip" text="账号 / API Key" /> {#biz3managedevicegroup-getbindusergroup}
 
 获取某设备组授予了组钥匙的用户组。
 
@@ -935,11 +876,7 @@ items 中设备对象的字段由 biz3ManageDevice 返回，不属于本文档�
 | `data[].startTime` | `number` | 有效期开始（Unix 秒）；为空表示常时可用。 |
 | `data[].endTime` | `number` | 有效期结束（Unix 秒）。 |
 
-::: info 说明
-请求不带 cid。
-:::
-
-### removeBindUserGroup {#biz3managedevicegroup-removebindusergroup}
+### removeBindUserGroup <Badge type="tip" text="账号 / API Key" /> {#biz3managedevicegroup-removebindusergroup}
 
 解除设备组与某用户组之间的组钥匙。
 
@@ -967,13 +904,13 @@ items 中设备对象的字段由 biz3ManageDevice 返回，不属于本文档�
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `(none)` | `-` | 前端不读取字段，回调中重新获取绑定列表。 |
+| `success` | `boolean` | 是否成功。 |
 
 ## biz3ManageEmployeeDevice {#biz3manageemployeedevice}
 
 成员的设备钥匙：分享、撤销、查询、按组分享、访客钥匙标签与分享 QR 码。
 
-### add {#biz3manageemployeedevice-add}
+### add <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployeedevice-add}
 
 把设备钥匙分享给一个或多个成员（成员×设备 的组合逐条列出）。
 
@@ -1023,10 +960,10 @@ items 中设备对象的字段由 biz3ManageDevice 返回，不属于本文档�
 | `success` | `boolean` | 操作是否成功。 |
 
 ::: info 说明
-UI 中只有当前用户持有所有者钥匙时才提供 keyLevel=0 选项；访客钥匙设备不能再分享。设备列表中的排序由服务端分配，无需传排序字段。
+持有所有者钥匙的人才能分享所有者钥匙（`keyLevel` 为 0）。访客钥匙不能再分享。
 :::
 
-### del {#biz3manageemployeedevice-del}
+### del <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployeedevice-del}
 
 撤销成员的设备钥匙，或删除访客钥匙。
 
@@ -1054,7 +991,7 @@ UI 中只有当前用户持有所有者钥匙时才提供 keyLevel=0 选项；�
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
 
-### get {#biz3manageemployeedevice-get}
+### get <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployeedevice-get}
 
 获取某成员持有的全部设备钥匙。
 
@@ -1084,7 +1021,7 @@ UI 中只有当前用户持有所有者钥匙时才提供 keyLevel=0 选项；�
 | `data[].startAt` | `number` | 有效期开始（Unix 秒）；与 endAt 都有值时为临时钥匙。 |
 | `data[].endAt` | `number` | 有效期结束（Unix 秒）。 |
 
-### group {#biz3manageemployeedevice-group}
+### group <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployeedevice-group}
 
 把一组设备组的钥匙分享给一个用户组（组钥匙）。
 
@@ -1128,9 +1065,9 @@ UI 中只有当前用户持有所有者钥匙时才提供 keyLevel=0 选项；�
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `(none)` | `-` | 前端不读取字段，仅在回调中结束加载状态。 |
+| `success` | `boolean` | 是否成功。 |
 
-### updateGuestTag {#biz3manageemployeedevice-updateguesttag}
+### updateGuestTag <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployeedevice-updateguesttag}
 
 修改访客钥匙的显示名称（标签）。
 
@@ -1158,7 +1095,7 @@ UI 中只有当前用户持有所有者钥匙时才提供 keyLevel=0 选项；�
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
 
-### generateQRToken {#biz3manageemployeedevice-generateqrtoken}
+### generateQRToken <Badge type="tip" text="账号 / API Key" /> {#biz3manageemployeedevice-generateqrtoken}
 
 生成用于分享设备钥匙的 QR 码 token。
 
@@ -1167,7 +1104,7 @@ UI 中只有当前用户持有所有者钥匙时才提供 keyLevel=0 选项；�
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `deviceUUID` | `string` | 是 | 设备 UUID。 |
-| `keyLevel` | `number` | 是 | 钥匙等级：0=所有者（オーナー）、1=管理者（マネージャー）、2=访客（ゲスト）。UI 只允许 ≥ 自己的等级。 |
+| `keyLevel` | `number` | 是 | 钥匙等级：0=所有者、1=管理者、2=访客。不能高于自己的等级。 |
 | `guestKeyId` | `string` | 否 | 分享已有访客钥匙时的访客钥匙 ID。 |
 | `name` | `string` | 否 | 分享已有访客钥匙时的钥匙名称。 |
 | `isSecure` | `boolean` | 否 | 仅在关闭安全模式时发送 false；省略即为安全模式。 |
@@ -1186,9 +1123,9 @@ UI 中只有当前用户持有所有者钥匙时才提供 keyLevel=0 选项；�
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
-| `data.qrToken` | `string` | QR 码内容（URL），前端直接渲染为二维码。 |
+| `data.qrToken` | `string` | 二维码的内容（URL）。 |
 
-### redeemQRToken {#biz3manageemployeedevice-redeemqrtoken}
+### redeemQRToken <Badge type="warning" text="仅账号" /> {#biz3manageemployeedevice-redeemqrtoken}
 
 用扫描到的 QR 码 URL 向服务器兑换真实的设备钥匙内容。
 
@@ -1211,18 +1148,18 @@ UI 中只有当前用户持有所有者钥匙时才提供 keyLevel=0 选项；�
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
-| `message` | `string` | 失败时的错误信息（前端直接显示）。 |
+| `message` | `string` | 失败时的错误信息。 |
 | `data` | `string` | 兑换后的 URL，其 'sk' 参数为 base64 的设备钥匙数据（首字节为产品类型，后续含 secretKey、公钥、keyIndex 等）。 |
 
 ::: info 说明
-App 内代码注释说明：兑换时服务器已完成设备绑定，客户端只解析型号用于跳转。
+兑换时云端已经把设备加入到账号，不需要再添加。
 :::
 
 ## biz3ManageRole {#biz3managerole}
 
 空间角色（ロール）及其可访问页面的管理。
 
-### get {#biz3managerole-get}
+### get <Badge type="tip" text="账号 / API Key" /> {#biz3managerole-get}
 
 获取空间内的全部角色。
 
@@ -1245,17 +1182,17 @@ App 内代码注释说明：兑换时服务器已完成设备绑定，客户端�
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
-| `message` | `string` | 失败时的错误信息（前端直接显示）。 |
+| `message` | `string` | 失败时的错误信息。 |
 | `data` | `array<object>` | 角色列表。 |
 | `data[].tag` | `string` | 角色名；内置角色为 'オーナー'、'マネージャー'、'ゲスト'。 |
 | `data[].access` | `string[]` | 可访问页面名列表。 |
 | `data[].companyID` | `string` | 空间 ID。 |
 
 ::: info 说明
-内置角色在 UI 中不可编辑：所有者与管理者固定为全部页面，访客显示为 '権限なし'。
+所有者和管理者固定可以访问全部页面。
 :::
 
-### post {#biz3managerole-post}
+### post <Badge type="warning" text="仅账号" /> {#biz3managerole-post}
 
 新建角色或覆盖已有角色的可访问页面。
 
@@ -1285,13 +1222,13 @@ App 内代码注释说明：兑换时服务器已完成设备绑定，客户端�
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
-| `message` | `string` | 失败时的错误信息（前端直接显示）。 |
+| `message` | `string` | 失败时的错误信息。 |
 
 ::: info 说明
-编辑已有角色时，前端发送整个角色对象（tag、access、companyID）作为覆盖。成功后重新发送 get。
+修改已有角色时会整个覆盖，请传完整的角色对象。
 :::
 
-### delete {#biz3managerole-delete}
+### delete <Badge type="warning" text="仅账号" /> {#biz3managerole-delete}
 
 删除角色。
 
@@ -1301,7 +1238,6 @@ App 内代码注释说明：兑换时服务器已完成设备绑定，客户端�
 | --- | --- | --- | --- |
 | `companyID` | `string` | 是 | 空间 ID。 |
 | `tag` | `string` | 是 | 要删除的角色名。 |
-| `access` | `string[]` | 否 | 角色对象中的其他字段也会一并发送（access，以及前端内部的 isShowAdd: true）。 |
 
 ```json
 {
@@ -1320,19 +1256,15 @@ App 内代码注释说明：兑换时服务器已完成设备绑定，客户端�
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
-| `message` | `string` | 失败时的错误信息（前端直接显示）。 |
-
-::: info 说明
-内置角色在 UI 中不可删除。成功后重新发送 get。
-:::
+| `message` | `string` | 失败时的错误信息。 |
 
 ## biz3ManageAccessCtlAuthData {#biz3manageaccessctlauthdata}
 
-认证设备（Sesame Touch 等）上 NFC 卡片与密码的服务器端数据管理。
+管理云端保存的卡片和密码数据（Sesame Touch 等认证设备）。设备本身的读写用 [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro)。
 
-### getCards {#biz3manageaccessctlauthdata-getcards}
+### getCards <Badge type="tip" text="账号 / API Key" /> {#biz3manageaccessctlauthdata-getcards}
 
-请求一台或多台认证设备当前关联的 NFC 卡片；数据通过推送消息 pubCardLinkedIDs 按设备分页返回。
+获取认证设备上当前的卡片。数据通过 `pubCardLinkedIDs` 按设备分页返回。
 
 **请求**
 
@@ -1358,15 +1290,15 @@ App 内代码注释说明：兑换时服务器已完成设备绑定，客户端�
 | `(op 'getCards' reply)` | `-` | 直接回复仅用于标记加载完成，不读取字段。 |
 | `pubCardLinkedIDs: data.deviceUUID` | `string` | 推送（op='pubCardLinkedIDs'）所属的认证设备 UUID。 |
 | `pubCardLinkedIDs: data.page` | `number` | 页码；1 表示替换该设备的列表，其余追加。 |
-| `pubCardLinkedIDs: data.list` | `array<object>` | 卡片记录；前端读取 cardID、name、nameUUID、cardType、deviceID（认证设备 UUID）、subUUID（持有成员）。 |
+| `pubCardLinkedIDs: data.list` | `array<object>` | 卡片：`cardID`、`name` 名称、`nameUUID`、`cardType` 类型、`deviceID` 认证设备 UUID、`subUUID` 持有成员。 |
 
 ::: info 说明
-op 值来自常量 AuthDataOpType.getCards = 'getCards'。该数据来自会被 clearCards/delCards 清除的表，只反映设备当前卡片。
+已删除的卡片不包含在内，需要时用 `getCardsByStpDevice`。
 :::
 
-### getPasscodes {#biz3manageaccessctlauthdata-getpasscodes}
+### getPasscodes <Badge type="tip" text="账号 / API Key" /> {#biz3manageaccessctlauthdata-getpasscodes}
 
-请求认证设备当前关联的密码；数据通过推送消息 pubPasscodeLinkedIDs 按设备分页返回。
+获取认证设备上当前的密码。数据通过 `pubPasscodeLinkedIDs` 按设备分页返回。
 
 **请求**
 
@@ -1392,15 +1324,11 @@ op 值来自常量 AuthDataOpType.getCards = 'getCards'。该数据来自会被 
 | `(op 'getPasscodes' reply)` | `-` | 直接回复仅用于标记加载完成。 |
 | `pubPasscodeLinkedIDs: data.deviceUUID` | `string` | 推送所属的认证设备 UUID。 |
 | `pubPasscodeLinkedIDs: data.page` | `number` | 页码；1 表示替换，其余追加。 |
-| `pubPasscodeLinkedIDs: data.list` | `array<object>` | 密码记录；前端读取 passwordID、name、nameUUID、passwordType、deviceID（认证设备 UUID）。 |
+| `pubPasscodeLinkedIDs: data.list` | `array<object>` | 密码：`passwordID`、`name` 名称、`nameUUID`、`passwordType` 类型、`deviceID` 认证设备 UUID。 |
 
-::: info 说明
-op 值来自常量 AuthDataOpType.getPasscodes = 'getPasscodes'。
-:::
+### getCardsByStpDevice <Badge type="tip" text="账号 / API Key" /> {#biz3manageaccessctlauthdata-getcardsbystpdevice}
 
-### getCardsByStpDevice {#biz3manageaccessctlauthdata-getcardsbystpdevice}
-
-分页查询某认证设备上曾经登录过的全部卡片（含已删除的历史记录），用于导出。
+分页获取某认证设备登记过的全部卡片，包含已删除的。
 
 **请求**
 
@@ -1428,18 +1356,18 @@ op 值来自常量 AuthDataOpType.getPasscodes = 'getPasscodes'。
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
-| `message` | `string` | 失败时的错误信息（前端直接显示）。 |
+| `message` | `string` | 失败时的错误信息。 |
 | `data.list` | `array<object>` | 卡片记录；导出时读取 cardID、cardNameUUID、name、timestamp。 |
 | `data.lastKey` | `string\|null` | 不透明游标；为空表示已取完。 |
-| `data.total` | `number` | 总数（代码注释中给出，前端未读取）。 |
+| `data.total` | `number` | 总数。 |
 
 ::: info 说明
-op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删的历史表，后端已按 cardID 去重；前端最多翻 100 页、每页超时 30 秒。
+同一张卡片只返回一次（按 `cardID` 去重）。
 :::
 
-### updateCardName {#biz3manageaccessctlauthdata-updatecardname}
+### updateCardName <Badge type="warning" text="仅账号" /> {#biz3manageaccessctlauthdata-updatecardname}
 
-登记或更新一张卡片的名称（也用于新卡片读入后写入服务器）。
+设置卡片的名称。
 
 **请求**
 
@@ -1449,7 +1377,7 @@ op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删
 | `obj.cardID` | `string` | 是 | 卡片 ID（十六进制字符串）。 |
 | `obj.name` | `string` | 是 | 卡片名称。 |
 | `obj.cardNameUUID` | `string` | 是 | 卡片名称 UUID（UUID v4）。 |
-| `obj.timestamp` | `number` | 是 | 客户端时间戳（毫秒）。 |
+| `obj.timestamp` | `number` | 是 | 当前时间，毫秒。 |
 | `obj.cardType` | `string` | 是 | 卡片类型（可能为空字符串）。 |
 | `obj.stpDeviceUUID` | `string` | 是 | 认证设备 UUID。 |
 | `obj.ownerSubUUID` | `string` | 否 | 持有成员 UUID（新卡片登记流程中会附带）。 |
@@ -1474,15 +1402,15 @@ op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
-| `reqContext` | `object` | 回显的请求 obj；前端用 reqContext.stpDeviceUUID、cardID、name、cardNameUUID 更新本地列表。 |
+| `reqContext` | `object` | 请求中的 `obj` 原样返回。 |
 
 ::: info 说明
-如果现有 nameUUID 不是 UUID v4，前端会先通过 IoT 向认证设备（topic 'stp&lt;deviceUUID>cmd'）下发命令写入新的 UUID，设备确认后再发送本请求（15 秒超时）。
+现有的 `nameUUID` 不是 UUID v4 时，请先用 [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) 的命令 107 把新的 UUID 写入设备，再调用。
 :::
 
-### updatePasscodeName {#biz3manageaccessctlauthdata-updatepasscodename}
+### updatePasscodeName <Badge type="warning" text="仅账号" /> {#biz3manageaccessctlauthdata-updatepasscodename}
 
-登记或更新一个密码的名称。
+设置密码的名称。
 
 **请求**
 
@@ -1492,7 +1420,7 @@ op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删
 | `obj.keyBoardPassCode` | `string` | 是 | 密码 ID（每位数字编码为两位十六进制，如 123 -> '010203'）。 |
 | `obj.name` | `string` | 是 | 密码名称。 |
 | `obj.keyBoardPassCodeNameUUID` | `string` | 是 | 密码名称 UUID（UUID v4）。 |
-| `obj.timestamp` | `number` | 是 | 客户端时间戳（毫秒）。 |
+| `obj.timestamp` | `number` | 是 | 当前时间，毫秒。 |
 | `obj.type` | `string` | 是 | 密码类型（可能为空字符串）。 |
 | `obj.stpDeviceUUID` | `string` | 是 | 认证设备 UUID。 |
 
@@ -1516,13 +1444,13 @@ op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `success` | `boolean` | 操作是否成功。 |
-| `reqContext` | `object` | 回显的请求 obj；前端用 reqContext.stpDeviceUUID、keyBoardPassCode、name、keyBoardPassCodeNameUUID 更新本地列表。 |
+| `reqContext` | `object` | 请求中的 `obj` 原样返回。 |
 
 ::: info 说明
-如果现有 nameUUID 不是 UUID v4，前端会先通过 IoT 向认证设备（topic 'stp&lt;deviceUUID>cmd'）下发命令写入新的 UUID，设备确认后再发送本请求（15 秒超时）。
+现有的 `nameUUID` 不是 UUID v4 时，请先用 [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) 的命令 123 把新的 UUID 写入设备，再调用。
 :::
 
-### updateCardOwner {#biz3manageaccessctlauthdata-updatecardowner}
+### updateCardOwner <Badge type="warning" text="仅账号" /> {#biz3manageaccessctlauthdata-updatecardowner}
 
 设置或解除卡片的持有成员。
 
@@ -1532,7 +1460,7 @@ op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删
 | --- | --- | --- | --- |
 | `obj` | `object` | 是 | 参数（新卡片登记流程中会发送与 updateCardName 相同的完整对象）。 |
 | `obj.cardID` | `string` | 是 | 卡片 ID。 |
-| `obj.ownerSubUUID` | `string` | 是 | 持有成员 UUID；空字符串表示解除绑定。必须存在此键，否则前端不发送。 |
+| `obj.ownerSubUUID` | `string` | 是 | 持有成员的 `subUUID`；空字符串表示解除绑定。 |
 
 ```json
 {
@@ -1550,11 +1478,11 @@ op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `reqContext.cardID` | `string` | 回显的卡片 ID。 |
-| `reqContext.ownerSubUUID` | `string` | 回显的持有者 UUID；前端据此更新所有设备上该卡片的 subUUID。 |
+| `reqContext.ownerSubUUID` | `string` | 持有成员的 `subUUID`，与请求相同。 |
 
-### postCards {#biz3manageaccessctlauthdata-postcards}
+### postCards <Badge type="tip" text="账号 / API Key" /> {#biz3manageaccessctlauthdata-postcards}
 
-批量导入（CSV）卡片后，把已写入设备的卡片列表保存到服务器。
+把已写入设备的卡片保存到云端。
 
 **请求**
 
@@ -1564,7 +1492,7 @@ op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删
 | `list` | `array<object>` | 是 | 卡片列表（不能为空）。 |
 | `list[].cardID` | `string` | 是 | 卡片 ID（十六进制）。 |
 | `list[].name` | `string` | 是 | 卡片名称（CSV 'カード名'/name 列）。 |
-| `list[].nameUUID` | `string` | 是 | 前端新生成的名称 UUID（小写、带连字符）。 |
+| `list[].nameUUID` | `string` | 是 | 名称的 UUID，由调用方生成（小写、带连字符）。 |
 | `list[].cardType` | `string` | 是 | 卡片类型，默认 '02'。 |
 | `list[].memberID` | `string` | 否 | CSV 'ユーザー' 列匹配到的成员 subUUID。 |
 
@@ -1588,15 +1516,15 @@ op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `(none)` | `-` | 触发回调，前端只记录日志，不读取字段。 |
+| `success` | `boolean` | 是否成功。 |
 
 ::: info 说明
-前端先通过 IoT 把卡片批量写入设备，成功后才发送本请求。
+请先用 [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) 的命令 140 / 182 写入设备，成功后再调用。
 :::
 
-### postPasscodes {#biz3manageaccessctlauthdata-postpasscodes}
+### postPasscodes <Badge type="tip" text="账号 / API Key" /> {#biz3manageaccessctlauthdata-postpasscodes}
 
-批量导入（CSV）密码后，把已写入设备的密码列表保存到服务器。
+把已写入设备的密码保存到云端。
 
 **请求**
 
@@ -1606,7 +1534,7 @@ op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删
 | `list` | `array<object>` | 是 | 密码列表（不能为空）。 |
 | `list[].passwordID` | `string` | 是 | 密码 ID（每位数字编码为两位十六进制，大写）。 |
 | `list[].name` | `string` | 是 | 密码名称（CSV '暗証番号名' 列）。 |
-| `list[].nameUUID` | `string` | 是 | 前端新生成的名称 UUID（小写、带连字符）。 |
+| `list[].nameUUID` | `string` | 是 | 名称的 UUID，由调用方生成（小写、带连字符）。 |
 
 ```json
 {
@@ -1627,15 +1555,15 @@ op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `(none)` | `-` | 触发回调，前端只记录日志。 |
+| `success` | `boolean` | 是否成功。 |
 
 ::: info 说明
-前端先通过 IoT 把密码写入设备，成功后才发送本请求。
+请先用 [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) 的命令 138 / 184 写入设备，成功后再调用。
 :::
 
-### delCards {#biz3manageaccessctlauthdata-delcards}
+### delCards <Badge type="tip" text="账号 / API Key" /> {#biz3manageaccessctlauthdata-delcards}
 
-设备确认删除卡片后，同步删除服务器端的卡片关联。
+设备上删除卡片后，删除云端对应的数据。
 
 **请求**
 
@@ -1660,11 +1588,11 @@ op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `(none)` | `-` | 前端不处理响应。 |
+| `success` | `boolean` | 是否成功。 |
 
-### delPasscodes {#biz3manageaccessctlauthdata-delpasscodes}
+### delPasscodes <Badge type="tip" text="账号 / API Key" /> {#biz3manageaccessctlauthdata-delpasscodes}
 
-设备确认删除密码后，同步删除服务器端的密码关联。
+设备上删除密码后，删除云端对应的数据。
 
 **请求**
 
@@ -1689,11 +1617,11 @@ op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `(none)` | `-` | 前端没有对应的响应处理分支。 |
+| `success` | `boolean` | 是否成功。 |
 
-### clearCards {#biz3manageaccessctlauthdata-clearcards}
+### clearCards <Badge type="tip" text="账号 / API Key" /> {#biz3manageaccessctlauthdata-clearcards}
 
-清空服务器端某认证设备的卡片关联（随后前端通过 IoT 重新读取设备卡片）。
+清空云端保存的某认证设备的卡片数据，用于重新从设备读取。
 
 **请求**
 
@@ -1716,15 +1644,15 @@ op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `(none)` | `-` | 触发回调，前端不读取字段。 |
+| `success` | `boolean` | 是否成功。 |
 
 ::: info 说明
-仅在设备 Wi-Fi 在线时调用。
+只清空云端的数据，设备上的不变。之后用 [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) 的命令 109 让设备重新上报，设备需要在线。
 :::
 
-### clearPasscodes {#biz3manageaccessctlauthdata-clearpasscodes}
+### clearPasscodes <Badge type="tip" text="账号 / API Key" /> {#biz3manageaccessctlauthdata-clearpasscodes}
 
-清空服务器端某认证设备的密码关联（随后前端通过 IoT 重新读取）。
+清空云端保存的某认证设备的密码数据，用于重新从设备读取。
 
 **请求**
 
@@ -1747,8 +1675,8 @@ op 值来自常量 AuthDataOpType.getCardsByStpDevice。数据来自只写不删
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `(none)` | `-` | 触发回调，前端不读取字段。 |
+| `success` | `boolean` | 是否成功。 |
 
 ::: info 说明
-仅在设备 Wi-Fi 在线时调用。
+只清空云端的数据，设备上的不变。之后用 [`biz3OperateIoT`](./bizapi_control.md#biz3operateiot-cmdcode-number-touch-pro) 的命令 125 让设备重新上报，设备需要在线。
 :::
