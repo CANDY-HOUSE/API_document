@@ -185,9 +185,10 @@ Parameters:
 
 | HTTP 状态 | `error` | 含义 |
 | --- | --- | --- |
-| 200 | — | 指令已送出给 Hub。Hub 回报离线时也照送，因为回报的状态可能不准 |
+| 200 | — | 指令已送出给 Hub |
+| 201 | — | Hub 回报离线。指令照样送出（回报的状态可能不准），但可能没有送到，请提示用户设备可能离线 |
 | 400 | `INVALID_REQUEST` | body 不是 JSON，或缺少 `device_id`、`sign` |
-| 403 | `API_KEY_MISSING` | 请求没有带 API key |
+| 401 / 403 | `API_KEY_MISSING` 或无 | 没有 `x-api-key`，或 `x-api-key` 无效 |
 | 404 | `NO_GATEWAY` | 这台设备没有连接 Hub，无法远程操作 |
 | 429 | `QUOTA_EXCEEDED` | 本月的 API 调用次数已超过额度 |
 | 502 | `SHADOW_READ_FAILED` | 读取设备状态失败，可稍后重试 |
@@ -196,7 +197,7 @@ Parameters:
 
 ```json
 // 404
-{"error": "NO_GATEWAY", "message": "No gateway is linked to this device"}
+{"statusCode": 404, "error": "NO_GATEWAY", "message": "No gateway is linked to this device"}
 ```
 
 #### AES-CMAC 使用方法

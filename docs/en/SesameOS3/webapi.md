@@ -185,9 +185,10 @@ When the command has been sent, the reply is HTTP `200` with body `{"statusCode"
 
 | HTTP status | `error` | Meaning |
 | --- | --- | --- |
-| 200 | — | The command was sent to the Hub. It is sent even when the Hub is reported offline, because the reported state may be wrong |
+| 200 | — | The command was sent to the Hub |
+| 201 | — | The Hub reports itself offline. The command is still sent (the reported state may be wrong) but may not have arrived; tell the user the device may be offline |
 | 400 | `INVALID_REQUEST` | The body is not JSON, or `device_id` or `sign` is missing |
-| 403 | `API_KEY_MISSING` | The request has no API key |
+| 401 / 403 | `API_KEY_MISSING` or none | `x-api-key` is missing or invalid |
 | 404 | `NO_GATEWAY` | This device is not connected to a Hub, so it cannot be operated remotely |
 | 429 | `QUOTA_EXCEEDED` | The API calls this month have exceeded the quota |
 | 502 | `SHADOW_READ_FAILED` | Reading the device state failed; retry later |
@@ -196,7 +197,7 @@ When the command has been sent, the reply is HTTP `200` with body `{"statusCode"
 
 ```json
 // 404
-{"error": "NO_GATEWAY", "message": "No gateway is linked to this device"}
+{"statusCode": 404, "error": "NO_GATEWAY", "message": "No gateway is linked to this device"}
 ```
 
 #### How to use AES-CMAC
