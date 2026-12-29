@@ -3,7 +3,7 @@ title: 设备与历史
 ---
 # 设备与历史
 
-先看 [WebSocket API](./bizapi.md) 了解连接方式和消息格式。全部方法的用途见[方法一览](./bizapi.md#methods)。
+先看 [WebSocket API](./bizapi.md) 了解连接方式和消息格式。示例是账号登录的写法，用 API Key 连接时请[换写 `action`](./bizapi.md#api-key-request)。全部方法的用途见[方法一览](./bizapi.md#methods)。
 
 方法名后的标记：<Badge type="tip" text="账号 / API Key" /> 两种连接方式都能用，<Badge type="warning" text="仅账号" /> 只能用账号登录的连接。
 

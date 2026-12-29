@@ -8,7 +8,7 @@ title: WebSocket API
 使用步骤：
 
 1. [选择连接方式](#choose)：用账号登录，或者用 API Key。
-2. 按[消息格式](#messages)收发消息。两种连接方式的消息格式相同。
+2. 按[消息格式](#messages)收发消息。用 API Key 连接时，请求要[换一种写法](#api-key-request)。
 3. 在[方法一览](#methods)里找到需要的方法。
 
 ## 选择连接方式 {#choose}
@@ -54,7 +54,7 @@ const ws = new WebSocket(url);
 
 ws.onopen = () => {
   // 查询一台设备的状态
-  ws.send(JSON.stringify({ action: "biz3ManageDevice", op: "getDeviceStatus", deviceUUID: "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" }));
+  ws.send(JSON.stringify({ action: "api", target: "biz3ManageDevice", op: "getDeviceStatus", deviceUUID: "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" }));
   // 每 5 分钟发一次心跳，保持连接
   setInterval(() => ws.send(JSON.stringify({ action: "biz3KeepAlive" })), 5 * 60 * 1000);
 };
@@ -131,8 +131,8 @@ ws.onmessage = ({ data }) => console.log(JSON.parse(data));
 
 | `code` | `reason` | 含义 |
 | --- | --- | --- |
-| 400 | `INVALID_REQUEST` | 消息不是 JSON，或缺少必要的编号 |
-| 403 | `NOT_ALLOWED` | 这个方法不能用 API Key 调用 |
+| 400 | `INVALID_REQUEST` | 缺少必要的编号，或格式不对 |
+| 403 | `NOT_ALLOWED` | 这个方法不能用 API Key 调用，或没有写 `target` |
 | 403 | `FORBIDDEN` | 编号不属于 API Key 所属的组织，或者不满足操作[个人设备](#personal-devices)的条件 |
 | 429 | `QUOTA_EXCEEDED` | 本月的调用次数已超过额度 |
 | 502 | （空字符串） | 云端内部错误，可稍后重试 |
@@ -145,8 +145,6 @@ ws.onmessage = ({ data }) => console.log(JSON.parse(data));
 
 ## 消息格式 {#messages}
 
-两种连接方式相同。
-
 ### 请求
 
 用 `action` 选择接口，用 `op` 选择方法，其余是参数：
@@ -158,6 +156,21 @@ ws.onmessage = ({ data }) => console.log(JSON.parse(data));
   "deviceUUID": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
 }
 ```
+
+#### 用 API Key 连接时 {#api-key-request}
+
+`action` 固定写 `api`，原来的 `action` 改写到 `target`，其余参数不变：
+
+```json
+{
+  "action": "api",
+  "target": "biz3ManageDevice",
+  "op": "getDeviceStatus",
+  "deviceUUID": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+}
+```
+
+文档中的示例都是账号登录的写法，用 API Key 时请照此换写。只有心跳 `biz3KeepAlive` 不用换。直接发送原来的写法时，云端不会按 API Key 处理，取不到数据。
 
 ### 响应
 
@@ -176,7 +189,7 @@ ws.onmessage = ({ data }) => console.log(JSON.parse(data));
 
 | 字段 | 说明 |
 | --- | --- |
-| `action` / `op` | 与请求相同 |
+| `action` / `op` | 与请求相同。用 API Key 连接时，`action` 是请求里的 `target` |
 | `success` | 是否成功 |
 | `code` | 结果码，含义与 HTTP 状态码相同，`200` 为成功。部分方法不返回 |
 | `message` | 失败时的错误信息 |
@@ -214,7 +227,7 @@ ws.onmessage = ({ data }) => console.log(JSON.parse(data));
 
 | 字段 | 说明 |
 | --- | --- |
-| `request` | 当初发送的请求原文（字符串） |
+| `request` | 当初发送的请求（字符串）。用 API Key 连接时，是换写之前的格式 |
 | `run` | 查询编号，只增不减。比已收到的小时请丢弃 |
 | `reply` | 新的响应，格式与该请求的普通响应相同 |
 

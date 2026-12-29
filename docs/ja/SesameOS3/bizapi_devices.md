@@ -3,7 +3,7 @@ title: デバイスと履歴
 ---
 # デバイスと履歴
 
-接続方法とメッセージ形式は [WebSocket API](./bizapi.md) を参照してください。すべてのメソッドの内容は[メソッド一覧](./bizapi.md#methods)にあります。
+接続方法とメッセージ形式は [WebSocket API](./bizapi.md) を参照してください。例はアカウントで接続する場合の書き方です。API キーで接続する場合は [`action` を書き換えてください](./bizapi.md#api-key-request)。すべてのメソッドの内容は[メソッド一覧](./bizapi.md#methods)にあります。
 
 メソッド名の後の表示：<Badge type="tip" text="アカウント / API キー" /> はどちらの接続方法でも使えます。<Badge type="warning" text="アカウントのみ" /> はアカウントでの接続でのみ使えます。
 

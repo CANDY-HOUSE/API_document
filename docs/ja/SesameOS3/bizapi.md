@@ -8,7 +8,7 @@ title: WebSocket API
 使い方：
 
 1. [接続方法を選ぶ](#choose)：アカウントでサインインするか、API キーを使います。
-2. [メッセージ形式](#messages)に従って送受信します。形式はどちらの接続方法でも同じです。
+2. [メッセージ形式](#messages)に従って送受信します。API キーで接続する場合は、リクエストの[書き方が変わります](#api-key-request)。
 3. [メソッド一覧](#methods)から必要なメソッドを探します。
 
 ## 接続方法を選ぶ {#choose}
@@ -54,7 +54,7 @@ const ws = new WebSocket(url);
 
 ws.onopen = () => {
   // デバイス 1 台の状態を取得する
-  ws.send(JSON.stringify({ action: "biz3ManageDevice", op: "getDeviceStatus", deviceUUID: "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" }));
+  ws.send(JSON.stringify({ action: "api", target: "biz3ManageDevice", op: "getDeviceStatus", deviceUUID: "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" }));
   // 5 分ごとにハートビートを送り、接続を維持する
   setInterval(() => ws.send(JSON.stringify({ action: "biz3KeepAlive" })), 5 * 60 * 1000);
 };
@@ -131,8 +131,8 @@ API キーをアプリ内に保存しないでください。自社のサーバ�
 
 | `code` | `reason` | 意味 |
 | --- | --- | --- |
-| 400 | `INVALID_REQUEST` | メッセージが JSON ではない、または必要な ID がありません |
-| 403 | `NOT_ALLOWED` | API キーでは使えないメソッドです |
+| 400 | `INVALID_REQUEST` | 必要な ID がない、または形式が正しくありません |
+| 403 | `NOT_ALLOWED` | API キーでは使えないメソッドです、または `target` がありません |
 | 403 | `FORBIDDEN` | ID が API キーの属する組織のものではない、または[個人デバイス](#personal-devices)を操作する条件を満たしていません |
 | 429 | `QUOTA_EXCEEDED` | 今月の呼び出し回数が利用上限を超えました |
 | 502 | （空文字列） | クラウド内部のエラーです。しばらくしてから再試行してください |
@@ -145,8 +145,6 @@ API キーをアプリ内に保存しないでください。自社のサーバ�
 
 ## メッセージ形式 {#messages}
 
-どちらの接続方法でも同じです。
-
 ### リクエスト
 
 `action` でインターフェース、`op` でメソッドを選びます。残りはパラメータです：
@@ -158,6 +156,21 @@ API キーをアプリ内に保存しないでください。自社のサーバ�
   "deviceUUID": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
 }
 ```
+
+#### API キーで接続する場合 {#api-key-request}
+
+`action` は常に `api` とし、元の `action` を `target` に書きます。残りのパラメータは変わりません：
+
+```json
+{
+  "action": "api",
+  "target": "biz3ManageDevice",
+  "op": "getDeviceStatus",
+  "deviceUUID": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+}
+```
+
+このドキュメントの例は、すべてアカウントで接続する場合の書き方です。API キーを使う場合は、上のように書き換えてください。ハートビート `biz3KeepAlive` だけは書き換え不要です。元の書き方のまま送信すると、API キーのリクエストとして処理されず、データを取得できません。
 
 ### レスポンス
 
@@ -176,7 +189,7 @@ API キーをアプリ内に保存しないでください。自社のサーバ�
 
 | フィールド | 説明 |
 | --- | --- |
-| `action` / `op` | リクエストと同じ |
+| `action` / `op` | リクエストと同じ。API キーで接続した場合、`action` はリクエストの `target` です |
 | `success` | 成功したかどうか |
 | `code` | 結果コード。HTTP ステータスコードと同じ意味で、`200` は成功。返さないメソッドもあります |
 | `message` | 失敗時のエラーメッセージ |
@@ -214,7 +227,7 @@ API キーをアプリ内に保存しないでください。自社のサーバ�
 
 | フィールド | 説明 |
 | --- | --- |
-| `request` | 送信したリクエストの原文（文字列） |
+| `request` | 送信したリクエスト（文字列）。API キーで接続した場合は、書き換える前の形式です |
 | `run` | 取得番号。増える一方です。受信済みの値より小さい場合は破棄してください |
 | `reply` | 新しいレスポンス。形式はそのリクエストの通常のレスポンスと同じです |
 
