@@ -181,7 +181,7 @@ Parameters:
 
 #### Response
 
-指令已送出时回 HTTP `200`，body 是 `{"statusCode": 200}`。失败时回对应的 HTTP 状态，body 是 `{"statusCode": <HTTP 状态>, "error": "<原因码>", "message": "<原文>"}`。body 里的 `statusCode` 与 HTTP 状态相同，两者都可以用来判断成败。
+指令已送出时回 HTTP `200`，body 是 `{"statusCode": 200}`。Hub 回报离线时指令照样送出，回 HTTP `201`，body 是 `{"statusCode": 201}`：指令可能没有送到，请提示用户设备可能离线。失败时回对应的 HTTP 状态，body 是 `{"statusCode": <HTTP 状态>, "error": "<原因码>", "message": "<原文>"}`。body 里的 `statusCode` 与 HTTP 状态相同，两者都可以用来判断成败。
 
 | HTTP 状态 | `error` | 含义 |
 | --- | --- | --- |

@@ -181,7 +181,7 @@ Parameters:
 
 #### Response
 
-When the command has been sent, the reply is HTTP `200` with body `{"statusCode": 200}`. On failure the reply carries the matching HTTP status and the body is `{"statusCode": <HTTP status>, "error": "<reason code>", "message": "<original text>"}`. `statusCode` inside the body equals the HTTP status; either can be used to judge success.
+When the command has been sent, the reply is HTTP `200` with body `{"statusCode": 200}`. When the Hub reports itself offline the command is still sent and the reply is HTTP `201` with body `{"statusCode": 201}`: the command may not have arrived, so tell the user the device may be offline. On failure the reply carries the matching HTTP status and the body is `{"statusCode": <HTTP status>, "error": "<reason code>", "message": "<original text>"}`. `statusCode` inside the body equals the HTTP status; either can be used to judge success.
 
 | HTTP status | `error` | Meaning |
 | --- | --- | --- |
