@@ -6,7 +6,7 @@ With [MCP (Model Context Protocol)](https://modelcontextprotocol.io/), you can u
 
 - View your device list and device status;
 - Lock, unlock, and update firmware;
-- Create, view, and cancel scheduled lock / unlock / firmware updates;
+- Create, view, and cancel schedules: at a set time, or whenever a device gets a new history record, your sentence is carried out;
 - Look up product usage and the after-sales policy.
 
 You need a SESAME Biz API key to connect. After connecting, sign in to your SESAME account in the conversation with a verification code sent to your email, and the AI can then operate the devices in your account on your behalf. The AI app never receives your password.
@@ -138,9 +138,9 @@ Any MCP client that supports Streamable HTTP and custom request headers can conn
 
 | Parameter | Type | Required when | Description |
 | --- | --- | --- | --- |
-| `action` | string | Always | `lock`, `unlock`, or `upgrade_firmware` |
-| `deviceId` | string | Always | Target device |
-| `timingType` | `delay` / `at` / `recurring` | Always | Once after a delay / once at a time / recurring |
+| `instruction` | string | Always | What to do, in the user's own words, such as `Lock the front door, then tell me the battery level`. When the schedule fires, the SESAME AI assistant reads this sentence and carries it out on your behalf; it may contain several actions and conditions |
+| `deviceId` | string | Always | The device the schedule belongs to: for timed schedules, the device the sentence is mainly about; for `event`, the trigger device |
+| `timingType` | `delay` / `at` / `recurring` / `event` | Always | Once after a delay / once at a time / recurring / every time the device `deviceId` gets a new history record |
 | `delaySeconds` | integer | `timingType` is `delay` | Seconds from now, 60–31536000 |
 | `atIso` | string | `timingType` is `at` | Local time without a time zone suffix, such as `2026-12-01T08:00:00`; must be in the future. Do not append `Z` or `+09:00` |
 | `pattern` | `daily` / `weekdays` / `weekends` / `weekly` / `monthly` | `timingType` is `recurring` | Every day / weekdays / weekends / weekly / monthly |
@@ -151,7 +151,7 @@ Any MCP client that supports Streamable HTTP and custom request headers can conn
 | `timezone` | string | Optional | IANA time zone name, such as `America/New_York`. `atIso`, `hour`, and `minute` are interpreted in this zone; if omitted, Japan time (`Asia/Tokyo`). An invalid name returns `PARAMETER_FAILED` |
 
 - Time zones with daylight saving time: if a recurring schedule's time does not exist on the day DST starts, that day is skipped; if it occurs twice on the day DST ends, it fires once. If a one-time schedule's time does not exist, it moves forward by the DST shift; if it occurs twice, the first one is used.
-- The server executes the action at the scheduled time and does not push the result. A fired one-time schedule disappears from `schedule_list`; call `device_status` to check the outcome.
+- When a schedule fires, the AI assistant on the server carries it out and does not push the result. An `event` schedule is evaluated on every new history record and does nothing when the record is unrelated to the sentence. A fired one-time schedule disappears from `schedule_list`; call `device_status` to check the outcome.
 
 ### Knowledge base and after-sales policy (no sign-in required)
 
@@ -174,7 +174,7 @@ Common `data.reason` values:
 | `NOT_AUTHENTICATED` | Not signed in, or the sign-in has expired |
 | `DEVICE_NOT_FOUND` | Device not found, or not yours |
 | `SCHEDULE_NOT_FOUND` | Schedule not found: already fired, cancelled, or not yours |
-| `PARAMETER_FAILED` | Invalid parameters, such as an invalid time zone name, an `atIso` in the past, or an `action` that cannot be scheduled |
+| `PARAMETER_FAILED` | Invalid parameters, such as an invalid time zone name, or an `atIso` in the past |
 | `ACTION_IN_PROGRESS` | A firmware update on the same device is in progress |
 
 Failure example (`content[0].text`):

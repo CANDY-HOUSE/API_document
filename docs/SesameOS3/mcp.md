@@ -6,7 +6,7 @@
 
 - 查看设备列表和设备状态；
 - 上锁、开锁、升级固件；
-- 创建、查看、取消定时上锁 / 开锁 / 固件升级；
+- 创建、查看、取消预约：到了指定时间，或某台设备有新的履历时，按你说的那句话执行；
 - 查询产品使用方法和售后政策。
 
 接入需要 SESAME Biz 的 API key。连接后，在对话里用 SESAME 账号的邮箱验证码登录，AI 就能以你的身份操作你账号下的设备。AI 应用拿不到你的密码。
@@ -138,9 +138,9 @@ claude mcp add --transport http candyhouse \
 
 | 参数 | 类型 | 必填条件 | 说明 |
 | --- | --- | --- | --- |
-| `action` | string | 必填 | `lock`、`unlock` 或 `upgrade_firmware` |
-| `deviceId` | string | 必填 | 目标设备 |
-| `timingType` | `delay` / `at` / `recurring` | 必填 | 延时一次 / 指定时刻一次 / 循环 |
+| `instruction` | string | 必填 | 要做的事，用户的原话，如 `把玄关锁上，再告诉我电量`。触发时由 SESAME 的 AI 助手读这句话并以你的身份执行，可以包含多个动作和条件 |
+| `deviceId` | string | 必填 | 这条预约所属的设备：定时的是这句话主要针对的设备，`event` 的是触发设备 |
+| `timingType` | `delay` / `at` / `recurring` / `event` | 必填 | 延时一次 / 指定时刻一次 / 循环 / `deviceId` 这台设备每次有新的履历时 |
 | `delaySeconds` | integer | `timingType` 为 `delay` | 从现在起延迟的秒数，60～31536000 |
 | `atIso` | string | `timingType` 为 `at` | 不带时区后缀的本地时间，如 `2026-12-01T08:00:00`，必须晚于当前时间。不要加 `Z` 或 `+09:00` |
 | `pattern` | `daily` / `weekdays` / `weekends` / `weekly` / `monthly` | `timingType` 为 `recurring` | 每天 / 工作日 / 周末 / 每周 / 每月 |
@@ -151,7 +151,7 @@ claude mcp add --transport http candyhouse \
 | `timezone` | string | 可选 | IANA 时区名，如 `America/New_York`。`atIso`、`hour`、`minute` 按这个时区解释；不传时为日本时间（`Asia/Tokyo`）。时区名无效时返回 `PARAMETER_FAILED` |
 
 - 有夏令时的时区：循环任务的时刻在夏令时开始那天不存在时，当天跳过；在夏令时结束那天出现两次时，只执行一次。一次性任务的时刻不存在时，顺延夏令时的时长；出现两次时取第一次。
-- 到点后由服务端执行，不会推送执行结果。一次性任务执行后从 `schedule_list` 消失，要确认结果请调用 `device_status`。
+- 触发后由服务端的 AI 助手执行，不会推送执行结果。`event` 的预约每次有新履历都会判断一次，和这句话无关就什么都不做。一次性任务执行后从 `schedule_list` 消失，要确认结果请调用 `device_status`。
 
 ### 知识库与售后政策（不需要登录）
 
@@ -174,7 +174,7 @@ claude mcp add --transport http candyhouse \
 | `NOT_AUTHENTICATED` | 未登录或登录已失效 |
 | `DEVICE_NOT_FOUND` | 找不到设备，或设备不属于你 |
 | `SCHEDULE_NOT_FOUND` | 找不到定时任务：已执行、已取消，或不属于你 |
-| `PARAMETER_FAILED` | 参数不合法，如时区名无效、`atIso` 早于当前时间、不能定时的 `action` |
+| `PARAMETER_FAILED` | 参数不合法，如时区名无效、`atIso` 早于当前时间 |
 | `ACTION_IN_PROGRESS` | 同一设备的固件升级正在进行 |
 
 失败示例（`content[0].text`）：
