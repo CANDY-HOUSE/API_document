@@ -383,7 +383,7 @@ print(res.status_code, res.text)
 # 200 {"items":[{"passcode":"005793208269","count":57,"nameUUID":"c0458642-488f-408b-b90f-04616cb9b03c"}]}
 ```
 
-### 查询一次性密码的状态
+## 5、查询一次性密码的状态
 
 查这台刷卡机签发过的号码，以及每个号码是否已经使用。签发、被使用时也可以用 [Webhook](./webhook.md) 接收通知。
 

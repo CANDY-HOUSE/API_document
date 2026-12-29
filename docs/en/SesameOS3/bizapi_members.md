@@ -3,7 +3,7 @@ title: Members and Permissions
 ---
 # Members and Permissions
 
-See [WebSocket API](./bizapi.md) for how to connect and the message format. The [method list](./bizapi.md#methods) shows what every method does.
+See [WebSocket API](./bizapi.md) for how to connect and the message format. The examples are written for account connections; with an API key, [rewrite `action`](./bizapi.md#api-key-request). The [method list](./bizapi.md#methods) shows what every method does.
 
 Labels after a method name: <Badge type="tip" text="Account / API key" /> works with both ways of connecting; <Badge type="warning" text="Account only" /> works only when connected with an account.
 

@@ -8,7 +8,7 @@ Manage and operate SESAME devices over one long-lived connection: send a JSON me
 How to use it:
 
 1. [Choose how to connect](#choose): sign in with an account, or use an API key.
-2. Send and receive messages in the [message format](#messages). It is the same for both.
+2. Send and receive messages in the [message format](#messages). With an API key, requests are [written differently](#api-key-request).
 3. Find the method you need in the [method list](#methods).
 
 ## Choose how to connect {#choose}
@@ -54,7 +54,7 @@ const ws = new WebSocket(url);
 
 ws.onopen = () => {
   // Get one device's status
-  ws.send(JSON.stringify({ action: "biz3ManageDevice", op: "getDeviceStatus", deviceUUID: "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" }));
+  ws.send(JSON.stringify({ action: "api", target: "biz3ManageDevice", op: "getDeviceStatus", deviceUUID: "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" }));
   // Send a heartbeat every 5 minutes to keep the connection open
   setInterval(() => ws.send(JSON.stringify({ action: "biz3KeepAlive" })), 5 * 60 * 1000);
 };
@@ -131,8 +131,8 @@ When a message is rejected, `success` is `false` and `reason` tells you why:
 
 | `code` | `reason` | Meaning |
 | --- | --- | --- |
-| 400 | `INVALID_REQUEST` | The message is not JSON, or a required ID is missing |
-| 403 | `NOT_ALLOWED` | This method cannot be called with an API key |
+| 400 | `INVALID_REQUEST` | A required ID is missing, or the format is wrong |
+| 403 | `NOT_ALLOWED` | This method cannot be called with an API key, or `target` is missing |
 | 403 | `FORBIDDEN` | An ID does not belong to the organization of the API key, or the conditions for using [personal devices](#personal-devices) are not met |
 | 429 | `QUOTA_EXCEEDED` | This month's calls exceed the quota |
 | 502 | (empty string) | Internal cloud error; try again later |
@@ -145,8 +145,6 @@ When a message is rejected, `success` is `false` and `reason` tells you why:
 
 ## Message format {#messages}
 
-The same for both ways of connecting.
-
 ### Request
 
 `action` selects the interface and `op` the method; the rest are parameters:
@@ -158,6 +156,21 @@ The same for both ways of connecting.
   "deviceUUID": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
 }
 ```
+
+#### When connected with an API key {#api-key-request}
+
+Always set `action` to `api` and put the original `action` in `target`. The other parameters stay the same:
+
+```json
+{
+  "action": "api",
+  "target": "biz3ManageDevice",
+  "op": "getDeviceStatus",
+  "deviceUUID": "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+}
+```
+
+All examples in these documents are written for account connections. With an API key, rewrite them as shown above. Only the heartbeat `biz3KeepAlive` stays as it is. If you send the original form, it is not handled as an API key request and you cannot get the data.
 
 ### Response
 
@@ -176,7 +189,7 @@ The cloud returns the result with the same `action` and `op`:
 
 | Field | Description |
 | --- | --- |
-| `action` / `op` | Same as the request |
+| `action` / `op` | Same as the request. With an API key, `action` is the `target` of the request |
 | `success` | Whether it succeeded |
 | `code` | Result code with the meaning of an HTTP status code; `200` is success. Some methods omit it |
 | `message` | Error message on failure |
@@ -214,7 +227,7 @@ There are two kinds. Ignore them if you do not need them.
 
 | Field | Description |
 | --- | --- |
-| `request` | The original request you sent (a string) |
+| `request` | The request you sent (a string). With an API key, it is in the form before rewriting |
 | `run` | Fetch number, which only increases. Discard the message if it is smaller than one you already received |
 | `reply` | The new response, in the same format as the normal response to that request |
 

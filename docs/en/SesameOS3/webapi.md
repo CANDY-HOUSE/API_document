@@ -383,7 +383,7 @@ print(res.status_code, res.text)
 # 200 {"items":[{"passcode":"005793208269","count":57,"nameUUID":"c0458642-488f-408b-b90f-04616cb9b03c"}]}
 ```
 
-### Look up the status of one-time passcodes
+## 5、Look up the status of one-time passcodes
 
 Returns the passcodes issued for this access reader and whether each one has been used. You can also be notified of issue and use through the [Webhook](./webhook.md).
 
