@@ -182,9 +182,10 @@ Parameters:
 
 | HTTP ステータス | `error` | 意味 |
 | --- | --- | --- |
-| 200 | — | コマンドを Hub に送信しました。Hub がオフラインと報告されていても送信します（報告された状態が正しくない場合があるため） |
+| 200 | — | コマンドを Hub に送信しました |
+| 201 | — | Hub がオフラインと報告しています。コマンドは送信しますが（報告された状態が正しくない場合があるため）、届いていない可能性があります。デバイスがオフラインの可能性がある旨を利用者に表示してください |
 | 400 | `INVALID_REQUEST` | body が JSON ではない、または `device_id`・`sign` がありません |
-| 403 | `API_KEY_MISSING` | リクエストに API キーがありません |
+| 401 / 403 | `API_KEY_MISSING` またはなし | `x-api-key` がない、または無効です |
 | 404 | `NO_GATEWAY` | このデバイスは Hub に接続されていないため、遠隔操作できません |
 | 429 | `QUOTA_EXCEEDED` | 今月の API 呼び出し回数が利用上限を超えました |
 | 502 | `SHADOW_READ_FAILED` | デバイス状態の読み取りに失敗しました。しばらくしてから再試行してください |
@@ -193,7 +194,7 @@ Parameters:
 
 ```json
 // 404
-{"error": "NO_GATEWAY", "message": "No gateway is linked to this device"}
+{"statusCode": 404, "error": "NO_GATEWAY", "message": "No gateway is linked to this device"}
 ```
 
 #### AES-CMAC の使用方法
