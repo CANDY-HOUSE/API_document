@@ -311,6 +311,7 @@ typedef enum {
 |         [密码获取](./125_pw_get.md)         |    125    |                none                |
 |    [获取密码模式](./129_pw_mode_get.md)     |    129    |                none                |
 |    [密码模式设置](./130_pw_mode_set.md)     |    130    |           0 验证 1 新增            |
+| [Bluetooth transmit power](./206_ble_tx_power.md) |    206    |     1【tx_power, int8_t, dBm】     |
 
 ## Response command comparison table
 
