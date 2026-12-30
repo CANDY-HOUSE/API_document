@@ -75,11 +75,11 @@ tx_power : 有號 8 位元整數(int8_t)，單位 dBm。
 | ---- | :--------------: | :----------: |
 | Sesame 5、Sesame 5 Pro、Sesame 5 US、Sesame Bike 2、Sesame Bot 2、Sesame Bot 3 | -4 ~ 20 | -4 |
 | Sesame 6、Sesame 6 Pro | -4、-1 ~ 14、20 | -4 |
-| Sesame Bike 3 | -4 ~ 20 | -4 |
-| Sesame Touch、Sesame Touch Pro、Sesame Touch 2、Sesame Touch 2 Pro、Sesame Face 系列 | 0 ~ 20 | 0 |
+| Sesame Bike 3 | -4、-1 ~ 20 | -4 |
+| Sesame Touch、Sesame Touch Pro、Sesame Touch 2、Sesame Touch 2 Pro、Sesame Face 1 系列、Sesame Face 2 系列 | 0 ~ 20 | 0 |
 | Remote、Remote nano、Open Sensor | 0 ~ 20 | 0 |
 
-- Sesame 6、Sesame 6 Pro 收到表中沒有的值時，會往下取到最接近的值：15 ~ 19 變成 14，-3 與 -2 變成 -4。推送內容是取整之後的值。
+- Sesame 6、Sesame 6 Pro 收到表中沒有的值時，會往下取到最接近的值：15 ~ 19 變成 14，-3 與 -2 變成 -4。Sesame Bike 3 也一樣：-3 與 -2 變成 -4。推送內容是取整之後的值。
 - Hub 3、WiFi Module 2，以及 SesameOS2 的裝置（Sesame 3、Sesame 4、Sesame Bot 1、Sesame Bike 1）不支援這個指令。
 - 舊版韌體不支援這個指令，也不會推送 item code 206。
 

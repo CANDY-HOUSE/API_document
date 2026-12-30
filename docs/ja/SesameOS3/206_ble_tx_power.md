@@ -75,11 +75,11 @@ tx_power: 符号付き 8 ビット整数(int8_t)、単位は dBm です。
 | -------- | :----------------: | :----------: |
 | Sesame 5、Sesame 5 Pro、Sesame 5 US、Sesame Bike 2、Sesame Bot 2、Sesame Bot 3 | -4 ~ 20 | -4 |
 | Sesame 6、Sesame 6 Pro | -4、-1 ~ 14、20 | -4 |
-| Sesame Bike 3 | -4 ~ 20 | -4 |
-| Sesame Touch、Sesame Touch Pro、Sesame Touch 2、Sesame Touch 2 Pro、Sesame Face シリーズ | 0 ~ 20 | 0 |
+| Sesame Bike 3 | -4、-1 ~ 20 | -4 |
+| Sesame Touch、Sesame Touch Pro、Sesame Touch 2、Sesame Touch 2 Pro、Sesame Face 1 シリーズ、Sesame Face 2 シリーズ | 0 ~ 20 | 0 |
 | Remote、Remote nano、Open Sensor | 0 ~ 20 | 0 |
 
-- Sesame 6、Sesame 6 Pro は、表にない値を受信すると、それ以下で最も近い値に切り下げます。15 ~ 19 は 14 に、-3 と -2 は -4 になります。通知されるのは切り下げ後の値です。
+- Sesame 6、Sesame 6 Pro は、表にない値を受信すると、それ以下で最も近い値に切り下げます。15 ~ 19 は 14 に、-3 と -2 は -4 になります。Sesame Bike 3 も同様に、-3 と -2 は -4 になります。通知されるのは切り下げ後の値です。
 - Hub 3、WiFi Module 2、および SesameOS2 のデバイス（Sesame 3、Sesame 4、Sesame Bot 1、Sesame Bike 1）は、このコマンドに対応していません。
 - 古いファームウェアはこのコマンドに対応しておらず、アイテムコード 206 の通知も行いません。
 

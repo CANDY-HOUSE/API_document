@@ -75,11 +75,11 @@ The Sesame device publishes this:
 | ------ | :------------------: | :-----------: |
 | Sesame 5, Sesame 5 Pro, Sesame 5 US, Sesame Bike 2, Sesame Bot 2, Sesame Bot 3 | -4 to 20 | -4 |
 | Sesame 6, Sesame 6 Pro | -4, -1 to 14, 20 | -4 |
-| Sesame Bike 3 | -4 to 20 | -4 |
-| Sesame Touch, Sesame Touch Pro, Sesame Touch 2, Sesame Touch 2 Pro, Sesame Face series | 0 to 20 | 0 |
+| Sesame Bike 3 | -4, -1 to 20 | -4 |
+| Sesame Touch, Sesame Touch Pro, Sesame Touch 2, Sesame Touch 2 Pro, Sesame Face 1 series, Sesame Face 2 series | 0 to 20 | 0 |
 | Remote, Remote nano, Open Sensor | 0 to 20 | 0 |
 
-- When Sesame 6 or Sesame 6 Pro receives a value that is not in the table, it rounds down to the nearest allowed value: 15 to 19 become 14, and -3 and -2 become -4. The publish carries the rounded value.
+- When Sesame 6 or Sesame 6 Pro receives a value that is not in the table, it rounds down to the nearest allowed value: 15 to 19 become 14, and -3 and -2 become -4. Sesame Bike 3 does the same: -3 and -2 become -4. The publish carries the rounded value.
 - Hub 3, WiFi Module 2 and the SesameOS2 devices (Sesame 3, Sesame 4, Sesame Bot 1, Sesame Bike 1) do not support this command.
 - Older firmware does not support this command and does not publish item code 206.
 
