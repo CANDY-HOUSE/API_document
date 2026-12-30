@@ -362,6 +362,7 @@ typedef enum {
 |            [パスワード取得](./125_pw_get.md)             |     125      |                  none                  |
 |       [パスワードモード取得](./129_pw_mode_get.md)       |     129      |                  none                  |
 |       [パスワードモード設定](./130_pw_mode_set.md)       |     130      |           0 認証 1 新規記入            |
+|        [Bluetooth 送信出力](./206_ble_tx_power.md)        |     206      |      1【tx_power、int8_t、dBm】       |
 
 ## 応答コマンド一覽表
 
